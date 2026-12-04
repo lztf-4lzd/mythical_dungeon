@@ -12,16 +12,21 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Xử lý các hiệu ứng trạng thái đầu lượt và áp dụng hiệu ứng đi kèm kỹ năng lên chiến binh.
+ * Xử lý các hiệu ứng trạng thái đầu lượt và áp dụng hiệu ứng đi kèm kỹ năng lên
+ * chiến binh.
  * Người phụ trách: Thành viên 2 (Combat Engine & AI Quái vật)
  */
 public final class EffectService {
     /** Bộ sinh số ngẫu nhiên mặc định cho phép thử xác suất hiệu ứng. */
     private static final Random RNG = GameRandom.getDefault();
 
-    private EffectService() {}
+    private EffectService() {
+    }
 
-    /** Tính tốc độ hiệu dụng sau khi áp dụng Tăng tốc và Băng giá mà không sửa tốc độ gốc. */
+    /**
+     * Tính tốc độ hiệu dụng sau khi áp dụng Tăng tốc và Băng giá mà không sửa tốc
+     * độ gốc.
+     */
     static int getEffectiveSpd(Character character) {
         // TODO: Hướng dẫn hiện thực:
         // 1. double effectiveSpeed = character.getStats().getSpd();
@@ -34,8 +39,10 @@ public final class EffectService {
     }
 
     /**
-     * Áp dụng sát thương/hồi máu đầu lượt và giảm thời lượng hiệu ứng, sau đó trả về kết quả chi tiết.
-     * Sát thương theo lượt (DoT) bỏ qua khiên và phòng thủ, đồng thời kích hoạt trước khi giảm số lượt.
+     * Áp dụng sát thương/hồi máu đầu lượt và giảm thời lượng hiệu ứng, sau đó trả
+     * về kết quả chi tiết.
+     * Sát thương theo lượt (DoT) bỏ qua khiên và phòng thủ, đồng thời kích hoạt
+     * trước khi giảm số lượt.
      */
     static TurnStartResult processTurnStartEffectsWithResult(Character character) {
         // TODO: Hướng dẫn hiện thực:
@@ -48,7 +55,10 @@ public final class EffectService {
         return null;
     }
 
-    /** Thực thi tác dụng đầu lượt của một hiệu ứng và cho biết nó có gây tê liệt hay không. */
+    /**
+     * Thực thi tác dụng đầu lượt của một hiệu ứng và cho biết nó có gây tê liệt hay
+     * không.
+     */
     private static boolean applyTurnStartEffect(
             Character character,
             StatusEffect effect,
@@ -78,10 +88,11 @@ public final class EffectService {
     }
 
     /**
-     * Trừ sát thương vào HP và kích hoạt hiệu ứng UNDYING đầu tiên nếu sát thương gây tử vong.
+     * Trừ sát thương vào HP và kích hoạt hiệu ứng UNDYING đầu tiên nếu sát thương
+     * gây tử vong.
      *
      * @param character nhân vật nhận sát thương
-     * @param damage lượng sát thương truyền vào HP (sau khi đã trừ khiên nếu có)
+     * @param damage    lượng sát thương truyền vào HP (sau khi đã trừ khiên nếu có)
      * @return lượng máu thực tế bị mất, tối đa bằng HP hiện có trước khi nhận đòn
      */
     static int applyDamage(Character character, int damage) {
@@ -89,7 +100,8 @@ public final class EffectService {
         // 1. int currentHp = character.getStats().getCurrentHp();
         // 2. if (damage > 0 && currentHp > 0 && damage >= currentHp)
         // 3. List<StatusEffect> activeEffects = character.getActiveEffects();
-        // 4. for (int effectIndex = 0; effectIndex < activeEffects.size(); effectIndex++)
+        // 4. for (int effectIndex = 0; effectIndex < activeEffects.size();
+        // effectIndex++)
         // 5. StatusEffect effect = activeEffects.get(effectIndex);
         // 6. if (effect.getType() == EffectType.UNDYING)
         return 0;
@@ -105,14 +117,18 @@ public final class EffectService {
         // TODO: Hướng dẫn hiện thực:
         // 1. List<StatusEffect> activeEffects = character.getActiveEffects();
         // 2. int removed = 0;
-        // 3. for (int effectIndex = 0; effectIndex < activeEffects.size(); effectIndex++)
+        // 3. for (int effectIndex = 0; effectIndex < activeEffects.size();
+        // effectIndex++)
         // 4. StatusEffect effect = activeEffects.get(effectIndex);
         // 5. if (isNegativeEffect(effect.getType()))
         // 6. character.removeActiveEffect(effectIndex - removed);
         return 0;
     }
 
-    /** Xác định các hiệu ứng bất lợi có thể bị xóa bởi thanh tẩy; giữ nguyên các buff có lợi. */
+    /**
+     * Xác định các hiệu ứng bất lợi có thể bị xóa bởi thanh tẩy; giữ nguyên các
+     * buff có lợi.
+     */
     private static boolean isNegativeEffect(EffectType type) {
         // TODO: Hướng dẫn hiện thực:
         // 1. return type == EffectType.POISON
@@ -125,9 +141,11 @@ public final class EffectService {
     }
 
     /**
-     * Kiểm tra điều kiện, kháng hiệu ứng và xác suất trước khi gắn hiệu ứng lên mục tiêu.
+     * Kiểm tra điều kiện, kháng hiệu ứng và xác suất trước khi gắn hiệu ứng lên mục
+     * tiêu.
      *
-     * @return kết quả áp dụng hiệu ứng, thông báo kháng thành công, hoặc {@code null} nếu không kích hoạt
+     * @return kết quả áp dụng hiệu ứng, thông báo kháng thành công, hoặc
+     *         {@code null} nếu không kích hoạt
      */
     static AppliedEffect applySkillEffectWithResult(
             Character attacker,
@@ -136,21 +154,25 @@ public final class EffectService {
         // TODO: Hướng dẫn hiện thực:
         // 1. if (!skill.hasEffect()) return null;
         // 2. StatusEffect effect = skill.getAppliedEffect();
-        // 3. Character receiver = (skill.isSelfTarget() || !isHarmfulEffect(effect.getType()))
+        // 3. Character receiver = (skill.isSelfTarget() ||
+        // !isHarmfulEffect(effect.getType()))
         // 4. ? attacker
         // 5. : target;
         // 6. if (receiver.getStats().getCurrentHp() <= 0)
         return null;
     }
 
-    /** Gắn hiệu ứng sau khi quay số thành công; xử lý Tử Tức bằng sát thương chí tử. */
+    /**
+     * Gắn hiệu ứng sau khi quay số thành công; xử lý Tử Tức bằng sát thương chí tử.
+     */
     private static AppliedEffect applySuccessfulEffect(
             Character receiver,
             StatusEffect effect) {
         // TODO: Hướng dẫn hiện thực:
         // 1. if (effect.getType() == EffectType.INSTANT_DEATH)
         // 2. applyDamage(receiver, receiver.getStats().getCurrentHp());
-        // 3. return new AppliedEffect(receiver, effect.getName(), effect.getType(), false);
+        // 3. return new AppliedEffect(receiver, effect.getName(), effect.getType(),
+        // false);
         // 4. receiver.addActiveEffect(new StatusEffect(
         // 5. effect.getName(),
         // 6. effect.getType(),
@@ -165,7 +187,10 @@ public final class EffectService {
         return false;
     }
 
-    /** Giảm xác suất gốc của hiệu ứng có hại theo phần trăm kháng hiệu ứng của mục tiêu. */
+    /**
+     * Giảm xác suất gốc của hiệu ứng có hại theo phần trăm kháng hiệu ứng của mục
+     * tiêu.
+     */
     private static double calculateEffectiveChance(double baseChance, double finalResistance) {
         // TODO: Hướng dẫn hiện thực:
         // 1. return baseChance * (1.0 - finalResistance / 100.0);
@@ -197,27 +222,30 @@ public final class EffectService {
 
         /** Kiểm tra xem nhân vật có bị tê liệt mất lượt hay không. */
         boolean isParalyzed() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return paralyzed;
-        return false;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return paralyzed;
+            return false;
+        }
 
         /** Trả về danh sách các nhịp sát thương theo lượt (DoT) đã kích hoạt. */
         public List<DamageTick> getDamageTicks() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return damageTicks;
-        return null;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return damageTicks;
+            return null;
+        }
 
         /** Trả về danh sách tên các hiệu ứng vừa hết hạn ở đầu lượt. */
         public List<String> getExpiredEffects() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return expiredEffects;
-        return null;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return expiredEffects;
+            return null;
+        }
     }
 
-    /** Thông tin tên hiệu ứng và lượng sát thương của một nhịp sát thương theo lượt (DoT). */
+    /**
+     * Thông tin tên hiệu ứng và lượng sát thương của một nhịp sát thương theo lượt
+     * (DoT).
+     */
     public static final class DamageTick {
         private String effectName;
         private int damage;
@@ -229,17 +257,17 @@ public final class EffectService {
 
         /** Trả về tên hiệu ứng gây sát thương. */
         public String getEffectName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return effectName;
-        return null;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return effectName;
+            return null;
+        }
 
         /** Trả về lượng sát thương của nhịp DoT. */
         public int getDamage() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return damage;
-        return 0;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return damage;
+            return 0;
+        }
     }
 
     /** Kết quả áp dụng hoặc kháng một hiệu ứng trạng thái từ kỹ năng. */
@@ -258,30 +286,30 @@ public final class EffectService {
 
         /** Trả về tên nhân vật nhận hiệu ứng. */
         public String getReceiverName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return receiverName;
-        return null;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return receiverName;
+            return null;
+        }
 
         /** Trả về tên hiệu ứng trạng thái. */
         public String getEffectName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return effectName;
-        return null;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return effectName;
+            return null;
+        }
 
         /** Trả về loại hiệu ứng trạng thái. */
         EffectType getType() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return type;
-        return null;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return type;
+            return null;
+        }
 
         /** Kiểm tra xem mục tiêu đã kháng thành công hiệu ứng này hay chưa. */
         public boolean wasResisted() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return resisted;
-        return false;
-    }
+            // TODO: Hướng dẫn hiện thực:
+            // 1. return resisted;
+            return false;
+        }
     }
 }

@@ -27,33 +27,24 @@ public class BattleFlow {
                 TurnReport report,
                 List<AnimationEvent> animationEvents,
                 BattleView battleView) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.report = report;
-        // 2. this.animationEvents = animationEvents == null
-        // 3. ? List.of()
-        // 4. : Collections.unmodifiableList(new ArrayList<>(animationEvents));
-        // 5. this.battleView = battleView;
+        this.report = report;
+        this.animationEvents = animationEvents == null ? List.of() : Collections.unmodifiableList(new ArrayList<>(animationEvents));
+        this.battleView = battleView;
     }
 
         /** Trả về báo cáo lượt đấu chi tiết. */
         public TurnReport getReport() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return report;
-        return null;
+        return report;
     }
 
         /** Trả về danh sách các sự kiện hoạt ảnh phát sinh trong bước này. */
         public List<AnimationEvent> getAnimationEvents() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return animationEvents;
-        return null;
+        return animationEvents;
     }
 
         /** Trả về mô hình hiển thị trạng thái trận đánh sau bước này. */
         public BattleView getBattleView() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return battleView;
-        return null;
+        return battleView;
     }
     }
 
@@ -64,23 +55,20 @@ public class BattleFlow {
 
     /** Khởi tạo luồng chiến đấu bọc quanh một {@link BattleSession} có sẵn. */
     BattleFlow(BattleSession session) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (session == null)
-        // 2. throw new IllegalArgumentException("BattleSession cannot be null.");
-        // 3. this.session = session;
-        // 4. this.accumulatedLogs = new ArrayList<>();
+        if (session == null)
+        throw new IllegalArgumentException("BattleSession cannot be null.");
+        this.session = session;
+        this.accumulatedLogs = new ArrayList<>();
     }
 
     /**
      * Bắt đầu phiên chiến đấu, mở vòng 1 và trả về kết quả bước đầu tiên.
      */
     public BattleStepResult startBattle() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. TurnReport report = session.start();
-        // 2. recordReportLogs(report);
-        // 3. List<AnimationEvent> events = EventMapper.toAnimationEvents(report);
-        // 4. return new BattleStepResult(report, events, getView());
-        return null;
+        TurnReport report = session.start();
+        recordReportLogs(report);
+        List<AnimationEvent> events = EventMapper.toAnimationEvents(report);
+        return new BattleStepResult(report, events, getView());
     }
 
     /**
@@ -90,12 +78,10 @@ public class BattleFlow {
      * @return kết quả bước chiến đấu kèm danh sách sự kiện hoạt ảnh
      */
     public BattleStepResult executePlayerAction(int skillSlotIndex) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. TurnReport report = session.executePlayerActionOnly(skillSlotIndex);
-        // 2. recordReportLogs(report);
-        // 3. List<AnimationEvent> events = EventMapper.toAnimationEvents(report);
-        // 4. return new BattleStepResult(report, events, getView());
-        return null;
+        TurnReport report = session.executePlayerActionOnly(skillSlotIndex);
+        recordReportLogs(report);
+        List<AnimationEvent> events = EventMapper.toAnimationEvents(report);
+        return new BattleStepResult(report, events, getView());
     }
 
     /**
@@ -104,55 +90,42 @@ public class BattleFlow {
      * @return kết quả bước chiến đấu của quái vật kèm danh sách sự kiện hoạt ảnh
      */
     public BattleStepResult executeMonsterAction() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. TurnReport report = session.executeMonsterActionOnly();
-        // 2. recordReportLogs(report);
-        // 3. List<AnimationEvent> events = EventMapper.toAnimationEvents(report);
-        // 4. return new BattleStepResult(report, events, getView());
-        return null;
+        TurnReport report = session.executeMonsterActionOnly();
+        recordReportLogs(report);
+        List<AnimationEvent> events = EventMapper.toAnimationEvents(report);
+        return new BattleStepResult(report, events, getView());
     }
 
     /**
      * Tạo ảnh chụp {@link BattleView} mới phản ánh trạng thái hiện tại và nhật ký tích lũy.
      */
     public BattleView getView() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return ViewMapper.toBattleView(session, accumulatedLogs);
-        return null;
+        return ViewMapper.toBattleView(session, accumulatedLogs);
     }
 
     /** Kiểm tra xem phiên có đang chờ hành động của người chơi hay không. */
     public boolean isAwaitingPlayerAction() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return session.isAwaitingPlayerAction();
-        return false;
+        return session.isAwaitingPlayerAction();
     }
 
     /** Kiểm tra xem phiên có đang chờ hành động của quái vật hay không. */
     public boolean isAwaitingMonsterAction() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return session.isAwaitingMonsterAction();
-        return false;
+        return session.isAwaitingMonsterAction();
     }
 
     /** Kiểm tra xem trận đánh đã kết thúc hay chưa. */
     public boolean isGameOver() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return session.isGameOver();
-        return false;
+        return session.isGameOver();
     }
 
     /** Kiểm tra xem người chơi đã chiến thắng hay chưa. */
     public boolean isVictory() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return session.isVictory();
-        return false;
+        return session.isVictory();
     }
 
     /** Ghi nối các dòng thông điệp từ báo cáo lượt vào danh sách nhật ký tích lũy. */
     private void recordReportLogs(TurnReport report) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (report != null && report.getMessages() != null)
-        // 2. accumulatedLogs.addAll(report.getMessages());
+        if (report != null && report.getMessages() != null)
+        accumulatedLogs.addAll(report.getMessages());
     }
 }

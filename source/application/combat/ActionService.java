@@ -262,14 +262,14 @@ public final class ActionService {
     }
 
         /** Trả về số hiệu ứng bất lợi đã được thanh tẩy. */
-        int getCleansedEffects() {
+        public int getCleansedEffects() {
         // TODO: Hướng dẫn hiện thực:
         // 1. return cleansedEffects;
         return 0;
     }
 
         /** Trả về lượng máu người thi triển đã hi sinh khi dùng kỹ năng. */
-        int getSelfSacrificedHp() {
+        public int getSelfSacrificedHp() {
         // TODO: Hướng dẫn hiện thực:
         // 1. return selfSacrificedHp;
         return 0;
