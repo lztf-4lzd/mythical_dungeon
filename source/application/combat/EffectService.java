@@ -1,15 +1,14 @@
 package source.application.combat;
 
-import source.domain.entity.effect.EffectType;
-import source.domain.entity.effect.StatusEffect;
-import source.domain.entity.character.Character;
-import source.domain.entity.skill.Skill;
-import source.domain.util.GameRandom;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import source.domain.entity.character.Character;
+import source.domain.entity.effect.EffectType;
+import source.domain.entity.effect.StatusEffect;
+import source.domain.entity.skill.Skill;
+import source.domain.util.GameRandom;
 
 /**
  * Xử lý các hiệu ứng trạng thái đầu lượt và áp dụng hiệu ứng đi kèm kỹ năng lên
@@ -28,14 +27,18 @@ public final class EffectService {
      * độ gốc.
      */
     static int getEffectiveSpd(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. double effectiveSpeed = character.getStats().getSpd();
-        // 2. for (StatusEffect effect : character.getActiveEffects())
-        // 3. if (effect.getType() == EffectType.SPD_BUFF)
-        // 4. int val = Math.max(0, effect.getValue());
-        // 5. if (val >= 15)
-        // 6. effectiveSpeed = Math.round(effectiveSpeed * (1.0 + val / 100.0));
-        return 0;
+        double effectiveSpeed = character.getStats().getSpeed();
+        for (StatusEffect effect : character.getActiveEffects()){
+            if (effect.getType() == EffectType.SPD_BUFF){
+            int val = Math.max(0, effect.getValue());
+            if (val >= 15)  effectiveSpeed = Math.round(effectiveSpeed * (1.0 + val / 100.0));
+            }
+            else if (effect.getType() == EffectType.FROST){
+                int val = Math.max(0, effect.getValue());
+                if (val >= 15)  effectiveSpeed = Math.round(effectiveSpeed * (1.0 - val / 100.0));
+            }
+        }
+        return (int) Math.round(effectiveSpeed);
     }
 
     /**
@@ -45,14 +48,24 @@ public final class EffectService {
      * trước khi giảm số lượt.
      */
     static TurnStartResult processTurnStartEffectsWithResult(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (character.getStats().getCurrentHp() <= 0)
-        // 2. return new TurnStartResult(false, List.of(), List.of());
-        // 3. List<StatusEffect> effectsToProcess = character.getActiveEffects();
-        // 4. if (effectsToProcess.isEmpty())
-        // 5. return new TurnStartResult(false, List.of(), List.of());
-        // 6. boolean isParalyzed = false;
-        return null;
+        if (character.getStats().getCurrentHp() <= 0) return new TurnStartResult(false, List.of(), List.of());
+        List<StatusEffect> effectsToProcess = character.getActiveEffects();
+        if (effectsToProcess.isEmpty()) {
+            return new TurnStartResult(false, List.of(), List.of());
+        }
+        // Bước 1: khám từng hiệu ứng
+        boolean isParalyzed = false;
+        List<DamageTick> damageTicks = new ArrayList<>(); // "cuốn sổ" để hàm con ghi các lần trừ máu
+        for (StatusEffect effect : effectsToProcess) {
+            if (applyTurnStartEffect(character, effect, damageTicks)) {
+                isParalyzed = true; // chỉ cần MỘT hiệu ứng gây tê liệt là mất lượt
+            }
+        }
+        // Bước 2: đếm ngược, lấy danh sách MỚI vì danh sách cũ có thể đã lệch
+        List<String> expiredEffects =
+                decrementEffectDurations(character, character.getActiveEffects());
+        // Bước 3: viết phiếu khám
+        return new TurnStartResult(isParalyzed, damageTicks, expiredEffects);
     }
 
     /**
@@ -63,28 +76,49 @@ public final class EffectService {
             Character character,
             StatusEffect effect,
             List<DamageTick> damageTicks) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. switch (effect.getType())
-        // 2. case POISON:
-        // 3. case BURN:
-        // 4. case BLEED:
-        // 5. if (character.getStats().getCurrentHp() <= 0)
-        // 6. return false;
-        return false;
+        switch (effect.getType()) {
+            case POISON:
+            case BURN:
+            case BLEED:
+                if (character.getStats().getCurrentHp() <= 0) {
+                    return false;
+                }
+                int lostHp = applyDamage(character, effect.getValue());
+                damageTicks.add(new DamageTick(effect.getName(), lostHp));
+                return false;
+            case REGEN:
+                if (character.getStats().getCurrentHp() <= 0) {
+                    return false;
+                }
+                double hp = character.getStats().getCurrentHp();
+                double maxHp = character.getStats().getMaxHp();
+                character.getStats().setCurrentHp(Math.min(maxHp, hp + effect.getValue()));
+                return false;
+            case PARALYZE:
+                return true;
+            default:
+                return false;
+}
     }
 
     /** Giảm số lượt còn lại của các hiệu ứng và xóa những hiệu ứng đã hết hạn. */
     private static List<String> decrementEffectDurations(
             Character character,
             List<StatusEffect> remainingEffects) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<String> expiredEffects = new ArrayList<>();
-        // 2. int activeEffectIndex = 0;
-        // 3. for (StatusEffect effect : remainingEffects)
-        // 4. effect.decrementDuration();
-        // 5. if (effect.getDuration() <= 0)
-        // 6. expiredEffects.add(effect.getName());
-        return null;
+        List<String> expiredEffects = new ArrayList<>();
+        int activeEffectIndex = 0;
+        for (StatusEffect effect : remainingEffects) {
+            effect.decrementDuration();                      // giảm trên bản sao
+            if (effect.getDuration() <= 0) {
+                expiredEffects.add(effect.getName());
+                character.removeActiveEffect(activeEffectIndex); // xóa thật; chỉ số GIỮ NGUYÊN
+            } 
+                else {
+                character.replaceActiveEffect(activeEffectIndex, effect); // ghi bản đã giảm vào nhân vật
+                activeEffectIndex++;
+            }
+        }
+        return expiredEffects;
     }
 
     /**
@@ -96,16 +130,27 @@ public final class EffectService {
      * @return lượng máu thực tế bị mất, tối đa bằng HP hiện có trước khi nhận đòn
      */
     static int applyDamage(Character character, int damage) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int currentHp = character.getStats().getCurrentHp();
-        // 2. if (damage > 0 && currentHp > 0 && damage >= currentHp)
-        // 3. List<StatusEffect> activeEffects = character.getActiveEffects();
-        // 4. for (int effectIndex = 0; effectIndex < activeEffects.size();
-        // effectIndex++)
-        // 5. StatusEffect effect = activeEffects.get(effectIndex);
-        // 6. if (effect.getType() == EffectType.UNDYING)
-        return 0;
-    }
+        double currentHp = character.getStats().getCurrentHp();
+        if (damage <= 0 || currentHp <= 0) {
+            return 0;
+        }
+        if (damage >= currentHp) { // đòn kết liễu: thử UNDYING trước
+            List<StatusEffect> activeEffects = character.getActiveEffects();
+            for (int effectIndex = 0; effectIndex < activeEffects.size(); effectIndex++) {
+                StatusEffect effect = activeEffects.get(effectIndex);
+                if (effect.getType() == EffectType.UNDYING) {
+                    double maxHp = character.getStats().getMaxHp();
+                    double restoredHp = Math.max(1.0, Math.round(maxHp * effect.getValue() / 100.0));
+                    character.getStats().setCurrentHp(restoredHp);
+                    character.removeActiveEffect(effectIndex);
+                    return (int) Math.max(0, Math.round(currentHp - restoredHp));
+                }
+            }
+        }
+        double lost = Math.min(damage, currentHp);
+        character.getStats().setCurrentHp(currentHp - lost);
+        return (int) Math.round(lost);
+}
 
     /**
      * Xóa toàn bộ hiệu ứng bất lợi trên nhân vật và trả về số lượng đã xóa.
@@ -114,15 +159,16 @@ public final class EffectService {
      * @return số lượng hiệu ứng bất lợi đã bị loại bỏ
      */
     static int cleanseNegativeEffects(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<StatusEffect> activeEffects = character.getActiveEffects();
-        // 2. int removed = 0;
-        // 3. for (int effectIndex = 0; effectIndex < activeEffects.size();
-        // effectIndex++)
-        // 4. StatusEffect effect = activeEffects.get(effectIndex);
-        // 5. if (isNegativeEffect(effect.getType()))
-        // 6. character.removeActiveEffect(effectIndex - removed);
-        return 0;
+        List<StatusEffect> activeEffects = character.getActiveEffects();
+        int removed = 0;
+        for (int effectIndex = 0; effectIndex < activeEffects.size(); effectIndex++){
+            StatusEffect effect = activeEffects.get(effectIndex);
+            if (isNegativeEffect(effect.getType())){
+                character.removeActiveEffect(effectIndex - removed);
+                removed++;
+            }
+        }
+        return removed;
     }
 
     /**
@@ -130,14 +176,7 @@ public final class EffectService {
      * buff có lợi.
      */
     private static boolean isNegativeEffect(EffectType type) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return type == EffectType.POISON
-        // 2. || type == EffectType.BURN
-        // 3. || type == EffectType.BLEED
-        // 4. || type == EffectType.FROST
-        // 5. || type == EffectType.PARALYZE
-        // 6. || type == EffectType.WEAKEN
-        return false;
+        return type == EffectType.POISON || type == EffectType.BURN || type == EffectType.BLEED || type == EffectType.FROST || type == EffectType.PARALYZE || type == EffectType.WEAKEN || type == EffectType.DEF_DOWN || type == EffectType.BLIND || type == EffectType.DODGE_DOWN || type == EffectType.CRIT_DOWN || type == EffectType.RESISTANCE_DOWN || type == EffectType.VULNERABLE;
     }
 
     /**
@@ -151,15 +190,24 @@ public final class EffectService {
             Character attacker,
             Character target,
             Skill skill) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (!skill.hasEffect()) return null;
-        // 2. StatusEffect effect = skill.getAppliedEffect();
-        // 3. Character receiver = (skill.isSelfTarget() ||
-        // !isHarmfulEffect(effect.getType()))
-        // 4. ? attacker
-        // 5. : target;
-        // 6. if (receiver.getStats().getCurrentHp() <= 0)
-        return null;
+        if (!skill.hasAppliedEffect()) return null;
+        StatusEffect effect = skill.getAppliedEffect();
+        Character receiver = (skill.isSelfTarget() || !isHarmfulEffect(effect.getType())) ? attacker : target;
+        if (receiver.getStats().getCurrentHp() <= 0) return null;
+        double baseChance = skill.getEffectApplyChancePercent();   // xác suất gốc của chiêu
+        double finalChance = baseChance;                           // xác suất sau khi trừ kháng
+        if (receiver != attacker && isHarmfulEffect(effect.getType())) {
+            finalChance = calculateEffectiveChance(baseChance, receiver.getEffectiveResistancePercent());
+        }
+        double roll = RNG.nextDouble() * 100.0;                    // tung xúc xắc 0..100
+        if (roll >= baseChance) {
+            return null;                                           // chiêu không kích hoạt hiệu ứng
+        }
+        if (roll >= finalChance) {
+            // lẽ ra trúng, nhưng sức kháng của mục tiêu chặn lại
+            return new AppliedEffect(receiver, effect.getName(), effect.getType(), true);
+        }
+        return applySuccessfulEffect(receiver, effect);
     }
 
     /**
@@ -168,23 +216,18 @@ public final class EffectService {
     private static AppliedEffect applySuccessfulEffect(
             Character receiver,
             StatusEffect effect) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (effect.getType() == EffectType.INSTANT_DEATH)
-        // 2. applyDamage(receiver, receiver.getStats().getCurrentHp());
-        // 3. return new AppliedEffect(receiver, effect.getName(), effect.getType(),
-        // false);
-        // 4. receiver.addActiveEffect(new StatusEffect(
-        // 5. effect.getName(),
-        // 6. effect.getType(),
-        return null;
+        if (effect.getType() == EffectType.INSTANT_DEATH) {
+            applyDamage(receiver, (int) Math.ceil(receiver.getStats().getCurrentHp()));
+        }
+        else {
+            receiver.addActiveEffect(effect); // Character tự sao chép và xử lý chồng hiệu ứng, khiên
+        }
+        return new AppliedEffect(receiver, effect.getName(), effect.getType(), false);
     }
 
     /** Kiểm tra xem loại hiệu ứng có phải hiệu ứng có hại lên đối thủ hay không. */
     static boolean isHarmfulEffect(EffectType type) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isNegativeEffect(type)
-        // 2. || type == EffectType.INSTANT_DEATH;
-        return false;
+        return isNegativeEffect(type) || type == EffectType.INSTANT_DEATH;
     }
 
     /**
@@ -192,17 +235,12 @@ public final class EffectService {
      * tiêu.
      */
     private static double calculateEffectiveChance(double baseChance, double finalResistance) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return baseChance * (1.0 - finalResistance / 100.0);
-        return 0.0;
+        return baseChance * (1.0 - finalResistance / 100.0);
     }
 
     /** Tính tỷ lệ HP hiện tại trên HP tối đa để kiểm tra ngưỡng máu. */
     private static double healthRatio(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return (double) character.getStats().getCurrentHp()
-        // 2. / Math.max(1, character.getStats().getMaxHp());
-        return 0.0;
+        return character.getStats().getCurrentHp() / Math.max(1, character.getStats().getMaxHp());
     }
 
     /** Kết quả thu thập được khi xử lý các hiệu ứng trạng thái ở đầu lượt. */
@@ -222,23 +260,17 @@ public final class EffectService {
 
         /** Kiểm tra xem nhân vật có bị tê liệt mất lượt hay không. */
         boolean isParalyzed() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return paralyzed;
-            return false;
+            return paralyzed;
         }
 
         /** Trả về danh sách các nhịp sát thương theo lượt (DoT) đã kích hoạt. */
         public List<DamageTick> getDamageTicks() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return damageTicks;
-            return null;
+            return damageTicks;
         }
 
         /** Trả về danh sách tên các hiệu ứng vừa hết hạn ở đầu lượt. */
         public List<String> getExpiredEffects() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return expiredEffects;
-            return null;
+            return expiredEffects;
         }
     }
 
@@ -257,17 +289,13 @@ public final class EffectService {
 
         /** Trả về tên hiệu ứng gây sát thương. */
         public String getEffectName() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return effectName;
-            return null;
-        }
+            return effectName;
+    }
 
         /** Trả về lượng sát thương của nhịp DoT. */
         public int getDamage() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return damage;
-            return 0;
-        }
+            return damage;
+    }
     }
 
     /** Kết quả áp dụng hoặc kháng một hiệu ứng trạng thái từ kỹ năng. */
@@ -286,30 +314,22 @@ public final class EffectService {
 
         /** Trả về tên nhân vật nhận hiệu ứng. */
         public String getReceiverName() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return receiverName;
-            return null;
+            return receiverName;
         }
 
         /** Trả về tên hiệu ứng trạng thái. */
         public String getEffectName() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return effectName;
-            return null;
+            return effectName;
         }
 
         /** Trả về loại hiệu ứng trạng thái. */
         EffectType getType() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return type;
-            return null;
+            return type;
         }
 
         /** Kiểm tra xem mục tiêu đã kháng thành công hiệu ứng này hay chưa. */
         public boolean wasResisted() {
-            // TODO: Hướng dẫn hiện thực:
-            // 1. return resisted;
-            return false;
+            return resisted;
         }
     }
 }

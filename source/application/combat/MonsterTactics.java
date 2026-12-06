@@ -1,13 +1,12 @@
 package source.application.combat;
 
-import source.domain.entity.character.Character;
-import source.domain.entity.monster.Monster;
-import source.domain.entity.skill.Skill;
-
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import source.domain.entity.character.Character;
+import source.domain.entity.monster.Monster;
+import source.domain.entity.skill.Skill;
 
 /**
  * Giao diện chiến lược và bộ đăng ký dùng để chọn kỹ năng chiến thuật đặc trưng cho từng loại quái vật.
@@ -52,13 +51,11 @@ interface MonsterTactics {
 
         /** Trả về chiến lược {@link MonsterTactics} phù hợp cho quái vật được truyền vào. */
         static MonsterTactics get(Character monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (monster == null) return DEFAULT;
-        // 2. for (Map.Entry<Class<? extends Character>, MonsterTactics> entry : TACTICS_MAP.entrySet())
-        // 3. if (entry.getKey().isInstance(monster))
-        // 4. return entry.getValue();
-        // 5. return DEFAULT;
-        return null;
-    }
+            if (monster == null) return DEFAULT;
+            for (Map.Entry<Class<? extends Character>, MonsterTactics> entry : TACTICS_MAP.entrySet()) {
+                if (entry.getKey().isInstance(monster)) return entry.getValue();
+            }
+            return DEFAULT;
+        }
     }
 }

@@ -1,15 +1,13 @@
 package source.application.combat;
 
-import source.domain.entity.effect.EffectType;
+import java.util.List;
 import source.domain.entity.character.Character;
+import source.domain.entity.effect.EffectType;
 import source.domain.entity.monster.Monster;
-import source.domain.entity.monster.MonsterId;
+import source.domain.entity.monster.MonsterCatalogue;
+import source.domain.entity.monster.MonsterRole;
 import source.domain.entity.skill.Skill;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 
 /**
  * Chiến lược AI cụ thể thực thi quy tắc ưu tiên chiến thuật cho toàn bộ 33 {@link Monster}.
@@ -30,14 +28,13 @@ class RoleTactics implements MonsterTactics {
     /** Đánh giá ưu tiên chiến thuật để chọn kỹ năng cho quái vật hướng dữ liệu. */
     @Override
     public Skill selectTacticalSkill(Character monster, Character target, List<Skill> usableSkills) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (monster == null)
-        // 2. return null;
-        // 3. if (usableSkills == null || usableSkills.isEmpty())
-        // 4. return monster.getDefaultBasicAttack();
-        // 5. if (target != null && monster instanceof Monster cm)
-        // 6. Skill conditional = evaluateConditionalPriority(cm, target, usableSkills);
-        return null;
+        if (monster == null) return null;
+        if (usableSkills == null || usableSkills.isEmpty()) return monster.getEquippedSkills().get(0);
+        if (target != null && monster instanceof Monster cm){
+            Skill conditional = evaluateConditionalPriority(cm, target, usableSkills);
+            if (conditional != null) return conditional;
+        }
+        return selectFallbackSkill(monster, usableSkills);
     }
 
     /**
@@ -45,15 +42,31 @@ class RoleTactics implements MonsterTactics {
      * Trả về kỹ năng được chọn nếu khả dụng, hoặc {@code null} nếu không điều kiện nào khớp.
      */
     private Skill evaluateConditionalPriority(Monster monster, Character target, List<Skill> usableSkills) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. MonsterId mid = monster.getMonsterId();
-        // 2. String id = (mid != null) ? mid.getId() : monster.getTypeIdentifier().toLowerCase(Locale.ROOT);
-        // 3. double selfHpRatio = getHealthRatio(monster);
-        // 4. int selfSta = monster.getStats().getCurrentSta();
-        // 5. int selfShield = monster.getStats().getShield();
-        // 6. double targetHpRatio = getHealthRatio(target);
-        return null;
+        double selfHpRatio = getHealthRatio(monster);
+        int selfShield = monster.getStats().getShield();
+        MonsterRole role = MonsterCatalogue.getRole(monster.getMonsterId());
+        // Ưu tiên 1: máu thấp thì hồi máu
+        if (selfHpRatio < 0.5) {
+            Skill heal = findHealSkill(usableSkills);
+            if (heal != null) return heal;
+        }
+        // Ưu tiên 2: quy tắc riêng theo vai trò
+        if (role == MonsterRole.VANGUARD_TANK && selfShield <= 0) {
+            Skill shield = findByEffect(usableSkills, EffectType.SHIELD);
+            if (shield != null) return shield;
+        }
+        boolean isControlRole = role == MonsterRole.CONTROLLER_HEXER
+                || role == MonsterRole.ELEMENTAL_CASTER
+                || role == MonsterRole.RANGED_MARKSMAN;
+        if (isControlRole) {
+            Skill debuff = findNewDebuff(usableSkills, target);
+            if (debuff != null) return debuff;
+        }
+
+        // Ưu tiên 3: tự buff nếu chưa có
+        return findNewSelfBuff(usableSkills, monster);
     }
+
 
     /**
      * Ưu tiên 4 / Dự phòng: chọn kỹ năng chiến thuật trong {@code usableSkills}
@@ -62,48 +75,84 @@ class RoleTactics implements MonsterTactics {
      * Nếu không có kỹ năng chiến thuật nào khả dụng, quay về đòn đánh thường mặc định.
      */
     private static Skill selectFallbackSkill(Character monster, List<Skill> usableSkills) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (usableSkills == null || usableSkills.isEmpty())
-        // 2. return monster != null ? monster.getDefaultBasicAttack() : null;
-        // 3. Skill basicAttack = monster != null ? monster.getDefaultBasicAttack() : null;
-        // 4. String basicName = basicAttack != null ? basicAttack.getName() : null;
-        // 5. List<Skill> tacticalUsable = new ArrayList<>();
-        // 6. for (Skill s : usableSkills)
-        return null;
+        if (monster == null) return null;
+        List<Skill> equipped = monster.getEquippedSkills();
+        Skill basicAttack = equipped.get(0);
+        if (usableSkills == null || usableSkills.isEmpty()) return basicAttack;
+
+        Skill best = null;
+        double bestPower = 0.0;
+        int bestSlot = Integer.MAX_VALUE;
+        for (Skill s : usableSkills) {
+            if (s == basicAttack) continue;                          // bỏ qua đòn đánh thường
+            double power = s.getBasicDamage() + s.getDamageScale() * 10;                         // basicDamage + scale * 10
+            if (power <= 0.0) continue;   // chiêu không gây sát thương thì không phải "chiêu mạnh nhất"
+            int slot = getSkillSlot(equipped, s);
+            if (best == null || power > bestPower || (power == bestPower && slot < bestSlot)) {
+                best = s;
+                bestPower = power;
+                bestSlot = slot;
+            }
+        }
+        return best != null ? best : basicAttack;
     }
 
     /** Tìm vị trí ô (slot index) của một kỹ năng trong danh sách đang trang bị. */
     private static int getSkillSlot(List<Skill> equipped, Skill skill) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (equipped == null || skill == null) return Integer.MAX_VALUE;
-        // 2. for (int i = 0; i < equipped.size(); i++)
-        // 3. Skill s = equipped.get(i);
-        // 4. if (s != null && s.getName().equalsIgnoreCase(skill.getName()))
-        // 5. return i;
-        // 6. return Integer.MAX_VALUE;
-        return 0;
+        if (equipped == null || skill == null) return Integer.MAX_VALUE;
+        for (int i = 0; i < equipped.size(); i++){
+            Skill s = equipped.get(i);
+            if (s != null && s.getName().equalsIgnoreCase(skill.getName())) return i;
+        }
+        return Integer.MAX_VALUE;
     }
 
     /** Kiểm tra nhanh xem nhân vật có đang mang hiệu ứng trạng thái chỉ định hay không. */
     private static boolean hasEffect(Character character, EffectType type) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return DecisionService.hasActiveEffect(character, type);
-        return false;
+        return DecisionService.hasActiveEffect(character, type);
     }
 
     /** Tìm kỹ năng theo tên trong danh sách kỹ năng khả dụng. */
     private static Skill find(List<Skill> skills, String name) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return DecisionService.findSkillByName(skills, name);
-        return null;
+        return DecisionService.findSkillByName(skills, name);
     }
 
     /** Tính tỷ lệ HP hiện tại trên HP tối đa của nhân vật. */
     private static double getHealthRatio(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (character == null) return 0.0;
-        // 2. int maxHp = character.getStats().getMaxHp();
-        // 3. return (double) character.getStats().getCurrentHp() / Math.max(1, maxHp);
-        return 0.0;
+        if (character == null) return 0.0;
+        double maxHp = character.getStats().getMaxHp();
+        return character.getStats().getCurrentHp() / Math.max(1, maxHp);
+    }
+
+    private static Skill findByEffect(List<Skill> skills, EffectType type) {
+        for (Skill s : skills) {
+            if (s.hasAppliedEffect() && s.getAppliedEffect().getType() == type) return s;
+        }
+        return null;
+    }
+
+    private static Skill findHealSkill(List<Skill> skills) {
+        for (Skill s : skills) {
+            if (s.getSkillMods().getHpRestoreRatio() > 0) return s;
+        }
+        return null;
+    }
+
+    private static Skill findNewDebuff(List<Skill> skills, Character target) {
+        for (Skill s : skills) {
+            if (!s.hasAppliedEffect() || s.isSelfTarget()) continue;
+            EffectType type = s.getAppliedEffect().getType();
+            if (EffectService.isHarmfulEffect(type) && !hasEffect(target, type)) return s;
+        }
+        return null;
+    }
+
+    private static Skill findNewSelfBuff(List<Skill> skills, Character monster) {
+        for (Skill s : skills) {
+            if (!s.hasAppliedEffect()) continue;
+            EffectType type = s.getAppliedEffect().getType();
+            if (!EffectService.isHarmfulEffect(type) && !hasEffect(monster, type)) return s;
+        }
+        return null;
     }
 }

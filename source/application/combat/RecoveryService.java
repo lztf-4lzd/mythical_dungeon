@@ -15,10 +15,8 @@ final class RecoveryService {
 
     /** Hồi lượng thể lực cố định của vòng đấu mà không vượt quá thể lực tối đa. */
     static void recoverRoundStamina(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int maxSta = character.getStats().getMaxSta();
-        // 2. int currentSta = character.getStats().getCurrentSta();
-        // 3. character.getStats().setCurrentSta(
-        // 4. Math.min(maxSta, currentSta + ROUND_STAMINA_RECOVERY));
+        int maxSta = character.getStats().getMaxSta();
+        int currentSta = character.getStats().getCurrentSta();
+        character.getStats().setCurrentStamina(Math.min(maxSta, currentSta + ROUND_STAMINA_RECOVERY));
     }
 }
