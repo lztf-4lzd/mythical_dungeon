@@ -42,137 +42,132 @@ public class AudioSettings {
 
     /** Khởi tạo cấu hình âm lượng có bật lưu trữ bền vững. */
     AudioSettings() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. load();
+        load();
     }
 
     /** Khôi phục toàn bộ âm lượng và trạng thái tắt tiếng về mặc định. */
     public synchronized void resetDefaults() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.masterVolume = DEFAULT_MASTER_VOLUME;
-        // 2. this.bgmVolume = DEFAULT_BGM_VOLUME;
-        // 3. this.sfxVolume = DEFAULT_SFX_VOLUME;
-        // 4. this.bgmMuted = false;
-        // 5. this.sfxMuted = false;
-        // 6. save();
+        this.masterVolume = DEFAULT_MASTER_VOLUME;
+        this.bgmVolume = DEFAULT_BGM_VOLUME;
+        this.sfxVolume = DEFAULT_SFX_VOLUME;
+        this.bgmMuted = false;
+        this.sfxMuted = false;
+        save();
     }
 
     /** Nạp cấu hình âm lượng đã lưu từ Java Preferences, tự động dùng mặc định nếu lỗi. */
     private synchronized void load() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. try
-        // 2. Preferences prefs = Preferences.userRoot().node(PREF_NODE);
-        // 3. this.masterVolume = clamp(prefs.getFloat(KEY_MASTER_VOLUME, DEFAULT_MASTER_VOLUME));
-        // 4. this.bgmVolume = clamp(prefs.getFloat(KEY_BGM_VOLUME, DEFAULT_BGM_VOLUME));
-        // 5. this.sfxVolume = clamp(prefs.getFloat(KEY_SFX_VOLUME, DEFAULT_SFX_VOLUME));
-        // 6. this.bgmMuted = prefs.getBoolean(KEY_BGM_MUTED, false);
+        try {
+            Preferences prefs = Preferences.userRoot().node(PREF_NODE);
+            this.masterVolume = clamp(prefs.getFloat(KEY_MASTER_VOLUME, DEFAULT_MASTER_VOLUME));
+            this.bgmVolume = clamp(prefs.getFloat(KEY_BGM_VOLUME, DEFAULT_BGM_VOLUME));
+            this.sfxVolume = clamp(prefs.getFloat(KEY_SFX_VOLUME, DEFAULT_SFX_VOLUME));
+            this.bgmMuted = prefs.getBoolean(KEY_BGM_MUTED, false);
+            this.sfxMuted = prefs.getBoolean(KEY_SFX_MUTED, false);
+        } catch (Exception e) {
+            this.masterVolume = DEFAULT_MASTER_VOLUME;
+            this.bgmVolume = DEFAULT_BGM_VOLUME;
+            this.sfxVolume = DEFAULT_SFX_VOLUME;
+            this.bgmMuted = false;
+            this.sfxMuted = false;
+        }
     }
 
     /** Lưu cấu hình âm lượng hiện tại vào Java Preferences. */
     private synchronized void save() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. try
-        // 2. Preferences prefs = Preferences.userRoot().node(PREF_NODE);
-        // 3. prefs.putFloat(KEY_MASTER_VOLUME, masterVolume);
-        // 4. prefs.putFloat(KEY_BGM_VOLUME, bgmVolume);
-        // 5. prefs.putFloat(KEY_SFX_VOLUME, sfxVolume);
-        // 6. prefs.putBoolean(KEY_BGM_MUTED, bgmMuted);
+        try {
+            Preferences prefs = Preferences.userRoot().node(PREF_NODE);
+            prefs.putFloat(KEY_MASTER_VOLUME, masterVolume);
+            prefs.putFloat(KEY_BGM_VOLUME, bgmVolume);
+            prefs.putFloat(KEY_SFX_VOLUME, sfxVolume);
+            prefs.putBoolean(KEY_BGM_MUTED, bgmMuted);
+            prefs.putBoolean(KEY_SFX_MUTED, sfxMuted);
+            prefs.flush();
+        } catch (Exception ignored) {
+            // Bỏ qua an toàn nếu môi trường bị hạn chế quyền ghi Preferences
+        }
     }
 
     /** Lấy mức âm lượng tổng. */
     public synchronized float getMasterVolume() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return masterVolume;
-        return 0.0f;
+        return masterVolume;
     }
 
     /** Đặt mức âm lượng tổng và lưu lại. */
     public synchronized void setMasterVolume(float masterVolume) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.masterVolume = clamp(masterVolume);
-        // 2. save();
+        this.masterVolume = clamp(masterVolume);
+        save();
     }
 
     /** Lấy mức âm lượng nhạc nền. */
     public synchronized float getBgmVolume() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return bgmVolume;
-        return 0.0f;
+        return bgmVolume;
     }
 
     /** Đặt mức âm lượng nhạc nền và lưu lại. */
     public synchronized void setBgmVolume(float bgmVolume) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.bgmVolume = clamp(bgmVolume);
-        // 2. save();
+        this.bgmVolume = clamp(bgmVolume);
+        save();
     }
 
     /** Lấy mức âm lượng hiệu ứng. */
     public synchronized float getSfxVolume() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return sfxVolume;
-        return 0.0f;
+        return sfxVolume;
     }
 
     /** Đặt mức âm lượng hiệu ứng và lưu lại. */
     public synchronized void setSfxVolume(float sfxVolume) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.sfxVolume = clamp(sfxVolume);
-        // 2. save();
+        this.sfxVolume = clamp(sfxVolume);
+        save();
     }
 
     /** Kiểm tra nhạc nền có đang bị tắt tiếng hay không. */
     public synchronized boolean isBgmMuted() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return bgmMuted;
-        return false;
+        return bgmMuted;
     }
 
     /** Bật/tắt tiếng nhạc nền và lưu lại. */
     public synchronized void setBgmMuted(boolean bgmMuted) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.bgmMuted = bgmMuted;
-        // 2. save();
+        this.bgmMuted = bgmMuted;
+        save();
     }
 
     /** Kiểm tra hiệu ứng âm thanh có đang bị tắt tiếng hay không. */
     public synchronized boolean isSfxMuted() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return sfxMuted;
-        return false;
+        return sfxMuted;
     }
 
     /** Bật/tắt tiếng hiệu ứng âm thanh và lưu lại. */
     public synchronized void setSfxMuted(boolean sfxMuted) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.sfxMuted = sfxMuted;
-        // 2. save();
+        this.sfxMuted = sfxMuted;
+        save();
     }
 
     /**
      * Tính hệ số âm lượng nhạc nền thực tế sau khi nhân với âm lượng tổng (0.0 đến 1.0).
      */
     synchronized float getEffectiveBgmVolume() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (bgmMuted) return 0.0f;
-        // 2. return masterVolume * bgmVolume;
-        return 0.0f;
+        if (bgmMuted) {
+            return 0.0f;
+        }
+        return masterVolume * bgmVolume;
     }
 
     /**
      * Tính hệ số âm lượng hiệu ứng thực tế sau khi nhân với âm lượng tổng (0.0 đến 1.0).
      */
     synchronized float getEffectiveSfxVolume() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (sfxMuted) return 0.0f;
-        // 2. return masterVolume * sfxVolume;
-        return 0.0f;
+        if (sfxMuted) {
+            return 0.0f;
+        }
+        return masterVolume * sfxVolume;
     }
 
     /** Giới hạn giá trị âm lượng trong đoạn [0.0, 1.0]. */
     private static float clamp(float value) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return Math.max(0.0f, Math.min(1.0f, value));
-        return 0.0f;
+        if (Float.isNaN(value)) {
+            return 0.0f;
+        }
+        return Math.max(0.0f, Math.min(1.0f, value));
     }
 }
