@@ -23,8 +23,8 @@ public final class AssetRegistry {
      * @param provider bộ cung cấp tài nguyên
      */
     static void setInstance(AssetProvider provider) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. instance = provider;
+        
+        instance = provider;
     }
 
     /**
@@ -33,57 +33,51 @@ public final class AssetRegistry {
      * @return thể hiện {@link AssetProvider} hiện hành
      */
     private static AssetProvider getInstance() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return instance;
-        return null;
+        return instance;
     }
 
     /** Tải ảnh tĩnh theo đường dẫn. */
     public static BufferedImage getImage(String path) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.getImage(path) : null;
-        return null;
+        
+        AssetProvider p = getInstance();
+        return p != null ? p.getImage(path) : null;
     }
 
     /** Kiểm tra ảnh tại đường dẫn đã nằm trong bộ nhớ đệm hay chưa. */
     public static boolean isCached(String path) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null && p.isCached(path);
-        return false;
+        
+        AssetProvider p = getInstance();
+        return p != null && p.isCached(path);
     }
 
     /** Tải và cắt sprite sheet ngang thành danh sách các khung hình đồng nhất. */
     public static List<BufferedImage> loadSpriteSheet(String path, int frameWidth, int frameHeight) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.loadSpriteSheet(path, frameWidth, frameHeight) : Collections.emptyList();
-        return null;
+        
+        AssetProvider p = getInstance();
+        return p != null ? p.loadSpriteSheet(path, frameWidth, frameHeight) : Collections.emptyList();
+        
     }
 
     /** Lấy biểu tượng đã co giãn bằng thuật toán nearest-neighbor. */
     public static ImageIcon getScaledIcon(String path, int width, int height) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.getScaledIcon(path, width, height) : null;
-        return null;
+        
+        AssetProvider p = getInstance();
+        return p != null ? p.getScaledIcon(path, width, height) : null;
     }
 
     /** Co giãn ảnh nguồn sang kích thước đích bằng thuật toán nearest-neighbor. */
     public static BufferedImage scaleNearestNeighbor(BufferedImage src, int targetWidth, int targetHeight) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.scaleNearestNeighbor(src, targetWidth, targetHeight) : null;
-        return null;
+        
+        AssetProvider p = getInstance();
+        return p != null ? p.scaleNearestNeighbor(src, targetWidth, targetHeight) : null;
+        
     }
 
     /** Tạo mới một ảnh dự phòng an toàn khi thiếu tài nguyên. */
     public static BufferedImage createFallbackPlaceholder(int width, int height, Color color, String label) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.createFallbackPlaceholder(width, height, color, label) : null;
-        return null;
+        AssetProvider p = getInstance();
+        return p != null ? p.createFallbackPlaceholder(width, height, color, label) : null;
+        
     }
 
     /** Tra cứu siêu dữ liệu tài nguyên UI theo mã định danh. */
@@ -94,25 +88,21 @@ public final class AssetRegistry {
 
     /** Kiểm tra mã tài nguyên UI có trong manifest hay không. */
     public static boolean hasUiAsset(String assetId) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null && p.hasUiAsset(assetId);
-        return false;
+        AssetProvider p = getInstance();
+        return p != null && p.hasUiAsset(assetId);
+        
     }
 
     /** Lấy ảnh của tài nguyên UI theo mã định danh hoặc đường dẫn. */
     public static BufferedImage getUiImage(String assetIdOrPath) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.getUiImage(assetIdOrPath) : null;
-        return null;
+        AssetProvider p = getInstance();
+        return p != null ? p.getUiImage(assetIdOrPath) : null;
     }
 
     /** Lấy ảnh theo trạng thái cụ thể của tài nguyên UI. */
     public static BufferedImage getUiImage(String assetId, String state) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetProvider p = getInstance();
-        // 2. return p != null ? p.getUiImage(assetId, state) : null;
-        return null;
+
+        AssetProvider p = getInstance();
+        return p != null ? p.getUiImage(assetId, state) : null;
     }
 }

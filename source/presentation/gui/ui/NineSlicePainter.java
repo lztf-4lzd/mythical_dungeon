@@ -28,40 +28,31 @@ public class NineSlicePainter {
      * Khởi tạo bộ vẽ 9-slice với hệ số phóng đại mặc định bằng 1.
      */
     NineSlicePainter(BufferedImage image, int top, int left, int bottom, int right) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.image = image;
-        // 2. this.top = Math.max(0, top);
-        // 3. this.left = Math.max(0, left);
-        // 4. this.bottom = Math.max(0, bottom);
-        // 5. this.right = Math.max(0, right);
+        this.image = image;
+        this.top = Math.max(0, top);
+        this.left = Math.max(0, left);
+        this.bottom = Math.max(0, bottom);
+        this.right = Math.max(0, right);
     }
-
     /** Trả về ảnh nguồn. */
     BufferedImage getImage() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return image;
-        return null;
+        return image;
     }
 
     /** Trả về độ dày lề cắt trên. */
     int getTop() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return top;
-        return 0;
+        return top;
     }
 
     /** Trả về độ dày lề cắt trái. */
     int getLeft() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return left;
-        return 0;
+        
+        return left;
     }
 
     /** Trả về đối tượng {@link Insets} biểu diễn 4 lề cắt. */
     Insets getInsets() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return new Insets(top, left, bottom, right);
-        return null;
+        return new Insets(top, left, bottom, right);
     }
 
     /**
@@ -74,8 +65,7 @@ public class NineSlicePainter {
      * @param height chiều cao đích
      */
     void paint(Graphics g, int x, int y, int width, int height) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. paint(g, x, y, width, height, true);
+        paint(g, x, y, width, height, true);
     }
 
     /**
@@ -89,12 +79,41 @@ public class NineSlicePainter {
      * @param drawCenter {@code true} nếu vẽ cả phần tâm, {@code false} nếu chỉ vẽ viền ngoài
      */
     void paint(Graphics g, int x, int y, int width, int height, boolean drawCenter) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (image == null || width <= 0 || height <= 0 || g == null)
-        // 2. return;
-        // 3. Graphics2D g2d = (Graphics2D) g.create();
-        // 4. try
-        // 5. g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-        // 6. g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+         if (image == null || width <= 0 || height <= 0 || g == null) {
+            return;
+        }
+        Graphics2D g2d = (Graphics2D) g.create();
+        try {
+            g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+
+            int imgW = image.getWidth();
+            int imgH = image.getHeight();
+            int l = Math.min(left, Math.min(imgW / 2, width / 2));
+            int r = Math.min(right, Math.min(imgW - l, width - l));
+            int t = Math.min(top, Math.min(imgH / 2, height / 2));
+            int b = Math.min(bottom, Math.min(imgH - t, height - t));
+
+            int[] sx = { 0, l, imgW - r, imgW };
+            int[] sy = { 0, t, imgH - b, imgH };
+            int[] dx = { x, x + l, x + width - r, x + width };
+            int[] dy = { y, y + t, y + height - b, y + height };
+
+            for (int row = 0; row < 3; row++) {
+                for (int col = 0; col < 3; col++) {
+                    if (!drawCenter && row == 1 && col == 1) {
+                        continue; 
+                    }
+                    if (dx[col + 1] > dx[col] && dy[row + 1] > dy[row]
+                            && sx[col + 1] > sx[col] && sy[row + 1] > sy[row]) {
+                        g2d.drawImage(image,
+                                dx[col], dy[row], dx[col + 1], dy[row + 1],
+                                sx[col], sy[row], sx[col + 1], sy[row + 1], null);
+                    }
+                }
+            }
+        } finally {
+            g2d.dispose();
+        }
     }
 }

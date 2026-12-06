@@ -18,50 +18,39 @@ final class StageGeometry {
     private static final int DEFAULT_SPRITE_SIZE = 72;
 
     /** Ngăn khởi tạo lớp tiện ích tĩnh. */
-    private StageGeometry() {
-        // TODO: Hướng dẫn hiện thực:
-        // - Viết xử lý logic tại đây theo yêu cầu thiết kế.
-    }
+    private StageGeometry() {}
 
     /**
      * Tính tọa độ Y của đường mặt đất dựa trên chiều cao khung sàn đấu.
      */
     static int calculateGroundY(int stageHeight) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int h = stageHeight > 0 ? stageHeight : DEFAULT_STAGE_HEIGHT;
-        // 2. return Math.max(h - 30, h * 3 / 4);
-        return 0;
+        int h = stageHeight > 0 ? stageHeight : DEFAULT_STAGE_HEIGHT;
+        return Math.max(h - 30, h * 3 / 4);
     }
 
     /**
      * Tính kích thước vẽ cơ sở của sprite dựa trên khoảng trống phía trên đường mặt đất.
      */
     static int calculateDrawSpriteSize(int groundY, int maxSpriteSize) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int availableHeight = groundY - 22;
-        // 2. int maxSize = maxSpriteSize > 0 ? maxSpriteSize : DEFAULT_SPRITE_SIZE;
-        // 3. return Math.min(maxSize, Math.max(48, availableHeight - 8));
-        return 0;
+        int availableHeight = groundY - 22;
+        int maxSize = maxSpriteSize > 0 ? maxSpriteSize : DEFAULT_SPRITE_SIZE;
+        return Math.min(maxSize, Math.max(48, availableHeight - 8));
     }
 
     /**
      * Tính tọa độ tâm ngang (X) của bệ đứng anh hùng (ở vị trí 25% chiều rộng sàn đấu).
      */
     static int calculateHeroCenterX(int stageWidth) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
-        // 2. return (int) (w * 0.25);
-        return 0;
+        int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
+        return (int) (w * 0.25);
     }
 
     /**
      * Tính tọa độ tâm ngang (X) của bệ đứng quái vật (ở vị trí 75% chiều rộng sàn đấu).
      */
     static int calculateMonsterCenterX(int stageWidth) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
-        // 2. return (int) (w * 0.75);
-        return 0;
+        int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
+        return (int) (w * 0.75);
     }
 
     /**
@@ -69,14 +58,14 @@ final class StageGeometry {
      */
     static Rectangle calculateHeroSpriteBounds(
             int stageWidth, int stageHeight, int heroOffsetX, int maxSpriteSize) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
-        // 2. int h = stageHeight > 0 ? stageHeight : DEFAULT_STAGE_HEIGHT;
-        // 3. int groundY = calculateGroundY(h);
-        // 4. int drawSpriteSize = calculateDrawSpriteSize(groundY, maxSpriteSize);
-        // 5. int heroCenterX = calculateHeroCenterX(w);
-        // 6. int heroX = heroCenterX - (drawSpriteSize / 2) + heroOffsetX;
-        return null;
+        int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
+        int h = stageHeight > 0 ? stageHeight : DEFAULT_STAGE_HEIGHT;
+        int groundY = calculateGroundY(h);
+        int drawSpriteSize = calculateDrawSpriteSize(groundY, maxSpriteSize);
+        int heroCenterX = calculateHeroCenterX(w);
+        int heroX = heroCenterX - (drawSpriteSize / 2) + heroOffsetX;
+        int heroY = groundY - drawSpriteSize;
+        return new Rectangle(heroX, heroY, drawSpriteSize, drawSpriteSize);
     }
 
     /**
@@ -84,14 +73,14 @@ final class StageGeometry {
      */
     static Rectangle calculateMonsterSpriteBounds(
             int stageWidth, int stageHeight, int monsterOffsetX, int maxSpriteSize) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
-        // 2. int h = stageHeight > 0 ? stageHeight : DEFAULT_STAGE_HEIGHT;
-        // 3. int groundY = calculateGroundY(h);
-        // 4. int drawSpriteSize = calculateDrawSpriteSize(groundY, maxSpriteSize);
-        // 5. int monsterCenterX = calculateMonsterCenterX(w);
-        // 6. int monsterX = monsterCenterX - (drawSpriteSize / 2) + monsterOffsetX;
-        return null;
+        int w = stageWidth > 0 ? stageWidth : DEFAULT_STAGE_WIDTH;
+        int h = stageHeight > 0 ? stageHeight : DEFAULT_STAGE_HEIGHT;
+        int groundY = calculateGroundY(h);
+        int drawSpriteSize = calculateDrawSpriteSize(groundY, maxSpriteSize);
+        int monsterCenterX = calculateMonsterCenterX(w);
+        int monsterX = monsterCenterX - (drawSpriteSize / 2) + monsterOffsetX;
+        int monsterY = groundY - drawSpriteSize;
+        return new Rectangle(monsterX, monsterY, drawSpriteSize, drawSpriteSize);
     }
 
     /**
@@ -105,14 +94,27 @@ final class StageGeometry {
      */
     static Point calculateProjectileLaunchPoint(
             Rectangle heroBounds, Rectangle monsterBounds, boolean isHeroAttacker, String attackerClass) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (isHeroAttacker)
-        // 2. Rectangle bounds = heroBounds != null ? heroBounds : new Rectangle(0, 0, DEFAULT_SPRITE_SIZE, DEFAULT_SPRITE_SIZE);
-        // 3. int lx = bounds.x + (int) (bounds.width * 0.78f);
-        // 4. int ly;
-        // 5. if (attackerClass != null && attackerClass.equalsIgnoreCase("Hero"))
-        // 6. ly = bounds.y + (int) (bounds.height * 0.44f);
-        return null;
+        if (isHeroAttacker) {
+            Rectangle bounds = heroBounds != null
+                    ? heroBounds : new Rectangle(0, 0, DEFAULT_SPRITE_SIZE, DEFAULT_SPRITE_SIZE);
+            int lx = bounds.x + (int) (bounds.width * 0.78f);
+            int ly;
+            if (attackerClass != null && (attackerClass.equalsIgnoreCase("Hero")
+                    || attackerClass.equalsIgnoreCase("Archer"))) {
+                ly = bounds.y + (int) (bounds.height * 0.44f);
+            } else if (attackerClass != null && attackerClass.equalsIgnoreCase("Mage")) {
+                ly = bounds.y + (int) (bounds.height * 0.40f);
+            } else {
+                ly = bounds.y + (int) (bounds.height * 0.48f);
+            }
+            return new Point(lx, ly);
+        } else {
+            Rectangle bounds = monsterBounds != null
+                    ? monsterBounds : new Rectangle(0, 0, DEFAULT_SPRITE_SIZE, DEFAULT_SPRITE_SIZE);
+            int lx = bounds.x + (int) (bounds.width * 0.22f);
+            int ly = bounds.y + (int) (bounds.height * 0.48f);
+            return new Point(lx, ly);
+        }
     }
 
     /**
@@ -125,13 +127,11 @@ final class StageGeometry {
      */
     static Point calculateProjectileTargetPoint(
             Rectangle heroBounds, Rectangle monsterBounds, boolean isHeroAttacker) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (isHeroAttacker)
-        // 2. Rectangle bounds = monsterBounds != null ? monsterBounds : new Rectangle(0, 0, DEFAULT_SPRITE_SIZE, DEFAULT_SPRITE_SIZE);
-        // 3. int tx = bounds.x + (int) (bounds.width * 0.50f);
-        // 4. int ty = bounds.y + (int) (bounds.height * 0.50f);
-        // 5. return new Point(tx, ty);
-        // 6. else
-        return null;
+        Rectangle bounds = isHeroAttacker
+                ? (monsterBounds != null ? monsterBounds : new Rectangle(0, 0, DEFAULT_SPRITE_SIZE, DEFAULT_SPRITE_SIZE))
+                : (heroBounds != null ? heroBounds : new Rectangle(0, 0, DEFAULT_SPRITE_SIZE, DEFAULT_SPRITE_SIZE));
+        int tx = bounds.x + (int) (bounds.width * 0.50f);
+        int ty = bounds.y + (int) (bounds.height * 0.50f);
+        return new Point(tx, ty);
     }
 }

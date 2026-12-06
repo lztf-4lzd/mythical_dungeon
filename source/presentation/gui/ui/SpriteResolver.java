@@ -41,89 +41,86 @@ final class SpriteResolver {
     }
 
     /** Ngăn khởi tạo lớp tiện ích tĩnh. */
-    private SpriteResolver() {
-        // TODO: Hướng dẫn hiện thực:
-        // - Viết xử lý logic tại đây theo yêu cầu thiết kế.
-    }
+    private SpriteResolver() {}
 
     /** Chuẩn hóa chuỗi tên về dạng chữ thường nối bằng dấu gạch dưới. */
     private static String sanitize(String input) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (input == null || input.trim().isEmpty())
-        // 2. return "";
-        // 3. String clean = input.toLowerCase(Locale.ROOT).replaceAll("\\[.*?\\]", "").trim();
-        // 4. return clean.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
-        return null;
+        if (input == null || input.trim().isEmpty()){
+            return "";
+        }
+        String clean = input.toLowerCase(Locale.ROOT).replaceAll("\\[.*?\\]", "").trim();
+        return clean.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
     }
 
     /**
      * Phân giải đường dẫn ảnh sprite tĩnh của anh hùng theo tên hệ nghề.
      */
     static String resolveHeroSpritePath(CombatantView hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return "assets/heroes/warrior_idle.png";
-        // 3. String cls = hero.getClassName();
-        // 4. if (cls == null || cls.trim().isEmpty())
-        // 5. cls = "warrior";
-        // 6. return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_idle.png";
-        return null;
+        if (hero == null)
+            return "assets/heroes/warrior_idle.png";
+        String cls = hero.getClassName();
+        if (cls == null || cls.trim().isEmpty())
+            cls = "warrior";
+        return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_idle.png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet đứng yên (idle) của anh hùng.
      */
     static String resolveHeroIdleSheetPath(CombatantView hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return "assets/heroes/warrior_idle_sheet.png";
-        // 3. String cls = hero.getClassName();
-        // 4. if (cls == null || cls.trim().isEmpty())
-        // 5. cls = "warrior";
-        // 6. return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_idle_sheet.png";
-        return null;
+        if (hero == null){
+            return "assets/heroes/warrior_idle_sheet.png";
+        }
+        String cls = hero.getClassName();
+        if (cls == null || cls.trim().isEmpty()){
+            cls = "warrior";
+        }
+        return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_idle_sheet.png";
+        
     }
 
     /**
      * Phân giải đường dẫn sprite sheet tấn công (attack) của anh hùng.
      */
     static String resolveHeroAttackSheetPath(CombatantView hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return "assets/heroes/warrior_attack_sheet.png";
-        // 3. String cls = hero.getClassName();
-        // 4. if (cls == null || cls.trim().isEmpty())
-        // 5. cls = "warrior";
-        // 6. return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_attack_sheet.png";
-        return null;
+        if (hero == null){
+            return "assets/heroes/warrior_attack_sheet.png";
+        }
+        String cls = hero.getClassName();
+        if (cls == null || cls.trim().isEmpty()){
+            cls = "warrior";
+        }
+        
+        return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_attack_sheet.png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet trúng đòn (hurt) của anh hùng.
      */
     static String resolveHeroHurtSheetPath(CombatantView hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return "assets/heroes/warrior_hurt_sheet.png";
-        // 3. String cls = hero.getClassName();
-        // 4. if (cls == null || cls.trim().isEmpty())
-        // 5. cls = "warrior";
-        // 6. return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_hurt_sheet.png";
-        return null;
+        if (hero == null){
+            return "assets/heroes/warrior_hurt_sheet.png";
+        }
+        String cls = hero.getClassName();
+        if (cls == null || cls.trim().isEmpty()){
+            cls = "warrior";
+        }
+        return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_hurt_sheet.png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet gục ngã (death) của anh hùng.
      */
     static String resolveHeroDeathSheetPath(CombatantView hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return "assets/heroes/warrior_death_sheet.png";
-        // 3. String cls = hero.getClassName();
-        // 4. if (cls == null || cls.trim().isEmpty())
-        // 5. cls = "warrior";
-        // 6. return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_death_sheet.png";
-        return null;
+        if (hero == null){
+            
+            return "assets/heroes/warrior_death_sheet.png";
+        }
+        String cls = hero.getClassName();
+        if (cls == null || cls.trim().isEmpty()){
+            cls = "warrior";
+        }
+        return "assets/heroes/" + cls.trim().toLowerCase(Locale.ROOT) + "_death_sheet.png";
     }
 
     /**
@@ -133,58 +130,69 @@ final class SpriteResolver {
      * @return chuỗi định danh tệp sprite quái vật
      */
     private static String resolveMonsterIdentifier(CombatantView monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (monster == null)
-        // 2. return "goblin";
-        // 3. String typeId = monster.getTypeIdentifier();
-        // 4. if (typeId == null || typeId.trim().isEmpty())
-        // 5. typeId = monster.getClassName();
-        // 6. String sanitizedTypeId = sanitize(typeId);
-        return null;
+        if (monster == null) {
+            return "goblin";
+        }
+        String typeId = monster.getTypeIdentifier();
+        if (typeId == null || typeId.trim().isEmpty()) {
+            typeId = monster.getClassName();
+        }
+        String sanitizedTypeId = sanitize(typeId);
+        if (!sanitizedTypeId.isEmpty() && CANONICAL_IDS_MAP.containsKey(sanitizedTypeId)) {
+            return CANONICAL_IDS_MAP.get(sanitizedTypeId);
+        }
+
+        String sanitizedName = sanitize(monster.getName());
+        if (!sanitizedName.isEmpty() && CANONICAL_IDS_MAP.containsKey(sanitizedName)) {
+            return CANONICAL_IDS_MAP.get(sanitizedName);
+        }
+
+        String sanitizedDisplay = sanitize(monster.getDisplayName());
+        if (!sanitizedDisplay.isEmpty() && CANONICAL_IDS_MAP.containsKey(sanitizedDisplay)) {
+            return CANONICAL_IDS_MAP.get(sanitizedDisplay);
+        }
+
+        if (!sanitizedTypeId.isEmpty()) {
+            return sanitizedTypeId;
+        }
+        if (!sanitizedName.isEmpty()) {
+            return sanitizedName;
+        }
+        return "goblin";
     }
 
     /**
      * Phân giải đường dẫn ảnh sprite tĩnh của quái vật từ {@link CombatantView}.
      */
     static String resolveMonsterSpritePath(CombatantView monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "assets/monsters/" + resolveMonsterIdentifier(monster) + ".png";
-        return null;
+        return "assets/monsters/" + resolveMonsterIdentifier(monster) + ".png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet đứng yên (idle) của quái vật từ {@link CombatantView}.
      */
     static String resolveMonsterIdleSheetPath(CombatantView monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_idle_sheet.png";
-        return null;
+        return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_idle_sheet.png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet tấn công (attack) của quái vật từ {@link CombatantView}.
      */
     static String resolveMonsterAttackSheetPath(CombatantView monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_attack_sheet.png";
-        return null;
+        return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_attack_sheet.png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet trúng đòn (hurt) của quái vật từ {@link CombatantView}.
      */
     static String resolveMonsterHurtSheetPath(CombatantView monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_hurt_sheet.png";
-        return null;
+        return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_hurt_sheet.png";
     }
 
     /**
      * Phân giải đường dẫn sprite sheet gục ngã (death) của quái vật từ {@link CombatantView}.
      */
     static String resolveMonsterDeathSheetPath(CombatantView monster) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_death_sheet.png";
-        return null;
+        return "assets/monsters/" + resolveMonsterIdentifier(monster) + "_death_sheet.png";
     }
 }
