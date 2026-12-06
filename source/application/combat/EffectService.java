@@ -11,16 +11,21 @@ import source.domain.entity.skill.Skill;
 import source.domain.util.GameRandom;
 
 /**
- * Xử lý các hiệu ứng trạng thái đầu lượt và áp dụng hiệu ứng đi kèm kỹ năng lên chiến binh.
+ * Xử lý các hiệu ứng trạng thái đầu lượt và áp dụng hiệu ứng đi kèm kỹ năng lên
+ * chiến binh.
  * Người phụ trách: Thành viên 2 (Combat Engine & AI Quái vật)
  */
 public final class EffectService {
     /** Bộ sinh số ngẫu nhiên mặc định cho phép thử xác suất hiệu ứng. */
     private static final Random RNG = GameRandom.getDefault();
 
-    private EffectService() {}
+    private EffectService() {
+    }
 
-    /** Tính tốc độ hiệu dụng sau khi áp dụng Tăng tốc và Băng giá mà không sửa tốc độ gốc. */
+    /**
+     * Tính tốc độ hiệu dụng sau khi áp dụng Tăng tốc và Băng giá mà không sửa tốc
+     * độ gốc.
+     */
     static int getEffectiveSpd(Character character) {
         double effectiveSpeed = character.getStats().getSpeed();
         for (StatusEffect effect : character.getActiveEffects()){
@@ -37,8 +42,10 @@ public final class EffectService {
     }
 
     /**
-     * Áp dụng sát thương/hồi máu đầu lượt và giảm thời lượng hiệu ứng, sau đó trả về kết quả chi tiết.
-     * Sát thương theo lượt (DoT) bỏ qua khiên và phòng thủ, đồng thời kích hoạt trước khi giảm số lượt.
+     * Áp dụng sát thương/hồi máu đầu lượt và giảm thời lượng hiệu ứng, sau đó trả
+     * về kết quả chi tiết.
+     * Sát thương theo lượt (DoT) bỏ qua khiên và phòng thủ, đồng thời kích hoạt
+     * trước khi giảm số lượt.
      */
     static TurnStartResult processTurnStartEffectsWithResult(Character character) {
         if (character.getStats().getCurrentHp() <= 0) return new TurnStartResult(false, List.of(), List.of());
@@ -61,7 +68,10 @@ public final class EffectService {
         return new TurnStartResult(isParalyzed, damageTicks, expiredEffects);
     }
 
-    /** Thực thi tác dụng đầu lượt của một hiệu ứng và cho biết nó có gây tê liệt hay không. */
+    /**
+     * Thực thi tác dụng đầu lượt của một hiệu ứng và cho biết nó có gây tê liệt hay
+     * không.
+     */
     private static boolean applyTurnStartEffect(
             Character character,
             StatusEffect effect,
@@ -112,10 +122,11 @@ public final class EffectService {
     }
 
     /**
-     * Trừ sát thương vào HP và kích hoạt hiệu ứng UNDYING đầu tiên nếu sát thương gây tử vong.
+     * Trừ sát thương vào HP và kích hoạt hiệu ứng UNDYING đầu tiên nếu sát thương
+     * gây tử vong.
      *
      * @param character nhân vật nhận sát thương
-     * @param damage lượng sát thương truyền vào HP (sau khi đã trừ khiên nếu có)
+     * @param damage    lượng sát thương truyền vào HP (sau khi đã trừ khiên nếu có)
      * @return lượng máu thực tế bị mất, tối đa bằng HP hiện có trước khi nhận đòn
      */
     static int applyDamage(Character character, int damage) {
@@ -160,15 +171,20 @@ public final class EffectService {
         return removed;
     }
 
-    /** Xác định các hiệu ứng bất lợi có thể bị xóa bởi thanh tẩy; giữ nguyên các buff có lợi. */
+    /**
+     * Xác định các hiệu ứng bất lợi có thể bị xóa bởi thanh tẩy; giữ nguyên các
+     * buff có lợi.
+     */
     private static boolean isNegativeEffect(EffectType type) {
         return type == EffectType.POISON || type == EffectType.BURN || type == EffectType.BLEED || type == EffectType.FROST || type == EffectType.PARALYZE || type == EffectType.WEAKEN || type == EffectType.DEF_DOWN || type == EffectType.BLIND || type == EffectType.DODGE_DOWN || type == EffectType.CRIT_DOWN || type == EffectType.RESISTANCE_DOWN || type == EffectType.VULNERABLE;
     }
 
     /**
-     * Kiểm tra điều kiện, kháng hiệu ứng và xác suất trước khi gắn hiệu ứng lên mục tiêu.
+     * Kiểm tra điều kiện, kháng hiệu ứng và xác suất trước khi gắn hiệu ứng lên mục
+     * tiêu.
      *
-     * @return kết quả áp dụng hiệu ứng, thông báo kháng thành công, hoặc {@code null} nếu không kích hoạt
+     * @return kết quả áp dụng hiệu ứng, thông báo kháng thành công, hoặc
+     *         {@code null} nếu không kích hoạt
      */
     static AppliedEffect applySkillEffectWithResult(
             Character attacker,
@@ -194,7 +210,9 @@ public final class EffectService {
         return applySuccessfulEffect(receiver, effect);
     }
 
-    /** Gắn hiệu ứng sau khi quay số thành công; xử lý Tử Tức bằng sát thương chí tử. */
+    /**
+     * Gắn hiệu ứng sau khi quay số thành công; xử lý Tử Tức bằng sát thương chí tử.
+     */
     private static AppliedEffect applySuccessfulEffect(
             Character receiver,
             StatusEffect effect) {
@@ -212,7 +230,10 @@ public final class EffectService {
         return isNegativeEffect(type) || type == EffectType.INSTANT_DEATH;
     }
 
-    /** Giảm xác suất gốc của hiệu ứng có hại theo phần trăm kháng hiệu ứng của mục tiêu. */
+    /**
+     * Giảm xác suất gốc của hiệu ứng có hại theo phần trăm kháng hiệu ứng của mục
+     * tiêu.
+     */
     private static double calculateEffectiveChance(double baseChance, double finalResistance) {
         return baseChance * (1.0 - finalResistance / 100.0);
     }
@@ -253,7 +274,10 @@ public final class EffectService {
         }
     }
 
-    /** Thông tin tên hiệu ứng và lượng sát thương của một nhịp sát thương theo lượt (DoT). */
+    /**
+     * Thông tin tên hiệu ứng và lượng sát thương của một nhịp sát thương theo lượt
+     * (DoT).
+     */
     public static final class DamageTick {
         private String effectName;
         private int damage;

@@ -17,111 +17,120 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Ánh xạ các thực thể domain, trạng thái phiên chiến đấu và báo cáo lượt đấu sang các mô hình hiển thị
- * (View Models) bất biến cho màn hình GUI, ngăn giao diện sửa đổi trực tiếp mô hình bên dưới.
+ * Ánh xạ các thực thể domain, trạng thái phiên chiến đấu và báo cáo lượt đấu
+ * sang các mô hình hiển thị
+ * (View Models) bất biến cho màn hình GUI, ngăn giao diện sửa đổi trực tiếp mô
+ * hình bên dưới.
  * Người phụ trách: Thành viên 3 (Luồng Game & Sinh Ngục tối)
  */
 public final class ViewMapper {
 
-    private ViewMapper() {}
-
-    /**
-     * Tạo {@link CombatantView} trực tiếp từ một thực thể {@link Character} đang hoạt động.
-     */
-    static CombatantView toCombatantView(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (character == null)
-        // 2. return new CombatantView("", "", 1, null, 0, 1, 0, 1, 0, List.of(), false);
-        // 3. List<EffectView> effectViews = new ArrayList<>();
-        // 4. for (StatusEffect effect : character.getActiveEffects())
-        // 5. effectViews.add(EffectView.fromDomain(effect));
-        // 6. String typeId = character.getTypeIdentifier();
-        return null;
+    private ViewMapper() {
     }
 
     /**
-     * Tạo {@link CombatantView} của anh hùng từ ảnh chụp bất biến lưu trong {@link TurnReport}.
+     * Tạo {@link CombatantView} trực tiếp từ một thực thể {@link Character} đang
+     * hoạt động.
+     */
+    public static CombatantView toCombatantView(Character character) {
+        if (character == null)
+            return new CombatantView("", "", 1, null, 0, 1, 0, 1, 0, List.of(), false);
+        List<EffectView> effectViews = new ArrayList<>();
+        for (StatusEffect effect : character.getActiveEffects())
+            effectViews.add(EffectView.fromDomain(effect));
+        String typeId = character.getTypeId();
+        return new CombatantView(character.getName(), typeId, character.getLevel(), character.getElemental(),
+                (int) character.getStats().getCurrentHp(), (int) character.getStats().getMaxHp(),
+                character.getStats().getCurrentSta(), character.getStats().getMaxSta(),
+                character.getStats().getShield(), effectViews, false);
+    }
+
+    /**
+     * Tạo {@link CombatantView} của anh hùng từ ảnh chụp bất biến lưu trong
+     * {@link TurnReport}.
      */
     private static CombatantView toHeroView(TurnReport report) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (report == null || report.getHero() == null)
-        // 2. return toCombatantView(null);
-        // 3. Character hero = report.getHero();
-        // 4. List<EffectView> effectViews = new ArrayList<>();
-        // 5. for (StatusEffect effect : report.getHeroActiveEffects())
-        // 6. effectViews.add(EffectView.fromDomain(effect));
-        return null;
+        if (report == null || report.getHero() == null)
+            return toCombatantView(null);
+        Character hero = report.getHero();
+        List<EffectView> effectViews = new ArrayList<>();
+        for (StatusEffect effect : report.getHeroActiveEffects())
+            effectViews.add(EffectView.fromDomain(effect));
+        return toCombatantView(hero);
     }
 
     /**
-     * Tạo {@link CombatantView} của quái vật từ ảnh chụp bất biến lưu trong {@link TurnReport}.
+     * Tạo {@link CombatantView} của quái vật từ ảnh chụp bất biến lưu trong
+     * {@link TurnReport}.
      */
     private static CombatantView toMonsterView(TurnReport report) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (report == null || report.getMonster() == null)
-        // 2. return toCombatantView(null);
-        // 3. Character monster = report.getMonster();
-        // 4. List<EffectView> effectViews = new ArrayList<>();
-        // 5. for (StatusEffect effect : report.getMonsterActiveEffects())
-        // 6. effectViews.add(EffectView.fromDomain(effect));
-        return null;
+        if (report == null || report.getMonster() == null)
+            return toCombatantView(null);
+        Character monster = report.getMonster();
+        List<EffectView> effectViews = new ArrayList<>();
+        for (StatusEffect effect : report.getMonsterActiveEffects())
+            effectViews.add(EffectView.fromDomain(effect));
+        return toCombatantView(monster);
     }
 
     /**
-     * Ánh xạ toàn bộ 10 kỹ năng trong bể kỹ năng của anh hùng sang danh sách {@link SkillView}
+     * Ánh xạ toàn bộ 10 kỹ năng trong bể kỹ năng của anh hùng sang danh sách
+     * {@link SkillView}
      * phục vụ bảng chọn kỹ năng tương tác.
      */
     public static List<SkillView> toPoolSkillViews(Character hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return List.of();
-        // 3. List<Skill> pool = hero.getSkillPool();
-        // 4. List<SkillView> views = new ArrayList<>(pool.size());
-        // 5. for (int i = 0; i < pool.size(); i++)
-        // 6. Skill skill = pool.get(i);
-        return null;
+        if (hero == null)
+            return List.of();
+        List<Skill> pool = hero.createSkillPool();
+        List<SkillView> views = new ArrayList<>(pool.size());
+        for (int i = 0; i < pool.size(); i++) {
+            Skill skill = pool.get(i);
+            views.add(SkillView.fromSkill(i, skill, hero, false, null, false));
+        }
+        return views;
     }
 
     /**
-     * Ánh xạ các kỹ năng đang trang bị của anh hùng sang danh sách {@link SkillView}
+     * Ánh xạ các kỹ năng đang trang bị của anh hùng sang danh sách
+     * {@link SkillView}
      * kèm trạng thái khả dụng và lý do khóa theo quy tắc của phiên chiến đấu.
      */
     private static List<SkillView> toSkillViews(BattleSession session) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (session == null || session.getHero() == null)
-        // 2. return List.of();
-        // 3. Character hero = session.getHero();
-        // 4. List<Skill> skills = hero.getSkills();
-        // 5. List<SkillView> views = new ArrayList<>(skills.size());
-        // 6. for (int i = 0; i < skills.size(); i++)
-        return null;
+        if (session == null || session.getHero() == null)
+            return List.of();
+        Character hero = session.getHero();
+        List<Skill> skills = hero.getEquippedSkills();
+        List<SkillView> views = new ArrayList<>(skills.size());
+        for (int i = 0; i < skills.size(); i++) {
+            Skill skill = skills.get(i);
+            views.add(SkillView.fromSkill(i, skill, hero, false, null, false));
+        }
+        return views;
     }
 
     /**
-     * Xây dựng đối tượng {@link BattleView} tổng hợp cho trạng thái phiên chiến đấu hiện tại.
+     * Xây dựng đối tượng {@link BattleView} tổng hợp cho trạng thái phiên chiến đấu
+     * hiện tại.
      */
     static BattleView toBattleView(BattleSession session, List<String> eventLogs) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (session == null)
-        // 2. return new BattleView(0, null, null, List.of(), List.of());
-        // 3. TurnReport lastReport = session.getLastReport();
-        // 4. CombatantView heroView = lastReport != null
-        // 5. ? toHeroView(lastReport)
-        // 6. : toCombatantView(session.getHero());
-        return null;
+        if (session == null)
+            return new BattleView(0, null, null, List.of(), List.of());
+        TurnReport lastReport = session.getLastReport();
+        CombatantView heroView = lastReport != null ? toHeroView(lastReport) : toCombatantView(session.getHero());
+        CombatantView monsterView = lastReport != null ? toMonsterView(lastReport)
+                : toCombatantView(session.getMonster());
+        return new BattleView(session.getRoundNumber(), heroView, monsterView, toSkillViews(session), eventLogs);
     }
 
     /**
-     * Xây dựng đối tượng {@link DungeonView} biểu diễn tiến độ trong chuyến đi hầm ngục hiện tại.
+     * Xây dựng đối tượng {@link DungeonView} biểu diễn tiến độ trong chuyến đi hầm
+     * ngục hiện tại.
      */
     static DungeonView toDungeonView(DungeonRun run) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (run == null)
-        // 2. return null;
-        // 3. CombatantView heroView = toCombatantView(run.getHero());
-        // 4. return new DungeonView(
-        // 5. run.getDungeonType(),
-        // 6. run.getCurrentEncounterIndex(),
-        return null;
+        if (run == null)
+            return null;
+        CombatantView heroView = toCombatantView(run.getHero());
+        return new DungeonView(run.getDungeonType(), run.getCurrentEncounterIndex(), heroView, run.getTotalExpEarned(),
+                run.getTotalBattlesWon());
     }
 }

@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Danh mục và nhà máy định nghĩa 4 Hầm Ngục Phe Phái (Faction Dungeons), danh sách 5 cuộc chạm trán
+ * Danh mục và nhà máy định nghĩa 4 Hầm Ngục Phe Phái (Faction Dungeons), danh
+ * sách 5 cuộc chạm trán
  * tăng tiến độ khó, phần thưởng kinh nghiệm và tỷ lệ hồi phục giữa các trận.
  * Luôn tạo mới cá thể {@link Monster} cho mỗi trận để tránh rò rỉ trạng thái.
  * Người phụ trách: Thành viên 3 (Luồng Game & Sinh Ngục tối)
@@ -48,33 +49,30 @@ public final class FloorCatalog {
 
         /** Trả về tên hiển thị của hầm ngục. */
         public String getDisplayName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return displayName;
-        return null;
-    }
+            return displayName;
+        }
     }
 
     private FloorCatalog() {
-        // TODO: Hướng dẫn hiện thực:
         // - Viết xử lý logic tại đây theo yêu cầu thiết kế.
     }
 
     /**
-     * Trả về lượng EXP thưởng cho cuộc chạm trán tại chỉ số {@code encounterIndex} (0..4).
+     * Trả về lượng EXP thưởng cho cuộc chạm trán tại chỉ số {@code encounterIndex}
+     * (0..4).
      *
      * @param encounterIndex chỉ số cuộc chạm trán trong chuỗi 5 trận
      * @return điểm kinh nghiệm thưởng khi thắng trận đó
      */
     static int getEncounterExp(int encounterIndex) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (encounterIndex < 0 || encounterIndex >= ENCOUNTER_EXP_REWARDS.size())
-        // 2. throw new IllegalArgumentException("Invalid encounter index: " + encounterIndex);
-        // 3. return ENCOUNTER_EXP_REWARDS.get(encounterIndex);
-        return 0;
+        if (encounterIndex < 0 || encounterIndex >= ENCOUNTER_EXP_REWARDS.size())
+            throw new IllegalArgumentException("Invalid encounter index: " + encounterIndex);
+        return ENCOUNTER_EXP_REWARDS.get(encounterIndex);
     }
 
     /**
-     * Khởi tạo danh sách 5 quái vật mới cho Hầm Mộ Xác Sống (Undead Crypt) theo thứ tự cố định:
+     * Khởi tạo danh sách 5 quái vật mới cho Hầm Mộ Xác Sống (Undead Crypt) theo thứ
+     * tự cố định:
      * 1. Skeleton (T1)
      * 2. Skeleton Hero (T2)
      * 3. Armored Skeleton (T2)
@@ -82,18 +80,18 @@ public final class FloorCatalog {
      * 5. Ghostfire Skull [BOSS] (T4, isBoss = true)
      */
     private static List<Monster> createUndeadCryptMonsters() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<Monster> monsters = new ArrayList<>(5);
-        // 2. monsters.add(MonsterCatalogue.create(MonsterId.SKELETON, false));
-        // 3. monsters.add(MonsterCatalogue.create(MonsterId.SKELETON_ARCHER, false));
-        // 4. monsters.add(MonsterCatalogue.create(MonsterId.ARMORED_SKELETON, false));
-        // 5. monsters.add(MonsterCatalogue.create(MonsterId.GREATSWORD_SKELETON, true));
-        // 6. monsters.add(MonsterCatalogue.create(MonsterId.GHOSTFIRE, true));
-        return null;
+        List<Monster> monsters = new ArrayList<>(5);
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.SKELETON, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.SKELETON_ARCHER, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.ARMORED_SKELETON, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.GREATSWORD_SKELETON, true));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.GHOSTFIRE, true));
+        return monsters;
     }
 
     /**
-     * Khởi tạo danh sách 5 quái vật mới cho Pháo Đài Orc (Orc Stronghold) theo thứ tự cố định:
+     * Khởi tạo danh sách 5 quái vật mới cho Pháo Đài Orc (Orc Stronghold) theo thứ
+     * tự cố định:
      * 1. Bat (T1)
      * 2. Orc Raider (T1)
      * 3. Armored Orc Bulwark (T2)
@@ -101,18 +99,18 @@ public final class FloorCatalog {
      * 5. Elite Orc Berserker [BOSS] (T4, isBoss = true)
      */
     private static List<Monster> createOrcStrongholdMonsters() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<Monster> monsters = new ArrayList<>(5);
-        // 2. monsters.add(MonsterCatalogue.create(MonsterId.BAT, false));
-        // 3. monsters.add(MonsterCatalogue.create(MonsterId.ORC, false));
-        // 4. monsters.add(MonsterCatalogue.create(MonsterId.ARMORED_ORC, false));
-        // 5. monsters.add(MonsterCatalogue.create(MonsterId.WEREBEAR, true));
-        // 6. monsters.add(MonsterCatalogue.create(MonsterId.ELITE_ORC, true));
-        return null;
+        List<Monster> monsters = new ArrayList<>(5);
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.BAT, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.ORC, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.ARMORED_ORC, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.WEREBEAR, true));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.ELITE_ORC, true));
+        return monsters;
     }
 
     /**
-     * Khởi tạo danh sách 5 quái vật mới cho Vực Thẳm Địa Ngục (Infernal Abyss) theo thứ tự cố định:
+     * Khởi tạo danh sách 5 quái vật mới cho Vực Thẳm Địa Ngục (Infernal Abyss) theo
+     * thứ tự cố định:
      * 1. Hellbat (T1)
      * 2. Infernal Imp / Demon A (T1)
      * 3. Hellbow Fiend / Demon B (T2)
@@ -120,18 +118,18 @@ public final class FloorCatalog {
      * 5. Obsidian Flame Golem [BOSS] (T5, isBoss = true)
      */
     private static List<Monster> createInfernalAbyssMonsters() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<Monster> monsters = new ArrayList<>(5);
-        // 2. monsters.add(MonsterCatalogue.create(MonsterId.HELLBAT, false));
-        // 3. monsters.add(MonsterCatalogue.create(MonsterId.DEMON_A, false));
-        // 4. monsters.add(MonsterCatalogue.create(MonsterId.DEMON_B, false));
-        // 5. monsters.add(MonsterCatalogue.create(MonsterId.DEMON_C, true));
-        // 6. monsters.add(MonsterCatalogue.create(MonsterId.FLAME_GOLEM, true));
-        return null;
+        List<Monster> monsters = new ArrayList<>(5);
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.HELLBAT, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.DEMON_A, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.DEMON_B, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.DEMON_C, true));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.FLAME_GOLEM, true));
+        return monsters;
     }
 
     /**
-     * Khởi tạo danh sách 5 quái vật mới cho Thành Trì Hắc Ám (Dark Citadel) theo thứ tự cố định:
+     * Khởi tạo danh sách 5 quái vật mới cho Thành Trì Hắc Ám (Dark Citadel) theo
+     * thứ tự cố định:
      * 1. Slime (T1)
      * 2. Eyeball Monster (T2)
      * 3. Ashen Spike Knight / Black Knight A (T3)
@@ -139,30 +137,31 @@ public final class FloorCatalog {
      * 5. Dread Cavalier Lord / Black Knight C [BOSS] (T5, isBoss = true)
      */
     private static List<Monster> createDarkCitadelMonsters() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<Monster> monsters = new ArrayList<>(5);
-        // 2. monsters.add(MonsterCatalogue.create(MonsterId.SLIME, false));
-        // 3. monsters.add(MonsterCatalogue.create(MonsterId.EYEBALL_MONSTER, false));
-        // 4. monsters.add(MonsterCatalogue.create(MonsterId.BLACK_KNIGHT_A, false));
-        // 5. monsters.add(MonsterCatalogue.create(MonsterId.WARLOCK, true));
-        // 6. monsters.add(MonsterCatalogue.create(MonsterId.BLACK_KNIGHT_C, true));
-        return null;
+        List<Monster> monsters = new ArrayList<>(5);
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.SLIME, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.EYEBALL_MONSTER, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.BLACK_KNIGHT_A, false));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.WARLOCK, true));
+        monsters.add(MonsterCatalogue.createMonster(MonsterId.BLACK_KNIGHT_C, true));
+        return monsters;
     }
 
     /**
-     * Khởi tạo danh sách 5 quái vật mới tương ứng với loại Hầm Ngục Phe Phái được chọn.
+     * Khởi tạo danh sách 5 quái vật mới tương ứng với loại Hầm Ngục Phe Phái được
+     * chọn.
      *
      * @param dungeonType loại hầm ngục mục tiêu
      * @return danh sách 5 cá thể {@link Monster} mới
      */
-    static List<Monster> createMonsters(DungeonType dungeonType) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (dungeonType == null)
-        // 2. throw new IllegalArgumentException("DungeonType cannot be null.");
-        // 3. return switch (dungeonType)
-        // 4. case UNDEAD_CRYPT -> createUndeadCryptMonsters();
-        // 5. case ORC_STRONGHOLD -> createOrcStrongholdMonsters();
-        // 6. case INFERNAL_ABYSS -> createInfernalAbyssMonsters();
-        return null;
+    public static List<Monster> createMonsters(DungeonType dungeonType) {
+        if (dungeonType == null) {
+            throw new IllegalArgumentException("DungeonType cannot be null.");
+        }
+        return switch (dungeonType) {
+            case UNDEAD_CRYPT -> createUndeadCryptMonsters();
+            case ORC_STRONGHOLD -> createOrcStrongholdMonsters();
+            case INFERNAL_ABYSS -> createInfernalAbyssMonsters();
+            case DARK_CITADEL -> createDarkCitadelMonsters();
+        };
     }
 }
