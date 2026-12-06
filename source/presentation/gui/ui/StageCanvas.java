@@ -106,40 +106,28 @@ public final class StageCanvas extends JPanel implements AnimationStage {
      * Trả về hình chữ nhật bao quanh sprite anh hùng trên sàn đấu hiện tại.
      */
     private Rectangle getHeroSpriteBounds() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return StageGeometry.calculateHeroSpriteBounds(
-        // 2. getWidth(), getHeight(), heroOffsetX, SPRITE_SIZE);
-        return null;
+        return StageGeometry.calculateHeroSpriteBounds(getWidth(), getHeight(), heroOffsetX, SPRITE_SIZE);
     }
 
     /**
      * Trả về hình chữ nhật bao quanh sprite quái vật trên sàn đấu hiện tại.
      */
     private Rectangle getMonsterSpriteBounds() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return StageGeometry.calculateMonsterSpriteBounds(
-        // 2. getWidth(), getHeight(), monsterOffsetX, SPRITE_SIZE);
-        return null;
+        return StageGeometry.calculateMonsterSpriteBounds(getWidth(), getHeight(), monsterOffsetX, SPRITE_SIZE);
     }
 
     /**
      * Tính tọa độ điểm xuất phát của đạn (x, y) dựa trên khung bao và hệ nghề của người tấn công.
      */
     private Point calculateProjectileLaunchPoint(boolean isHeroAttacker, String attackerClass) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return StageGeometry.calculateProjectileLaunchPoint(
-        // 2. getHeroSpriteBounds(), getMonsterSpriteBounds(), isHeroAttacker, attackerClass);
-        return null;
+        return StageGeometry.calculateProjectileLaunchPoint(getHeroSpriteBounds(), getMonsterSpriteBounds(), isHeroAttacker, attackerClass);
     }
 
     /**
      * Tính tọa độ điểm va chạm mục tiêu (x, y) tại tâm thân của chiến binh bị tấn công.
      */
     private Point calculateProjectileTargetPoint(boolean isHeroAttacker) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return StageGeometry.calculateProjectileTargetPoint(
-        // 2. getHeroSpriteBounds(), getMonsterSpriteBounds(), isHeroAttacker);
-        return null;
+        return StageGeometry.calculateProjectileTargetPoint(getHeroSpriteBounds(), getMonsterSpriteBounds(), isHeroAttacker);
     }
 
     /**
@@ -147,13 +135,25 @@ public final class StageCanvas extends JPanel implements AnimationStage {
      * hỗ trợ truyền tên kỹ năng dự phòng.
      */
     private static boolean isArrowProjectile(String attackerClass, source.domain.entity.skill.Skill skill, String fallbackSkillName) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (attackerClass != null)
-        // 2. String cls = attackerClass.trim().toLowerCase(java.util.Locale.ROOT);
-        // 3. if (cls.equals("archer") || cls.equals("skeleton_archer")
-        // 4. || cls.equals("demon_b") || cls.equals("soldier")
-        // 5. || cls.contains("skeleton archer") || cls.contains("demon b")
-        // 6. || cls.contains("soldier"))
+        if (skill != null && skill.isMagicDamage()) {
+            return false;
+        }
+        if (attackerClass != null) {
+            String cls = attackerClass.trim().toLowerCase(java.util.Locale.ROOT);
+            if (cls.equals("archer") || cls.equals("skeleton_archer")
+                    || cls.equals("demon_b") || cls.equals("soldier")
+                    || cls.contains("skeleton archer") || cls.contains("demon b")
+                    || cls.contains("soldier") || cls.contains("bow")) {
+                return true;
+            }
+        }
+        String skillName = (skill != null && skill.getName() != null)
+                ? skill.getName() : fallbackSkillName;
+        if (skillName != null) {
+            String lower = skillName.toLowerCase(java.util.Locale.ROOT);
+            return lower.contains("arrow") || lower.contains("shot") || lower.contains("bow")
+                    || lower.contains("bolt") || lower.contains("snipe") || lower.contains("volley");
+        }
         return false;
     }
 
@@ -229,301 +229,694 @@ public final class StageCanvas extends JPanel implements AnimationStage {
      * Khởi tạo khung vẽ sàn đấu với kích thước và đường viền mặc định.
      */
     public StageCanvas() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. setPreferredSize(new Dimension(800, DEFAULT_STAGE_HEIGHT));
-        // 2. setMinimumSize(new Dimension(400, MIN_STAGE_HEIGHT));
-        // 3. setBackground(STAGE_BG_TOP);
-        // 4. setBorder(BorderFactory.createCompoundBorder(
-        // 5. BorderFactory.createLineBorder(Theme.BORDER_NORMAL, 1, true),
-        // 6. BorderFactory.createEmptyBorder(2, 2, 2, 2)));
+        setPreferredSize(new Dimension(800, DEFAULT_STAGE_HEIGHT));
+        setMinimumSize(new Dimension(400, MIN_STAGE_HEIGHT));
+        setBackground(STAGE_BG_TOP);
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Theme.BORDER_NORMAL, 1, false),
+                BorderFactory.createEmptyBorder(2, 2, 2, 2)));
     }
 
     /**
      * Cập nhật trạng thái chiến binh và lượt đấu trên sàn, đồng bộ lại bộ đệm sprite và vẽ lại.
      */
     public void updateState(CombatantView hero, CombatantView monster, int floorNumber, boolean isPlayerTurn, boolean isGameOver) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.hero = hero;
-        // 2. this.monster = monster;
-        // 3. this.floorNumber = Math.max(1, floorNumber);
-        // 4. this.isPlayerTurn = isPlayerTurn;
-        // 5. this.isGameOver = isGameOver;
-        // 6. if (environmentRenderer != null && this.dungeonType == null)
+        this.hero = hero;
+        this.monster = monster;
+        this.floorNumber = Math.max(1, floorNumber);
+        this.isPlayerTurn = isPlayerTurn;
+        this.isGameOver = isGameOver;
+        if (environmentRenderer != null && this.dungeonType == null) {
+            environmentRenderer.setThemeFromMonster(monster);
+        }
+        syncSprites();
+        repaint();
     }
 
     /**
      * Thiết lập loại hầm ngục phe phái để đổi chủ đề phông nền sàn đấu.
      */
     public void setDungeonType(source.application.dungeon.FloorCatalog.DungeonType dungeonType) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.dungeonType = dungeonType;
-        // 2. if (environmentRenderer != null)
-        // 3. environmentRenderer.setThemeFromDungeon(dungeonType);
-        // 4. repaint();
+        this.dungeonType = dungeonType;
+        if (environmentRenderer != null) {
+            environmentRenderer.setThemeFromDungeon(dungeonType);
+        }
+        repaint();
     }
 
     /** Đồng bộ ảnh tĩnh và hoạt ảnh khung hình khi chiến binh thay đổi hoặc vừa gục ngã. */
     private void syncSprites() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (backgroundSprite == null)
-        // 2. backgroundSprite = AssetRegistry.getImage("assets/backgrounds/dungeon_stage.png");
-        // 3. String heroKey = (hero != null) ? (hero.getClassName() + ":" + hero.getName()) : "none";
-        // 4. if (!heroKey.equals(cachedHeroKey) || heroSprite == null)
-        // 5. cachedHeroKey = heroKey;
-        // 6. String path = SpriteResolver.resolveHeroSpritePath(hero);
+        if (backgroundSprite == null) {
+            backgroundSprite = AssetRegistry.getImage("assets/backgrounds/dungeon_stage.png");
+        }
+
+        // Đồng bộ Anh hùng
+        String heroKey = (hero != null) ? (hero.getClassName() + ":" + hero.getName()) : "none";
+        if (!heroKey.equals(cachedHeroKey) || heroSprite == null) {
+            cachedHeroKey = heroKey;
+            String path = SpriteResolver.resolveHeroSpritePath(hero);
+            heroSprite = loadOrFallbackSprite(path, true, hero);
+            heroFlashSprite = createTintedFlashImage(heroSprite);
+            if (heroIdleAnimation != null) {
+                animationManager.cancelAnimation(heroIdleAnimation);
+                heroIdleAnimation = null;
+            }
+            heroDeathAnimation = null;
+            List<BufferedImage> idleFrames = AssetRegistry.loadSpriteSheet(
+                    SpriteResolver.resolveHeroIdleSheetPath(hero), SPRITE_SIZE, SPRITE_SIZE);
+            if (!idleFrames.isEmpty()) {
+                heroIdleAnimation = new FrameAnimation(idleFrames, 160L, true);
+                animationManager.addAnimation(heroIdleAnimation);
+            }
+        }
+        if (hero != null && hero.getCurrentHp() <= 0 && heroDeathAnimation == null) {
+            List<BufferedImage> deathFrames = AssetRegistry.loadSpriteSheet(
+                    SpriteResolver.resolveHeroDeathSheetPath(hero), SPRITE_SIZE, SPRITE_SIZE);
+            if (!deathFrames.isEmpty()) {
+                heroDeathAnimation = new FrameAnimation(deathFrames, 130L, false);
+                animationManager.addAnimation(heroDeathAnimation);
+            }
+        }
+
+        // Đồng bộ Quái vật
+        String monsterKey = (monster != null)
+                ? (monster.getTypeIdentifier() + ":" + monster.getName() + ":" + monster.isBoss())
+                : "none";
+        if (!monsterKey.equals(cachedMonsterKey) || monsterSprite == null) {
+            cachedMonsterKey = monsterKey;
+            String path = SpriteResolver.resolveMonsterSpritePath(monster);
+            monsterSprite = loadOrFallbackSprite(path, false, monster);
+            monsterFlashSprite = createTintedFlashImage(monsterSprite);
+            if (monsterIdleAnimation != null) {
+                animationManager.cancelAnimation(monsterIdleAnimation);
+                monsterIdleAnimation = null;
+            }
+            monsterDeathAnimation = null;
+            List<BufferedImage> idleFrames = AssetRegistry.loadSpriteSheet(
+                    SpriteResolver.resolveMonsterIdleSheetPath(monster), SPRITE_SIZE, SPRITE_SIZE);
+            if (!idleFrames.isEmpty()) {
+                monsterIdleAnimation = new FrameAnimation(idleFrames, 170L, true);
+                animationManager.addAnimation(monsterIdleAnimation);
+            }
+        }
+        if (monster != null && monster.getCurrentHp() <= 0 && monsterDeathAnimation == null) {
+            List<BufferedImage> deathFrames = AssetRegistry.loadSpriteSheet(
+                    SpriteResolver.resolveMonsterDeathSheetPath(monster), SPRITE_SIZE, SPRITE_SIZE);
+            if (!deathFrames.isEmpty()) {
+                monsterDeathAnimation = new FrameAnimation(deathFrames, 130L, false);
+                animationManager.addAnimation(monsterDeathAnimation);
+            }
+        }
     }
 
     /** Tạo ảnh bóng trắng từ sprite nguồn để làm hiệu ứng chớp sáng khi trúng đòn. */
     private static BufferedImage createTintedFlashImage(BufferedImage source) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return CombatantRenderer.createTintedFlashImage(source);
-        return null;
+        return CombatantRenderer.createTintedFlashImage(source);
     }
 
     /** Tải ảnh sprite từ bộ đệm hoặc sinh hình đại diện theo màu chủ đề nếu thiếu tệp. */
     private BufferedImage loadOrFallbackSprite(String path, boolean isHero, CombatantView combatant) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. BufferedImage img = AssetRegistry.getImage(path);
-        // 2. if (AssetRegistry.isCached(path))
-        // 3. return img;
-        // 4. Tạo ảnh đại diện dự phòng với màu chủ đề và chữ viết tắt 3 ký tự
-        // 5. Color bg;
-        // 6. String label;
-        return null;
+        BufferedImage img = AssetRegistry.getImage(path);
+        if (img != null && AssetRegistry.isCached(path)) {
+            return img;
+        }
+        Color bg = isHero ? Theme.BORDER_HERO : Theme.BORDER_MONSTER;
+        String rawName = (combatant != null && combatant.getName() != null && !combatant.getName().trim().isEmpty())
+                ? combatant.getName().trim()
+                : (isHero ? "HER" : "MON");
+        String label = rawName.substring(0, Math.min(3, rawName.length())).toUpperCase(java.util.Locale.ROOT);
+        BufferedImage fallback = AssetRegistry.createFallbackPlaceholder(SPRITE_SIZE, SPRITE_SIZE, bg, label);
+        return fallback != null ? fallback : img;
     }
 
     @Override
     protected void paintComponent(Graphics g) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. super.paintComponent(g);
-        // 2. int w = getWidth();
-        // 3. int h = getHeight();
-        // 4. if (w <= 0 || h <= 0) return;
-        // 5. Graphics2D g2d = (Graphics2D) g.create();
-        // 6. try
+        super.paintComponent(g);
+        int w = getWidth();
+        int h = getHeight();
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+
+        Graphics2D g2d = (Graphics2D) g.create();
+        try {
+            g2d.setRenderingHint(
+                    java.awt.RenderingHints.KEY_INTERPOLATION,
+                    java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2d.translate(shakeOffsetX, shakeOffsetY);
+
+            int groundY = StageGeometry.calculateGroundY(h);
+            int baseDrawSize = StageGeometry.calculateDrawSpriteSize(groundY, SPRITE_SIZE);
+
+            int heroDrawSize = (int) Math.round(baseDrawSize * DISPLAY_SCALE_HERO);
+            double monsterScale = (monster != null && monster.isBoss())
+                    ? DISPLAY_SCALE_BOSS : DISPLAY_SCALE_NORMAL;
+            int monsterDrawSize = (int) Math.round(baseDrawSize * monsterScale);
+
+            int heroCenterX = StageGeometry.calculateHeroCenterX(w);
+            int monsterCenterX = StageGeometry.calculateMonsterCenterX(w);
+
+            int heroX = heroCenterX - (heroDrawSize / 2) + heroOffsetX;
+            int heroY = groundY - heroDrawSize;
+            int monsterX = monsterCenterX - (monsterDrawSize / 2) + monsterOffsetX;
+            int monsterY = groundY - monsterDrawSize;
+
+            renderBackground(g2d, w, groundY);
+            renderFloor(g2d, w, h, groundY);
+            environmentRenderer.renderPedestalsAndShadows(
+                    g2d,
+                    heroCenterX + heroOffsetX,
+                    monsterCenterX + monsterOffsetX,
+                    groundY,
+                    heroDrawSize,
+                    monsterDrawSize,
+                    isGameOver,
+                    isPlayerTurn);
+            renderCastingPulses(
+                    g2d,
+                    heroCenterX + heroOffsetX,
+                    monsterCenterX + monsterOffsetX,
+                    groundY - (baseDrawSize / 2));
+            combatantRenderer.renderCombatants(
+                    g2d,
+                    hero, monster,
+                    heroSprite, monsterSprite,
+                    heroFlashSprite, monsterFlashSprite,
+                    heroHurtAnimation, heroAttackAnimation, heroIdleAnimation, heroDeathAnimation,
+                    monsterHurtAnimation, monsterAttackAnimation, monsterIdleAnimation, monsterDeathAnimation,
+                    heroFlashAlpha, monsterFlashAlpha,
+                    heroX, heroY, monsterX, monsterY,
+                    heroDrawSize, heroDrawSize, monsterDrawSize, monsterDrawSize);
+            renderTurnIndicatorsAndBadges(
+                    g2d,
+                    heroCenterX + heroOffsetX,
+                    monsterCenterX + monsterOffsetX,
+                    heroY, monsterY, groundY);
+            renderProjectiles(g2d);
+            renderImpactEffects(g2d);
+            renderFloatingTexts(g2d);
+        } finally {
+            g2d.dispose();
+        }
     }
 
     /** Vẽ phông nền sàn đấu qua {@link BackdropRenderer}. */
     private void renderBackground(Graphics2D g2d, int w, int groundY) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. environmentRenderer.renderBackground(g2d, w, groundY, backgroundSprite);
+        environmentRenderer.renderBackground(g2d, w, groundY, backgroundSprite);
     }
 
     /** Vẽ mặt sàn đá qua {@link BackdropRenderer}. */
     private void renderFloor(Graphics2D g2d, int w, int h, int groundY) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. environmentRenderer.renderFloor(g2d, w, h, groundY);
+        environmentRenderer.renderFloor(g2d, w, h, groundY);
     }
 
     /** Vẽ chỉ báo lượt, thanh HUD trên đầu và bảng tên qua {@link CombatantRenderer}. */
     private void renderTurnIndicatorsAndBadges(Graphics2D g2d, int heroCenterX, int monsterCenterX,
                                                int heroY, int monsterY, int groundY) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. combatantRenderer.renderTurnIndicatorsAndBadges(g2d, hero, monster, isGameOver, isPlayerTurn, heroCenterX, monsterCenterX, heroY, monsterY, groundY);
+        combatantRenderer.renderTurnIndicatorsAndBadges(g2d, hero, monster, isGameOver, isPlayerTurn, heroCenterX, monsterCenterX, heroY, monsterY, groundY);
     }
 
     /** Vẽ và dọn dẹp các vòng xung lượng niệm chú đã kết thúc. */
     private void renderCastingPulses(Graphics2D g2d, int heroCx, int monsterCx, int cy) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. for (PulseAnimation pulse : activeCastingPulses)
-        // 2. if (!pulse.isFinished())
-        // 3. int cx = pulse.isAttackerHero() ? heroCx : monsterCx;
-        // 4. pulse.render(g2d, cx, cy);
-        // 5. activeCastingPulses.removeIf(PulseAnimation::isFinished);
+        for (PulseAnimation pulse : activeCastingPulses) {
+            if (!pulse.isFinished()) {
+                int cx = pulse.isAttackerHero() ? heroCx : monsterCx;
+                pulse.render(g2d, cx, cy);
+            }
+        }
+        activeCastingPulses.removeIf(PulseAnimation::isFinished);
     }
 
     /** Vẽ và dọn dẹp các đường đạn đã bay tới đích. */
     private void renderProjectiles(Graphics2D g2d) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. for (ProjectileAnimation proj : activeProjectiles)
-        // 2. if (!proj.isFinished())
-        // 3. proj.render(g2d);
-        // 4. activeProjectiles.removeIf(ProjectileAnimation::isFinished);
+        for (ProjectileAnimation proj : activeProjectiles) {
+            if (!proj.isFinished()) {
+                proj.render(g2d);
+            }
+        }
+        activeProjectiles.removeIf(ProjectileAnimation::isFinished);
     }
 
     /** Vẽ và dọn dẹp các hiệu ứng nổ va chạm đã kết thúc. */
     private void renderImpactEffects(Graphics2D g2d) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. for (ImpactAnimation effect : activeImpactEffects)
-        // 2. if (!effect.isFinished())
-        // 3. effect.render(g2d);
-        // 4. activeImpactEffects.removeIf(ImpactAnimation::isFinished);
+        for (ImpactAnimation effect : activeImpactEffects) {
+            if (!effect.isFinished()) {
+                effect.render(g2d);
+            }
+        }
+        activeImpactEffects.removeIf(ImpactAnimation::isFinished);
     }
 
     /** Vẽ và dọn dẹp các chữ nổi đã hết thời gian hiển thị. */
     private void renderFloatingTexts(Graphics2D g2d) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. for (FloatingText ft : activeFloatingTexts)
-        // 2. if (!ft.isFinished())
-        // 3. ft.render(g2d);
-        // 4. activeFloatingTexts.removeIf(FloatingText::isFinished);
+        for (FloatingText ft : activeFloatingTexts) {
+            if (!ft.isFinished()) {
+                ft.render(g2d);
+            }
+        }
+        activeFloatingTexts.removeIf(FloatingText::isFinished);
     }
 
     /** Sinh hiệu ứng nổ va chạm tại tọa độ cho trước với màu mặc định của loại va chạm. */
     private void spawnImpactEffect(int x, int y, ImpactAnimation.ImpactType type) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. spawnImpactEffect(x, y, type, null);
+        spawnImpactEffect(x, y, type, null);
     }
 
     /** Sinh hiệu ứng nổ va chạm tại tọa độ cho trước với màu tùy chỉnh. */
     private void spawnImpactEffect(int x, int y, ImpactAnimation.ImpactType type, Color customColor) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. ImpactAnimation effect = new ImpactAnimation(x, y, type, customColor);
-        // 2. activeImpactEffects.add(effect);
-        // 3. animationManager.addAnimation(effect);
+        ImpactAnimation effect = new ImpactAnimation(x, y, type, customColor);
+        activeImpactEffects.add(effect);
+        animationManager.addAnimation(effect);
     }
 
     /** Sinh hiệu ứng nổ va chạm theo nguyên tố kỹ năng và trạng thái chí mạng. */
     private void spawnImpactEffect(int x, int y, Elemental element, boolean isCrit) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. ImpactAnimation.ImpactType type = isCrit
-        // 2. ? ImpactAnimation.ImpactType.CRITICAL
-        // 3. : (element != null && element != Elemental.NORMAL ? ImpactAnimation.ImpactType.MAGIC_BURST : ImpactAnimation.ImpactType.NORMAL);
-        // 4. Color color = ImpactAnimation.resolveElementColor(element);
-        // 5. spawnImpactEffect(x, y, type, color);
+        ImpactAnimation.ImpactType type = isCrit
+                ? ImpactAnimation.ImpactType.CRITICAL
+                : (element != null && element != Elemental.NORMAL
+                        ? ImpactAnimation.ImpactType.MAGIC_BURST
+                        : ImpactAnimation.ImpactType.NORMAL);
+        Color color = ImpactAnimation.resolveElementColor(element);
+        spawnImpactEffect(x, y, type, color);
     }
 
     /**
      * Thực thi chuyển động ra đòn dựa trên sự kiện hành động và báo cáo lượt.
      */
+    @Override
     public void playActionMotion(
             AnimationEvent actionEvent,
             TurnReport report,
             Runnable onImpact,
             Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (actionEvent == null)
-        // 2. if (onImpact != null) onImpact.run();
-        // 3. if (onComplete != null) onComplete.run();
-        // 4. return;
-        // 5. String heroName = hero != null ? hero.getName() : "";
-        // 6. boolean isHeroAttacker = !heroName.isEmpty() && heroName.equalsIgnoreCase(actionEvent.getSourceName());
+        if (actionEvent == null) {
+            if (onImpact != null) {
+                onImpact.run();
+            }
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
+
+        String heroName = hero != null ? hero.getName() : "";
+        boolean isHeroAttacker = !heroName.isEmpty() && heroName.equalsIgnoreCase(actionEvent.getSourceName());
+        String attackerClass = isHeroAttacker
+                ? (hero != null ? hero.getClassName() : "Hero")
+                : (monster != null ? monster.getTypeIdentifier() : "Monster");
+        Skill skill = findSkillForAction(report, actionEvent.getSourceName());
+        Elemental elem = resolveEventElement(actionEvent, report);
+        MotionType motion = actionEvent.getMotionType();
+        if (motion == null) {
+            motion = MotionClassifier.classify(skill, attackerClass);
+        }
+        if (motion == null) {
+            motion = MotionType.MELEE;
+        }
+
+        if (isHeroAttacker) {
+            triggerHeroAttack();
+        } else {
+            triggerMonsterAttack();
+        }
+
+        switch (motion) {
+            case PROJECTILE -> {
+                Point launch = calculateProjectileLaunchPoint(isHeroAttacker, attackerClass);
+                Point target = calculateProjectileTargetPoint(isHeroAttacker);
+                ProjectileAnimation.ProjectileStyle style = resolveProjectileStyle(
+                        attackerClass, skill, actionEvent.getDescription());
+                ProjectileAnimation.TrajectoryMode mode = (style == ProjectileAnimation.ProjectileStyle.ARROW)
+                        ? ProjectileAnimation.TrajectoryMode.PARABOLIC
+                        : ProjectileAnimation.TrajectoryMode.LINEAR;
+                float arc = (style == ProjectileAnimation.ProjectileStyle.ARROW) ? 28.0f : 0.0f;
+                ProjectileAnimation proj = new ProjectileAnimation(
+                        DEFAULT_PROJECTILE_DURATION_MS,
+                        launch.x, launch.y, target.x, target.y,
+                        style, mode, arc, resolvePulseColor(elem));
+                if (onImpact != null) {
+                    proj.onImpact(onImpact);
+                }
+                if (onComplete != null) {
+                    proj.onComplete(onComplete);
+                }
+                activeProjectiles.add(proj);
+                animationManager.addAnimation(proj);
+            }
+            case CASTING -> {
+                Color pulseColor = resolvePulseColor(elem);
+                PulseAnimation pulse = new PulseAnimation(DEFAULT_CASTING_PULSE_DURATION_MS, isHeroAttacker, pulseColor);
+                activeCastingPulses.add(pulse);
+                animationManager.addAnimation(pulse);
+
+                Point launch = calculateProjectileLaunchPoint(isHeroAttacker, attackerClass);
+                Point target = calculateProjectileTargetPoint(isHeroAttacker);
+                animationManager.startAnimation(DEFAULT_CASTING_LAUNCH_DELAY_MS, p -> {}, () -> {
+                    ProjectileAnimation orb = new ProjectileAnimation(
+                            DEFAULT_CASTING_PROJECTILE_DURATION_MS,
+                            launch.x, launch.y, target.x, target.y,
+                            ProjectileAnimation.ProjectileStyle.ARCANE_ORB,
+                            ProjectileAnimation.TrajectoryMode.LINEAR,
+                            0.0f, pulseColor);
+                    if (onImpact != null) {
+                        orb.onImpact(onImpact);
+                    }
+                    if (onComplete != null) {
+                        orb.onComplete(onComplete);
+                    }
+                    activeProjectiles.add(orb);
+                    animationManager.addAnimation(orb);
+                });
+            }
+            case BUFF -> {
+                PulseAnimation pulse = new PulseAnimation(
+                        DEFAULT_BUFF_PULSE_DURATION_MS, isHeroAttacker, Theme.EMERALD_BRIGHT);
+                if (onComplete != null) {
+                    pulse.onComplete(onComplete);
+                }
+                activeCastingPulses.add(pulse);
+                animationManager.addAnimation(pulse);
+                if (onImpact != null) {
+                    animationManager.startAnimation(DEFAULT_BUFF_IMPACT_DELAY_MS, p -> {}, onImpact);
+                }
+            }
+            case MELEE -> {
+                int w = getWidth() > 0 ? getWidth() : 800;
+                int maxDist = Math.max(40, w / 5);
+                LungeAnimation lunge = new LungeAnimation(
+                        DEFAULT_MELEE_LUNGE_DURATION_MS,
+                        isHeroAttacker,
+                        maxDist,
+                        offset -> {
+                            if (isHeroAttacker) {
+                                heroOffsetX = offset;
+                            } else {
+                                monsterOffsetX = offset;
+                            }
+                        });
+                if (onComplete != null) {
+                    lunge.onComplete(onComplete);
+                }
+                animationManager.addAnimation(lunge);
+                if (onImpact != null) {
+                    animationManager.startAnimation(DEFAULT_MELEE_IMPACT_DELAY_MS, p -> {}, onImpact);
+                }
+            }
+        }
     }
 
     /**
      * Thực thi phản ứng trúng đòn cho danh sách sự kiện va chạm kèm thông tin báo cáo lượt.
      */
+    @Override
     public void playImpactEvents(List<AnimationEvent> impactEvents, TurnReport report) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (impactEvents == null || impactEvents.isEmpty())
-        // 2. return;
-        // 3. int w = getWidth() > 0 ? getWidth() : 800;
-        // 4. int h = getHeight() > 0 ? getHeight() : DEFAULT_STAGE_HEIGHT;
-        // 5. int groundY = Math.max(h - 30, h * 3 / 4);
-        // 6. int availableHeight = groundY - 22;
+        if (impactEvents == null || impactEvents.isEmpty()) {
+            return;
+        }
+        int w = getWidth() > 0 ? getWidth() : 800;
+        int h = getHeight() > 0 ? getHeight() : DEFAULT_STAGE_HEIGHT;
+        int groundY = StageGeometry.calculateGroundY(h);
+        int baseDrawSize = StageGeometry.calculateDrawSpriteSize(groundY, SPRITE_SIZE);
+        int heroCenterX = StageGeometry.calculateHeroCenterX(w);
+        int monsterCenterX = StageGeometry.calculateMonsterCenterX(w);
+        int baseTextY = Math.max(36, groundY - baseDrawSize - 10);
+        int impactY = groundY - (baseDrawSize / 2);
+        String heroName = hero != null ? hero.getName() : "";
+
+        int stackIndex = 0;
+        for (AnimationEvent ev : impactEvents) {
+            if (ev == null || ev.getType() == null) {
+                continue;
+            }
+            boolean isTargetHero = !heroName.isEmpty() && heroName.equalsIgnoreCase(ev.getTargetName());
+            int cx = isTargetHero ? heroCenterX : monsterCenterX;
+            int textY = baseTextY - (stackIndex * 14);
+            Elemental elem = resolveEventElement(ev, report);
+
+            switch (ev.getType()) {
+                case DAMAGE_HP, CRITICAL_HIT -> {
+                    if (isTargetHero) {
+                        triggerHeroHurt();
+                        animationManager.addAnimation(
+                                new FlashAnimation(DEFAULT_HIT_FLASH_DURATION_MS, a -> heroFlashAlpha = a));
+                    } else {
+                        triggerMonsterHurt();
+                        animationManager.addAnimation(
+                                new FlashAnimation(DEFAULT_HIT_FLASH_DURATION_MS, a -> monsterFlashAlpha = a));
+                    }
+                    boolean crit = ev.isCrit() || ev.getType() == AnimationEvent.EventType.CRITICAL_HIT;
+                    spawnImpactEffect(cx, impactY, elem, crit);
+                    String txt = crit ? ("CRIT! -" + ev.getValue()) : ("-" + ev.getValue());
+                    Color col = crit ? Theme.GOLD_BRIGHT : Theme.RUBY_BRIGHT;
+                    FloatingText ft = new FloatingText(
+                            txt, cx, textY, DEFAULT_FLOATING_TEXT_DURATION_MS,
+                            col, crit ? Theme.FONT_HEADER : Theme.FONT_BODY_BOLD);
+                    activeFloatingTexts.add(ft);
+                    animationManager.addAnimation(ft);
+
+                    if (crit) {
+                        animationManager.addAnimation(new ShakeAnimation(
+                                DEFAULT_SCREEN_SHAKE_DURATION_MS, 6.0f, (ox, oy) -> {
+                                    shakeOffsetX = ox;
+                                    shakeOffsetY = oy;
+                                }));
+                    }
+                    stackIndex++;
+                }
+                case DAMAGE_SHIELD -> {
+                    spawnImpactEffect(cx, impactY, ImpactAnimation.ImpactType.BLUNT, Theme.SHIELD_BAR);
+                    FloatingText ft = new FloatingText(
+                            "-" + ev.getValue() + " SHIELD", cx, textY,
+                            DEFAULT_FLOATING_TEXT_DURATION_MS, Theme.SHIELD_BAR, Theme.FONT_BODY_BOLD);
+                    activeFloatingTexts.add(ft);
+                    animationManager.addAnimation(ft);
+                    stackIndex++;
+                }
+                case HEAL_HP -> {
+                    FloatingText ft = new FloatingText(
+                            "+" + ev.getValue() + " HP", cx, textY,
+                            DEFAULT_FLOATING_TEXT_DURATION_MS, Theme.EMERALD_BRIGHT, Theme.FONT_BODY_BOLD);
+                    activeFloatingTexts.add(ft);
+                    animationManager.addAnimation(ft);
+                    stackIndex++;
+                }
+                case RESTORE_STA -> {
+                    FloatingText ft = new FloatingText(
+                            "+" + ev.getValue() + " STA", cx, textY,
+                            DEFAULT_FLOATING_TEXT_DURATION_MS, Theme.SAPPHIRE, Theme.FONT_BODY_BOLD);
+                    activeFloatingTexts.add(ft);
+                    animationManager.addAnimation(ft);
+                    stackIndex++;
+                }
+                case MISS -> {
+                    FloatingText ft = new FloatingText(
+                            "MISS!", cx, textY,
+                            DEFAULT_FLOATING_TEXT_DURATION_MS, Theme.TEXT_SECONDARY, Theme.FONT_BODY_BOLD);
+                    activeFloatingTexts.add(ft);
+                    animationManager.addAnimation(ft);
+                    stackIndex++;
+                }
+                case EFFECT_APPLIED, EFFECT_RESISTED, EFFECT_EXPIRED -> {
+                    String desc = (ev.getDescription() != null && !ev.getDescription().isEmpty())
+                            ? ev.getDescription() : ev.getType().name();
+                    Color col = ev.getType() == AnimationEvent.EventType.EFFECT_APPLIED
+                            ? Theme.PURPLE : Theme.TEXT_MUTED;
+                    FloatingText ft = new FloatingText(
+                            desc, cx, textY,
+                            DEFAULT_FLOATING_TEXT_DURATION_MS, col, Theme.FONT_CAPTION_BOLD);
+                    activeFloatingTexts.add(ft);
+                    animationManager.addAnimation(ft);
+                    stackIndex++;
+                }
+                case DEFEAT -> syncSprites();
+                default -> { /* ACTION_NAME / EFFECT_TICK xử lý ở giai đoạn riêng */ }
+            }
+        }
     }
 
     /**
      * Thực thi phản ứng rút máu theo lượt (DoT) đầu lượt trên mục tiêu.
      */
+    @Override
     public void playDotTick(AnimationEvent dotEvent, Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (dotEvent == null)
-        // 2. if (onComplete != null) onComplete.run();
-        // 3. return;
-        // 4. int w = getWidth() > 0 ? getWidth() : 800;
-        // 5. int h = getHeight() > 0 ? getHeight() : DEFAULT_STAGE_HEIGHT;
-        // 6. int groundY = Math.max(h - 30, h * 3 / 4);
+        if (dotEvent == null) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
+        int w = getWidth() > 0 ? getWidth() : 800;
+        int h = getHeight() > 0 ? getHeight() : DEFAULT_STAGE_HEIGHT;
+        int groundY = StageGeometry.calculateGroundY(h);
+        int baseDrawSize = StageGeometry.calculateDrawSpriteSize(groundY, SPRITE_SIZE);
+        String heroName = hero != null ? hero.getName() : "";
+        boolean isTargetHero = !heroName.isEmpty() && heroName.equalsIgnoreCase(dotEvent.getTargetName());
+        int cx = isTargetHero ? StageGeometry.calculateHeroCenterX(w) : StageGeometry.calculateMonsterCenterX(w);
+        int textY = Math.max(36, groundY - baseDrawSize - 10);
+
+        boolean isHealTick = dotEvent.getDescription() != null
+                && dotEvent.getDescription().toLowerCase(java.util.Locale.ROOT).contains("regen");
+        if (!isHealTick) {
+            if (isTargetHero) {
+                animationManager.addAnimation(
+                        new FlashAnimation(DEFAULT_DOT_FLASH_DURATION_MS, a -> heroFlashAlpha = a));
+            } else {
+                animationManager.addAnimation(
+                        new FlashAnimation(DEFAULT_DOT_FLASH_DURATION_MS, a -> monsterFlashAlpha = a));
+            }
+        }
+
+        String label = isHealTick ? ("+" + dotEvent.getValue() + " HP") : ("-" + dotEvent.getValue());
+        Color color = isHealTick ? Theme.EMERALD_BRIGHT : Theme.PURPLE;
+        FloatingText ft = new FloatingText(
+                label, cx, textY, DEFAULT_FLOATING_TEXT_DURATION_MS, color, Theme.FONT_BODY_BOLD);
+        activeFloatingTexts.add(ft);
+        animationManager.addAnimation(ft);
+
+        if (onComplete != null) {
+            animationManager.startAnimation(DEFAULT_DOT_SETTLE_DELAY_MS, p -> {}, onComplete);
+        }
     }
 
     /** Tìm kỹ năng tương ứng với tên người hành động trong báo cáo lượt. */
     private Skill findSkillForAction(TurnReport report, String attackerName) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (report != null && report.getActionRecords() != null)
-        // 2. for (TurnReport.ActionRecord r : report.getActionRecords())
-        // 3. if (r.getAttackerName() != null && r.getAttackerName().equalsIgnoreCase(attackerName))
-        // 4. return r.getSkill();
-        // 5. if (!report.getActionRecords().isEmpty())
-        // 6. return report.getActionRecords().get(0).getSkill();
+        if (report != null && report.getActionRecords() != null) {
+            for (TurnReport.ActionRecord r : report.getActionRecords()) {
+                if (r.getAttackerName() != null && r.getAttackerName().equalsIgnoreCase(attackerName)) {
+                    return r.getSkill();
+                }
+            }
+            if (!report.getActionRecords().isEmpty()) {
+                return report.getActionRecords().get(0).getSkill();
+            }
+        }
         return null;
     }
 
     /** Tra cứu nguyên tố của kỹ năng gây ra sự kiện hoạt ảnh. */
     private Elemental resolveEventElement(AnimationEvent event, TurnReport report) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (event != null && report != null)
-        // 2. Skill skill = findSkillForAction(report, event.getSourceName());
-        // 3. if (skill != null)
-        // 4. return skill.getElement();
-        // 5. return null;
+        if (event != null && report != null) {
+            Skill skill = findSkillForAction(report, event.getSourceName());
+            if (skill != null) {
+                return skill.getElemental();
+            }
+        }
         return null;
     }
 
     /** Phân giải màu vòng xung lượng niệm chú theo nguyên tố kỹ năng. */
     private Color resolvePulseColor(Elemental element) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (element == null) return Theme.SAPPHIRE;
-        // 2. switch (element)
-        // 3. case FIRE: return Theme.RUBY;
-        // 4. case WATER: return Theme.SAPPHIRE;
-        // 5. case LIGHTNING: return new Color(255, 240, 60);
-        // 6. case GROUND: return Theme.EMERALD;
-        return null;
+        if (element == null) {
+            return Theme.SAPPHIRE;
+        }
+        return switch (element) {
+            case FIRE -> Theme.RUBY;
+            case WATER -> Theme.SAPPHIRE;
+            case WIND -> Theme.EMERALD;
+            case GROUND -> Theme.AMBER;
+            case LIGHTNING -> new Color(255, 240, 60);
+            case HOLY -> Theme.GOLD_BRIGHT;
+            case DARK -> Theme.PURPLE;
+            case NORMAL -> Theme.ELEM_NORMAL;
+        };
     }
 
     /**
      * Trả về bộ quản lý hoạt ảnh đang điều phối khung vẽ này.
      */
     public AnimationManager getAnimationManager() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return animationManager;
-        return null;
+        return animationManager;
     }
 
     /** Kích hoạt hoạt ảnh khung hình tấn công của anh hùng. */
     private void triggerHeroAttack() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null) return;
-        // 2. String path = SpriteResolver.resolveHeroAttackSheetPath(hero);
-        // 3. List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
-        // 4. if (!frames.isEmpty())
-        // 5. if (heroAttackAnimation != null)
-        // 6. animationManager.cancelAnimation(heroAttackAnimation);
+        if (hero == null) {
+            return;
+        }
+        String path = SpriteResolver.resolveHeroAttackSheetPath(hero);
+        List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
+        if (!frames.isEmpty()) {
+            if (heroAttackAnimation != null) {
+                animationManager.cancelAnimation(heroAttackAnimation);
+            }
+            heroAttackAnimation = new FrameAnimation(frames, 85L, false);
+            animationManager.addAnimation(heroAttackAnimation);
+        }
     }
 
     /** Kích hoạt hoạt ảnh khung hình trúng đòn của anh hùng. */
     private void triggerHeroHurt() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null) return;
-        // 2. String path = SpriteResolver.resolveHeroHurtSheetPath(hero);
-        // 3. List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
-        // 4. if (!frames.isEmpty())
-        // 5. if (heroHurtAnimation != null)
-        // 6. animationManager.cancelAnimation(heroHurtAnimation);
+        if (hero == null) {
+            return;
+        }
+        String path = SpriteResolver.resolveHeroHurtSheetPath(hero);
+        List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
+        if (!frames.isEmpty()) {
+            if (heroHurtAnimation != null) {
+                animationManager.cancelAnimation(heroHurtAnimation);
+            }
+            heroHurtAnimation = new FrameAnimation(frames, 95L, false);
+            animationManager.addAnimation(heroHurtAnimation);
+        }
     }
 
     /** Kích hoạt hoạt ảnh khung hình tấn công của quái vật. */
     private void triggerMonsterAttack() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (monster == null) return;
-        // 2. String path = SpriteResolver.resolveMonsterAttackSheetPath(monster);
-        // 3. List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
-        // 4. if (!frames.isEmpty())
-        // 5. if (monsterAttackAnimation != null)
-        // 6. animationManager.cancelAnimation(monsterAttackAnimation);
+        if (monster == null) {
+            return;
+        }
+        String path = SpriteResolver.resolveMonsterAttackSheetPath(monster);
+        List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
+        if (!frames.isEmpty()) {
+            if (monsterAttackAnimation != null) {
+                animationManager.cancelAnimation(monsterAttackAnimation);
+            }
+            monsterAttackAnimation = new FrameAnimation(frames, 85L, false);
+            animationManager.addAnimation(monsterAttackAnimation);
+        }
     }
 
     /** Kích hoạt hoạt ảnh khung hình trúng đòn của quái vật. */
     private void triggerMonsterHurt() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (monster == null) return;
-        // 2. String path = SpriteResolver.resolveMonsterHurtSheetPath(monster);
-        // 3. List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
-        // 4. if (!frames.isEmpty())
-        // 5. if (monsterHurtAnimation != null)
-        // 6. animationManager.cancelAnimation(monsterHurtAnimation);
+        if (monster == null) {
+            return;
+        }
+        String path = SpriteResolver.resolveMonsterHurtSheetPath(monster);
+        List<BufferedImage> frames = AssetRegistry.loadSpriteSheet(path, SPRITE_SIZE, SPRITE_SIZE);
+        if (!frames.isEmpty()) {
+            if (monsterHurtAnimation != null) {
+                animationManager.cancelAnimation(monsterHurtAnimation);
+            }
+            monsterHurtAnimation = new FrameAnimation(frames, 95L, false);
+            animationManager.addAnimation(monsterHurtAnimation);
+        }
     }
 
     /**
      * Hủy toàn bộ hoạt ảnh đang chạy và đặt lại trạng thái dịch chuyển của sàn đấu.
      */
     public void clearAnimations() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. animationManager.cancelAll();
-        // 2. if (heroIdleAnimation != null)
-        // 3. heroIdleAnimation = null;
-        // 4. if (monsterIdleAnimation != null)
-        // 5. monsterIdleAnimation = null;
-        // 6. if (heroAttackAnimation != null)
+        animationManager.cancelAll();
+        heroIdleAnimation = null;
+        monsterIdleAnimation = null;
+        heroAttackAnimation = null;
+        heroHurtAnimation = null;
+        heroDeathAnimation = null;
+        monsterAttackAnimation = null;
+        monsterHurtAnimation = null;
+        monsterDeathAnimation = null;
+        activeFloatingTexts.clear();
+        activeProjectiles.clear();
+        activeCastingPulses.clear();
+        activeImpactEffects.clear();
+        shakeOffsetX = 0;
+        shakeOffsetY = 0;
+        heroOffsetX = 0;
+        monsterOffsetX = 0;
+        heroFlashAlpha = 0.0f;
+        monsterFlashAlpha = 0.0f;
+        cachedHeroKey = "";
+        cachedMonsterKey = "";
+        repaint();
     }
 }
