@@ -1,15 +1,14 @@
 package source.application.combat;
 
-import source.domain.entity.effect.EffectType;
-import source.domain.entity.effect.StatusEffect;
-import source.domain.entity.character.Character;
-import source.domain.entity.skill.Skill;
-import source.domain.entity.skill.SkillMods;
-import source.domain.util.GameRandom;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import source.domain.entity.character.Character;
+import source.domain.entity.effect.EffectType;
+import source.domain.entity.effect.StatusEffect;
+import source.domain.entity.skill.Skill;
+import source.domain.entity.skill.SkillMods;
+import source.domain.util.GameRandom;
 
 /**
  * Lựa chọn kỹ năng hành động cho quái vật dựa trên thể lực hiện có và thứ tự ưu tiên chiến thuật.
@@ -29,73 +28,61 @@ final class DecisionService {
      * @return kỹ năng được chọn
      */
     static Skill chooseMonsterSkill(Character monster, Character target) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (monster.getStats().getCurrentHp() <= 0)
-        // 2. return monster.getDefaultBasicAttack();
-        // 3. Tuyệt kỹ có điều kiện ngưỡng HP được ưu tiên ngay khi thỏa mãn toàn bộ điều kiện.
-        // 4. for (Skill skill : monster.getSkills())
-        // 5. if (isAvailable(skill, monster, target) && hasUltimateThreshold(skill))
-        // 6. return skill;
-        return null;
+        if (monster.getStats().getCurrentHp() <= 0) return monster.getEquippedSkills().get(0); 
+        //Tuyệt kỹ có điều kiện ngưỡng HP được ưu tiên ngay khi thỏa mãn toàn bộ điều kiện.
+        List<Skill> usableSkills = new ArrayList<>();
+        for (Skill skill : monster.getEquippedSkills()){
+            if (!isAvailable(skill, monster, target)) continue;
+            if (hasUltimateThreshold(skill)) return skill;
+            usableSkills.add(skill);
+        }
+        Skill tactical = MonsterTactics.Registry.get(monster).selectTacticalSkill(monster, target, usableSkills);
+        return tactical != null ? tactical : monster.getEquippedSkills().get(0); //Nếu không có kỹ năng chiến thuật, dùng kỹ năng cơ bản.
     }
 
     /** Kiểm tra thể lực, giới hạn 1 lần/trận và điều kiện ngưỡng HP của tuyệt kỹ trước khi chọn. */
     private static boolean isAvailable(Skill skill, Character monster, Character target) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. boolean alreadyUsed = skill.getMods().isOncePerBattle()
-        // 2. && monster.hasConsumedOnceSkill(skill.getName());
-        // 3. if (alreadyUsed || skill.getStaCost() > monster.getStats().getCurrentSta())
-        // 4. return false;
-        // 5. return !hasUltimateThreshold(skill) || meetsUltimateThresholds(skill, monster, target);
-        return false;
+        boolean alreadyUsed = skill.getSkillMods().isOncePerBattle() && monster.hasUsedOnceSkill(skill.getName());
+        if (alreadyUsed || skill.getStaminaCost() > monster.getStats().getCurrentSta()) return false;
+        return !hasUltimateThreshold(skill) || meetsUltimateThresholds(skill, monster, target);
     }
 
     /** Kiểm tra xem kỹ năng có khai báo điều kiện ngưỡng HP của bản thân hoặc mục tiêu hay không. */
     private static boolean hasUltimateThreshold(Skill skill) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. SkillMods mods = skill.getMods();
-        // 2. return mods.getUltSelfHpMax() >= 0.0 || mods.getUltTargetHpMax() >= 0.0;
-        return false;
+        SkillMods mods = skill.getSkillMods();
+        return mods.getUltimateSelfHpThreshold() >= 0.0 || mods.getUltimateTargetHpThreshold() >= 0.0;
     }
 
     /** Kiểm tra mọi điều kiện ngưỡng HP đã cấu hình; điều kiện âm nghĩa là không giới hạn. */
     private static boolean meetsUltimateThresholds(Skill skill, Character monster, Character target) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. SkillMods mods = skill.getMods();
-        // 2. double selfHpMax = mods.getUltSelfHpMax();
-        // 3. double targetHpMax = mods.getUltTargetHpMax();
-        // 4. if (selfHpMax >= 0.0 && healthRatio(monster) > selfHpMax)
-        // 5. return false;
-        // 6. return targetHpMax < 0.0
-        return false;
+        SkillMods mods = skill.getSkillMods();
+        double selfHpMax = mods.getUltimateSelfHpThreshold();
+        double targetHpMax = mods.getUltimateTargetHpThreshold();
+        if (selfHpMax >= 0.0 && healthRatio(monster) > selfHpMax) return false;
+        if (targetHpMax >= 0.0 && healthRatio(target) > targetHpMax) return false;
+        return true;
     }
 
     /** Tính tỷ lệ HP hiện tại trên HP tối đa để kiểm tra điều kiện kích hoạt tuyệt kỹ. */
     private static double healthRatio(Character character) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return (double) character.getStats().getCurrentHp()
-        // 2. / Math.max(1, character.getStats().getMaxHp());
-        return 0.0;
+        if (character == null) return 0.0;
+        return character.getStats().getCurrentHp() / Math.max(1, character.getStats().getMaxHp());
     }
 
     /** Kiểm tra xem nhân vật có đang mang hiệu ứng trạng thái chỉ định hay không. */
     static boolean hasActiveEffect(Character character, EffectType type) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (character == null || character.getActiveEffects() == null) return false;
-        // 2. for (StatusEffect effect : character.getActiveEffects())
-        // 3. if (effect.getType() == type)
-        // 4. return true;
-        // 5. return false;
+        if (character == null || character.getActiveEffects() == null) return false;
+        for (StatusEffect effect : character.getActiveEffects()){
+            if (effect.getType() == type) return true;
+        }
         return false;
     }
 
     /** Tìm kỹ năng trong danh sách khả dụng theo tên (không phân biệt hoa thường). */
     static Skill findSkillByName(List<Skill> skills, String name) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. for (Skill skill : skills)
-        // 2. if (skill.getName().equalsIgnoreCase(name))
-        // 3. return skill;
-        // 4. return null;
+        for (Skill skill : skills){
+            if (skill.getName().equalsIgnoreCase(name)) return skill;
+        }
         return null;
     }
 }
