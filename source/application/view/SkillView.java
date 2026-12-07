@@ -1,8 +1,8 @@
 package source.application.view;
 
+import source.domain.entity.character.Character;
 import source.domain.entity.effect.StatusEffect;
 import source.domain.entity.elemental.Elemental;
-import source.domain.entity.character.Character;
 import source.domain.entity.skill.Skill;
 import source.domain.entity.skill.SkillMods;
 
@@ -15,21 +15,21 @@ import java.util.List;
  * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
  */
 public final class SkillView {
-    private int slotIndex;
-    private String name;
-    private Elemental element;
-    private int staCost;
-    private boolean isOncePerBattle;
-    private boolean canUse;
-    private String lockReason;
+    private final int slotIndex;
+    private final String name;
+    private final Elemental element;
+    private final int staCost;
+    private final boolean isOncePerBattle;
+    private final boolean canUse;
+    private final String lockReason;
 
-    private boolean isMagic;
-    private boolean isSelfTarget;
-    private String categoryLabel;
-    private String powerFormulaText;
-    private int estimatedDamage;
-    private String effectSummaryText;
-    private String passiveModsText;
+    private final boolean isMagic;
+    private final boolean isSelfTarget;
+    private final String categoryLabel;
+    private final String powerFormulaText;
+    private final int estimatedDamage;
+    private final String effectSummaryText;
+    private final String passiveModsText;
 
     private SkillView(
             int slotIndex,
@@ -74,118 +74,193 @@ public final class SkillView {
             boolean canUse,
             String lockReason,
             boolean isBasic) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (skill == null)
-        // 2. return new SkillView(
-        // 3. slotIndex, "", Elemental.NORMAL, 0, false, false, "Invalid skill",
-        // 4. false, false, slotIndex == 0 ? "Basic Attack" : "Regular Skill", "—", 0, "None", "—");
-        // 5. boolean isOnce = skill.getMods().isOncePerBattle();
-        // 6. boolean isMagic = skill.isMagic();
-        return null;
+        if (skill == null) {
+            return new SkillView(
+                    slotIndex, "", Elemental.NORMAL, 0, false, false, "Invalid skill",
+                    false, false, slotIndex == 0 ? "Basic Attack" : "Regular Skill", "—", 0, "None", "—");
+        }
+
+        SkillMods mods = skill.getSkillMods();
+        boolean isOnce = mods.isOncePerBattle();
+        boolean isMagic = skill.isMagicDamage();
+        boolean isSelfTarget = skill.isSelfTarget();
+        int basicDmg = (int) Math.round(skill.getBasicDamage());
+        double scale = skill.getDamageScale();
+
+        String category = isBasic ? "Basic Attack" : (isOnce ? "Ultimate [1x]" : "Regular Skill");
+
+        String powerFormula;
+        if (isSelfTarget && basicDmg == 0 && scale == 0.0) {
+            powerFormula = "Self Target";
+        } else if (basicDmg > 0 && scale > 0.0) {
+            powerFormula = String.format("%d + %.0f%% %s", basicDmg, scale * 100, isMagic ? "MAtk" : "PAtk");
+        } else if (basicDmg > 0) {
+            powerFormula = String.valueOf(basicDmg);
+        } else if (scale > 0.0) {
+            powerFormula = String.format("%.0f%% %s", scale * 100, isMagic ? "MAtk" : "PAtk");
+        } else {
+            powerFormula = "0";
+        }
+
+        int estDmg = 0;
+        if (!(isSelfTarget && basicDmg == 0 && scale == 0.0)) {
+            double stat = 0.0;
+            if (hero != null && hero.getStats() != null) {
+                stat = isMagic ? hero.getStats().getMagicAttack() : hero.getStats().getPhysicalAttack();
+            }
+            estDmg = (int) Math.round(basicDmg + scale * stat);
+        }
+
+        String effectSummary = "None";
+        if (skill.hasAppliedEffect() && skill.getAppliedEffect() != null) {
+            StatusEffect eff = skill.getAppliedEffect();
+            if (eff.getValue() > 0) {
+                effectSummary = String.format("%s (%.0f%%, %d turn%s, val: %d)",
+                        eff.getName(), skill.getEffectApplyChancePercent(), eff.getDuration(),
+                        eff.getDuration() == 1 ? "" : "s", eff.getValue());
+            } else {
+                effectSummary = String.format("%s (%.0f%%, %d turn%s)",
+                        eff.getName(), skill.getEffectApplyChancePercent(), eff.getDuration(),
+                        eff.getDuration() == 1 ? "" : "s");
+            }
+        }
+
+        List<String> modList = new ArrayList<>();
+        if (mods.isOncePerBattle()) {
+            modList.add("Once/Battle");
+        }
+        if (mods.getTargetLowHpDamageBonus() > 0) {
+            modList.add(String.format("Execute(<=%.0f%% HP, +%.0f%% DMG)",
+                    mods.getTargetLowHpThreshold() * 100, mods.getTargetLowHpDamageBonus() * 100));
+        }
+        if (mods.getSelfLowHpDamageBonus() > 0) {
+            modList.add(String.format("Last Stand(<=%.0f%% HP, +%.0f%% DMG)",
+                    mods.getSelfLowHpThreshold() * 100, mods.getSelfLowHpDamageBonus() * 100));
+        }
+        if (mods.getDetonateEffectType() != null) {
+            modList.add(String.format("Detonate(%s, +%.0f%%)",
+                    mods.getDetonateEffectType(), mods.getDetonateDamageBonus() * 100));
+        }
+        if (mods.getLifeStealRatio() > 0) {
+            modList.add(String.format("Lifesteal(%.0f%%)", mods.getLifeStealRatio() * 100));
+        }
+        if (mods.getShieldSynergyDamageBonus() > 0) {
+            modList.add(String.format("Shield Synergy(+%.0f%%)", mods.getShieldSynergyDamageBonus() * 100));
+        }
+        if (mods.getCrowdControlDamageBonus() > 0) {
+            modList.add(String.format("CC Punish(+%.0f%%)", mods.getCrowdControlDamageBonus() * 100));
+        }
+        if (mods.getExtraCritPercent() > 0) {
+            modList.add(String.format("Crit Boost(+%.0f%%)", mods.getExtraCritPercent()));
+        }
+        if (mods.getHpRestoreRatio() > 0) {
+            modList.add(String.format("Heal %d%%", (int) Math.round(mods.getHpRestoreRatio() * 100)));
+        }
+        if (mods.getStaminaRestoreAmount() > 0) {
+            modList.add(String.format("STA Restore(%d)", mods.getStaminaRestoreAmount()));
+        }
+        if (mods.isCleanseSelf()) {
+            modList.add("Cleanse");
+        }
+        if (mods.getSelfSacrificeRatio() > 0) {
+            modList.add(String.format("Self Sacrifice(%d%% HP)",
+                    (int) Math.round(mods.getSelfSacrificeRatio() * 100)));
+        }
+        if (mods.getInstantDeathHpThreshold() > 0) {
+            modList.add(String.format("Instant Death(<=%.0f%% HP)",
+                    mods.getInstantDeathHpThreshold() * 100));
+        }
+        String passiveMods = modList.isEmpty() ? "—" : String.join(", ", modList);
+
+        return new SkillView(
+                slotIndex,
+                skill.getName(),
+                skill.getElemental(),
+                skill.getStaminaCost(),
+                isOnce,
+                canUse,
+                lockReason,
+                isMagic,
+                isSelfTarget,
+                category,
+                powerFormula,
+                estDmg,
+                effectSummary,
+                passiveMods);
     }
 
     /** Trả về tên kỹ năng. */
     public String getName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return name;
-        return null;
+        return name;
     }
 
     /** Trả về nguyên tố của kỹ năng. */
     public Elemental getElement() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return element;
-        return null;
+        return element;
     }
 
     /** Trả về chi phí thể lực (STA). */
     public int getStaCost() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return staCost;
-        return 0;
+        return staCost;
     }
 
     /** Kiểm tra xem kỹ năng có giới hạn dùng 1 lần mỗi trận hay không. */
     public boolean isOncePerBattle() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isOncePerBattle;
-        return false;
+        return isOncePerBattle;
     }
 
     /** Kiểm tra xem kỹ năng hiện có thể bấm sử dụng hay không. */
     public boolean canUse() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return canUse;
-        return false;
+        return canUse;
     }
 
     /** Trả về lý do kỹ năng bị khóa (nếu không thể sử dụng). */
     public String getLockReason() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return lockReason;
-        return null;
+        return lockReason;
     }
 
     /** Kiểm tra xem đây có phải kỹ năng phép thuật hay không. */
     public boolean isMagic() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isMagic;
-        return false;
+        return isMagic;
     }
 
     /** Kiểm tra xem kỹ năng có tự nhắm vào bản thân hay không. */
     public boolean isSelfTarget() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isSelfTarget;
-        return false;
+        return isSelfTarget;
     }
 
     /** Trả về nhãn phân loại kỹ năng (Basic Attack, Regular Skill, Ultimate [1x]). */
     public String getCategoryLabel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return categoryLabel;
-        return null;
+        return categoryLabel;
     }
 
     /** Trả về chuỗi công thức sức mạnh hiển thị trên bảng kỹ năng. */
     public String getPowerFormulaText() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return powerFormulaText;
-        return null;
+        return powerFormulaText;
     }
 
     /** Trả về lượng sát thương ước tính dựa trên chỉ số hiện tại của anh hùng. */
     public int getEstimatedDamage() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return estimatedDamage;
-        return 0;
+        return estimatedDamage;
     }
 
     /** Trả về chuỗi tóm tắt hiệu ứng trạng thái đi kèm. */
     public String getEffectSummaryText() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return effectSummaryText;
-        return null;
+        return effectSummaryText;
     }
 
     /** Trả về chuỗi tóm tắt các hệ số nội tại đặc biệt ({@link SkillMods}). */
     public String getPassiveModsText() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return passiveModsText;
-        return null;
+        return passiveModsText;
     }
 
     /** Trả về nhãn kiểu tác động (Self / Buff, Magic Attack, Physical Attack). */
     public String getTypeLabel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isSelfTarget ? "Self / Buff" : (isMagic ? "Magic Attack" : "Physical Attack");
-        return null;
+        return isSelfTarget ? "Self / Buff" : (isMagic ? "Magic Attack" : "Physical Attack");
     }
 
     /** Trả về nhãn bậc kỹ năng viết hoa. */
     public String getTierLabel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isOncePerBattle ? "[ULTIMATE 1x]" : (slotIndex == 0 ? "[BASIC]" : "[REGULAR]");
-        return null;
+        return isOncePerBattle ? "[ULTIMATE 1x]" : (slotIndex == 0 ? "[BASIC]" : "[REGULAR]");
     }
 }

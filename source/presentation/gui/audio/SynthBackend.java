@@ -6,6 +6,8 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.FloatControl;
 import javax.sound.sampled.LineEvent;
 import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -18,7 +20,7 @@ import java.util.concurrent.Executors;
 class SynthBackend implements AudioBackend {
 
     /** Bộ thực thi đơn luồng chạy nền chuyên xử lý lệnh phát âm thanh. */
-    private ExecutorService audioExecutor;
+    private final ExecutorService audioExecutor;
     /** Đoạn âm thanh nhạc nền đang mở hiện tại. */
     private Clip currentBgmClip;
     /** Đường dẫn tài nguyên của bản nhạc nền đang phát. */
@@ -26,74 +28,130 @@ class SynthBackend implements AudioBackend {
 
     /** Khởi tạo bộ phát âm thanh mặc định với luồng công nhân chạy nền. */
     SynthBackend() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.audioExecutor = Executors.newSingleThreadExecutor(r ->
-        // 2. Thread t = new Thread(r, "Audio-Worker-Thread");
-        // 3. t.setDaemon(true);
-        // 4. return t;
-        // 5. );
-        // 6. this.currentBgmClip = null;
+        this.audioExecutor = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "Audio-Worker-Thread");
+            t.setDaemon(true);
+            return t;
+        });
+        this.currentBgmClip = null;
+        this.currentBgmPath = null;
     }
 
     @Override
     public void playSfx(String resourcePath, float volume) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (volume <= 0.001f || resourcePath == null)
-        // 2. return;
-        // 3. audioExecutor.execute(() ->
-        // 4. Clip clip = loadClip(resourcePath);
-        // 5. if (clip != null)
-        // 6. applyVolume(clip, volume);
+        if (volume <= 0.001f || resourcePath == null) {
+            return;
+        }
+        audioExecutor.execute(() -> {
+            Clip clip = loadClip(resourcePath);
+            if (clip != null) {
+                applyVolume(clip, volume);
+                clip.addLineListener(event -> {
+                    if (event.getType() == LineEvent.Type.STOP) {
+                        clip.close();
+                    }
+                });
+                clip.start();
+            }
+        });
     }
 
     @Override
     public void playBgm(String resourcePath, float volume, boolean loop) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (resourcePath == null)
-        // 2. return;
-        // 3. audioExecutor.execute(() ->
-        // 4. Tránh khởi động lại bản nhạc nền giống hệt nếu nó đang phát
-        // 5. if (currentBgmClip != null && resourcePath.equals(currentBgmPath) && currentBgmClip.isActive())
-        // 6. applyVolume(currentBgmClip, volume);
+        if (resourcePath == null) {
+            return;
+        }
+        audioExecutor.execute(() -> {
+            // Tránh khởi động lại bản nhạc nền giống hệt nếu nó đang phát
+            if (currentBgmClip != null && resourcePath.equals(currentBgmPath) && currentBgmClip.isActive()) {
+                applyVolume(currentBgmClip, volume);
+                return;
+            }
+            stopBgmInternal();
+            Clip clip = loadClip(resourcePath);
+            if (clip != null) {
+                currentBgmClip = clip;
+                currentBgmPath = resourcePath;
+                applyVolume(clip, volume);
+                if (loop) {
+                    clip.loop(Clip.LOOP_CONTINUOUSLY);
+                } else {
+                    clip.start();
+                }
+            }
+        });
     }
 
     @Override
     public void stopBgm() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. audioExecutor.execute(this::stopBgmInternal);
+        audioExecutor.execute(this::stopBgmInternal);
     }
 
     /** Dừng và đóng đoạn nhạc nền hiện tại từ bên trong luồng âm thanh. */
     private void stopBgmInternal() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (currentBgmClip != null)
-        // 2. try
-        // 3. currentBgmClip.stop();
-        // 4. currentBgmClip.close();
-        // 5. catch (Exception ignored)
-        // 6. currentBgmClip = null;
+        if (currentBgmClip != null) {
+            try {
+                currentBgmClip.stop();
+                currentBgmClip.close();
+            } catch (Exception ignored) {
+                // Bỏ qua an toàn khi thiết bị âm thanh đóng clip
+            }
+            currentBgmClip = null;
+            currentBgmPath = null;
+        }
     }
 
     @Override
     public void setBgmVolume(float volume) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. audioExecutor.execute(() ->
-        // 2. if (currentBgmClip != null)
-        // 3. applyVolume(currentBgmClip, volume);
-        // 4. );
+        audioExecutor.execute(() -> {
+            if (currentBgmClip != null) {
+                applyVolume(currentBgmClip, volume);
+            }
+        });
     }
 
     /**
-     * Tải an toàn một đoạn âm thanh từ classpath; trả về {@code null} nếu thiếu tệp hoặc không có thiết bị âm thanh.
+     * Tải an toàn một đoạn âm thanh từ classpath (hoặc thư mục resources cục bộ dự phòng);
+     * trả về {@code null} nếu thiếu tệp hoặc không có thiết bị âm thanh.
      */
     private Clip loadClip(String resourcePath) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. try (InputStream raw = getClass().getResourceAsStream(resourcePath))
-        // 2. if (raw == null)
-        // 3. return null;
-        // 4. try (BufferedInputStream buffered = new BufferedInputStream(raw);
-        // 5. AudioInputStream audioStream = AudioSystem.getAudioInputStream(buffered))
-        // 6. Clip clip = AudioSystem.getClip();
+        try (InputStream raw = openResourceStream(resourcePath)) {
+            if (raw == null) {
+                return null;
+            }
+            try (BufferedInputStream buffered = new BufferedInputStream(raw);
+                 AudioInputStream audioStream = AudioSystem.getAudioInputStream(buffered)) {
+                Clip clip = AudioSystem.getClip();
+                clip.open(audioStream);
+                return clip;
+            }
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private InputStream openResourceStream(String resourcePath) {
+        InputStream stream = getClass().getResourceAsStream(resourcePath);
+        if (stream != null) {
+            return stream;
+        }
+        String relative = resourcePath.startsWith("/") ? resourcePath.substring(1) : resourcePath;
+        File resFile = new File("resources", relative);
+        if (resFile.exists() && resFile.isFile()) {
+            try {
+                return new FileInputStream(resFile);
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+        File directFile = new File(relative);
+        if (directFile.exists() && directFile.isFile()) {
+            try {
+                return new FileInputStream(directFile);
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
         return null;
     }
 
@@ -101,12 +159,21 @@ class SynthBackend implements AudioBackend {
      * Áp dụng độ lợi âm lượng theo thang logarit decibel (dB) phù hợp với cảm nhận thính giác.
      */
     private void applyVolume(Clip clip, float volume) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. try
-        // 2. if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN))
-        // 3. FloatControl gainControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
-        // 4. float min = gainControl.getMinimum();
-        // 5. float max = gainControl.getMaximum();
-        // 6. if (volume <= 0.0001f)
+        try {
+            if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
+                FloatControl gainControl = (FloatControl) clip.getControl(FloatControl.Type.MASTER_GAIN);
+                float min = gainControl.getMinimum();
+                float max = gainControl.getMaximum();
+                if (volume <= 0.0001f) {
+                    gainControl.setValue(min);
+                } else {
+                    float clamped = Math.min(1.0f, volume);
+                    float dB = (float) (20.0 * Math.log10(clamped));
+                    gainControl.setValue(Math.max(min, Math.min(max, dB)));
+                }
+            }
+        } catch (Exception ignored) {
+            // Thiết bị âm thanh không hỗ trợ điều khiển MASTER_GAIN
+        }
     }
 }

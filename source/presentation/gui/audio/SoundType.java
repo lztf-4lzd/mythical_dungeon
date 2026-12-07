@@ -18,7 +18,7 @@ enum SoundType {
     DEFEAT("sfx_defeat.wav");
 
     /** Tên tệp âm thanh WAV của hiệu ứng. */
-    private String filename;
+    private final String filename;
 
     SoundType(String filename) {
         this.filename = filename;
@@ -26,8 +26,6 @@ enum SoundType {
 
     /** Lấy đường dẫn tài nguyên đầy đủ trên classpath. */
     String getResourcePath() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "/assets/audio/sfx/" + filename;
-        return null;
+        return "/assets/audio/sfx/" + filename;
     }
 }
