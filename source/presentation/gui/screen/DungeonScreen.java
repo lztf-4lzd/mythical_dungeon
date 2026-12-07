@@ -143,7 +143,14 @@ backButton.addActionListener(e -> {
         this.selectedType = type;
         updateCardHighlights();
     }
-
+private String getDungeonAssetId(FloorCatalog.DungeonType type) {
+    return switch (type) {
+        case UNDEAD_CRYPT -> "card_dungeon_undead";
+        case ORC_STRONGHOLD -> "card_dungeon_orc";
+        case INFERNAL_ABYSS -> "card_dungeon_infernal";
+        case DARK_CITADEL -> "card_dungeon_citadel";
+    };
+}
     /** Bắt đầu chuyến thám hiểm hầm ngục đã chọn và chuyển tới màn hình chọn kỹ năng. */
     private void enterExpedition() {
         if (!enterButton.isEnabled()) {
@@ -173,19 +180,14 @@ backButton.addActionListener(e -> {
         titleLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel iconLbl = new JLabel();
-        iconLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        private String getDungeonAssetId(FloorCatalog.DungeonType type) {
-    return switch (type) {
-        case UNDEAD_CRYPT -> "bg_dungeon_undead";
-        case ORC_STRONGHOLD -> "bg_dungeon_orc";
-        case INFERNAL_DEPTHS -> "bg_dungeon_infernal";
-        case DARK_CITADEL -> "bg_dungeon_citadel";
-    };
+iconLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+String assetId = getDungeonAssetId(type);
+BufferedImage img = AssetRegistry.getUiImage(assetId);
+if (img != null) {
+    Image scaled = img.getScaledInstance(96, 96, Image.SCALE_SMOOTH);
+    iconLbl.setIcon(new ImageIcon(scaled));
 }
-        if (img != null) {
-            Image scaled = img.getScaledInstance(96, 96, Image.SCALE_SMOOTH);
-            iconLbl.setIcon(new ImageIcon(scaled));
-        }
 
         String infoHtml = "<html><div style='text-align:center; padding: 0 8px;'>"
                 + "<b>Boss:</b> " + bossName + "<br><br>"
@@ -226,6 +228,14 @@ backButton.addActionListener(e -> {
 
         return card;
     }
+        private String getDungeonAssetId(FloorCatalog.DungeonType type) {
+    return switch (type) {
+        case UNDEAD_CRYPT -> "bg_dungeon_undead";
+        case ORC_STRONGHOLD -> "bg_dungeon_orc";
+        case INFERNAL_DEPTHS -> "bg_dungeon_infernal";
+        case DARK_CITADEL -> "bg_dungeon_citadel";
+    };
+}
 
     /** Đính kèm bộ lắng nghe nhấp chuột đệ quy cho toàn bộ thành phần con trên thẻ (trừ nút bấm). */
     private void attachCardClickListener(Component comp, MouseAdapter handler) {
