@@ -107,6 +107,13 @@ private void handleSubmit() {
         }
 
         nextButton.setEnabled(false);
+    JButton backButton = new JButton("Back");
+backButton.setPreferredSize(new Dimension(120, 38));
+backButton.setFocusPainted(false);
+backButton.addActionListener(e -> {
+    gameFlow.returnToMainMenu();
+    screenManager.showMainMenu();
+});
         try {
             gameFlow.submitHeroName(name);
             errorLabel.setText(" ");
