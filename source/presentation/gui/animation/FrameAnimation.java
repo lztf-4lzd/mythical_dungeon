@@ -48,104 +48,135 @@ public class FrameAnimation implements Animation {
      * @param looping {@code true} nếu lặp liên tục, {@code false} nếu chỉ phát một lần
      */
     public FrameAnimation(List<BufferedImage> frames, long frameDurationMillis, boolean looping) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (frames != null && !frames.isEmpty())
-        // 2. this.frames = Collections.unmodifiableList(new ArrayList<>(frames));
-        // 3. else
-        // 4. this.frames = Collections.emptyList();
-        // 5. this.frameDurationMillis = Math.max(1, frameDurationMillis);
-        // 6. this.looping = looping;
+        if (frames != null && !frames.isEmpty()) {
+            this.frames = Collections.unmodifiableList(new ArrayList<>(frames));
+        } else {
+            this.frames = Collections.emptyList();
+        }
+        this.frameDurationMillis = Math.max(1, frameDurationMillis);
+        this.looping = looping;
+        this.totalDurationMillis = this.frames.size() * this.frameDurationMillis;
     }
 
     @Override
     public synchronized void start(long startTimeMillis) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (state != State.READY)
-        // 2. return;
-        // 3. this.startTimeMillis = startTimeMillis;
-        // 4. this.state = State.RUNNING;
-        // 5. this.currentFrameIndex = 0;
-        // 6. if (frames.isEmpty())
+        if (state != State.READY) {
+            return;
+        }
+        this.startTimeMillis = startTimeMillis;
+        this.state = State.RUNNING;
+        this.currentFrameIndex = 0;
+        if (frames.isEmpty()) {
+            complete();
+        }
     }
 
     @Override
     public synchronized void update(long currentTimeMillis) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (state != State.RUNNING)
-        // 2. return;
-        // 3. if (startTimeMillis < 0)
-        // 4. start(currentTimeMillis);
-        // 5. if (state != State.RUNNING)
-        // 6. return;
+        if (state != State.RUNNING) {
+            return;
+        }
+        if (startTimeMillis < 0) {
+            start(currentTimeMillis);
+        }
+        if (state != State.RUNNING) {
+            return;
+        }
+
+        if (frames.isEmpty()) {
+            complete();
+            return;
+        }
+
+        long elapsed = Math.max(0L, currentTimeMillis - startTimeMillis);
+        if (!looping && elapsed >= totalDurationMillis) {
+            complete();
+            return;
+        }
+
+        currentFrameIndex = (int) ((elapsed / frameDurationMillis) % frames.size());
     }
 
     private synchronized void complete() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (state == State.FINISHED || state == State.CANCELLED)
-        // 2. return;
-        // 3. state = State.FINISHED;
-        // 4. if (!frames.isEmpty())
-        // 5. currentFrameIndex = frames.size() - 1;
-        // 6. for (Runnable cb : completeCallbacks)
+        if (state == State.FINISHED || state == State.CANCELLED) {
+            return;
+        }
+        state = State.FINISHED;
+        if (!frames.isEmpty()) {
+            currentFrameIndex = frames.size() - 1;
+        }
+        List<Runnable> callbacks = new ArrayList<>(completeCallbacks);
+        completeCallbacks.clear();
+        cancelCallbacks.clear();
+        for (Runnable cb : callbacks) {
+            try {
+                cb.run();
+            } catch (RuntimeException ignored) {
+                // Tránh gián đoạn các callback còn lại
+            }
+        }
     }
 
     @Override
     public synchronized void cancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (state == State.FINISHED || state == State.CANCELLED)
-        // 2. return;
-        // 3. state = State.CANCELLED;
-        // 4. for (Runnable cb : cancelCallbacks)
-        // 5. try
-        // 6. cb.run();
+        if (state == State.FINISHED || state == State.CANCELLED) {
+            return;
+        }
+        state = State.CANCELLED;
+        List<Runnable> callbacks = new ArrayList<>(cancelCallbacks);
+        cancelCallbacks.clear();
+        completeCallbacks.clear();
+        for (Runnable cb : callbacks) {
+            try {
+                cb.run();
+            } catch (RuntimeException ignored) {
+                // Tránh gián đoạn các callback còn lại
+            }
+        }
     }
 
     @Override
     public synchronized boolean isRunning() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return state == State.RUNNING;
-        return false;
+        return state == State.RUNNING;
     }
 
     @Override
     public synchronized boolean isFinished() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return state == State.FINISHED || state == State.CANCELLED;
-        return false;
+        return state == State.FINISHED || state == State.CANCELLED;
     }
 
     public synchronized Animation onComplete(Runnable callback) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (callback != null)
-        // 2. if (state == State.FINISHED)
-        // 3. callback.run();
-        // 4. else if (state != State.CANCELLED)
-        // 5. completeCallbacks.add(callback);
-        // 6. return this;
-        return null;
+        if (callback != null) {
+            if (state == State.FINISHED) {
+                callback.run();
+            } else if (state != State.CANCELLED) {
+                completeCallbacks.add(callback);
+            }
+        }
+        return this;
     }
 
     public synchronized Animation onCancel(Runnable callback) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (callback != null)
-        // 2. if (state == State.CANCELLED)
-        // 3. callback.run();
-        // 4. else if (state != State.FINISHED)
-        // 5. cancelCallbacks.add(callback);
-        // 6. return this;
-        return null;
+        if (callback != null) {
+            if (state == State.CANCELLED) {
+                callback.run();
+            } else if (state != State.FINISHED) {
+                cancelCallbacks.add(callback);
+            }
+        }
+        return this;
     }
 
     /**
      * Lấy ảnh của khung hình đang hoạt động hiện tại, hoặc {@code null} nếu danh sách khung trống.
      */
     public synchronized BufferedImage getCurrentFrame() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (frames.isEmpty())
-        // 2. return null;
-        // 3. if (currentFrameIndex < 0 || currentFrameIndex >= frames.size())
-        // 4. return frames.get(0);
-        // 5. return frames.get(currentFrameIndex);
-        return null;
+        if (frames.isEmpty()) {
+            return null;
+        }
+        if (currentFrameIndex < 0 || currentFrameIndex >= frames.size()) {
+            return frames.get(0);
+        }
+        return frames.get(currentFrameIndex);
     }
 }

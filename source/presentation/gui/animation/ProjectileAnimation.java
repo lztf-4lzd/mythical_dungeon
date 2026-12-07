@@ -27,6 +27,7 @@ public class ProjectileAnimation extends BaseAnimation {
         PARABOLIC,
         LINEAR
     }
+
     /** Màu lông đuôi mũi tên mặc định. */
     private static final Color DEFAULT_FLETCHING_COLOR = new Color(228, 76, 76);
 
@@ -87,13 +88,15 @@ public class ProjectileAnimation extends BaseAnimation {
             float arcHeight,
             Color fletchingColor) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.startX = startX;
-        // 2. this.startY = startY;
-        // 3. this.targetX = targetX;
-        // 4. this.targetY = targetY;
-        // 5. this.style = style != null ? style : ProjectileStyle.ARROW;
-        // 6. this.trajectoryMode = trajectoryMode != null ? trajectoryMode : TrajectoryMode.PARABOLIC;
+        this.startX = startX;
+        this.startY = startY;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        this.style = style != null ? style : ProjectileStyle.ARROW;
+        this.trajectoryMode = trajectoryMode != null ? trajectoryMode : TrajectoryMode.PARABOLIC;
+        this.arcHeight = Math.max(0.0f, arcHeight);
+        this.fletchingColor = fletchingColor != null ? fletchingColor : DEFAULT_FLETCHING_COLOR;
+        updateCoordinatesAndRotation(0.0f);
     }
 
     /**
@@ -103,63 +106,98 @@ public class ProjectileAnimation extends BaseAnimation {
      * @return chính hoạt ảnh này để nối chuỗi lệnh
      */
     public synchronized ProjectileAnimation onImpact(Runnable callback) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (callback != null)
-        // 2. if (impactTriggered)
-        // 3. callback.run();
-        // 4. else if (!isCancelled())
-        // 5. impactCallbacks.add(callback);
-        // 6. return this;
-        return null;
+        if (callback != null) {
+            if (impactTriggered) {
+                callback.run();
+            } else if (!isCancelled()) {
+                impactCallbacks.add(callback);
+            }
+        }
+        return this;
     }
 
     /**
      * Kích hoạt toàn bộ các callback va chạm một cách nguyên tử và duy nhất một lần.
      */
     private synchronized void triggerImpact() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (impactTriggered || triggeringImpact || isCancelled())
-        // 2. return;
-        // 3. triggeringImpact = true;
-        // 4. impactTriggered = true;
-        // 5. try
-        // 6. List<Runnable> callbacks = new ArrayList<>(impactCallbacks);
+        if (impactTriggered || triggeringImpact || isCancelled()) {
+            return;
+        }
+        triggeringImpact = true;
+        impactTriggered = true;
+        try {
+            List<Runnable> callbacks = new ArrayList<>(impactCallbacks);
+            impactCallbacks.clear();
+            for (Runnable callback : callbacks) {
+                callback.run();
+            }
+        } finally {
+            triggeringImpact = false;
+        }
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. float p = Math.max(0.0f, Math.min(1.0f, progress));
-        // 2. updateCoordinatesAndRotation(p);
-        // 3. Đường cong độ đục: hiện nhanh lúc phóng và mờ nhanh khi chạm đích
-        // 4. if (p < 0.1f)
-        // 5. alpha = p / 0.1f;
-        // 6. else if (p > 0.9f)
+        float p = Math.max(0.0f, Math.min(1.0f, progress));
+        updateCoordinatesAndRotation(p);
+
+        // Đường cong độ đục: hiện nhanh lúc phóng và mờ nhanh khi chạm đích
+        if (p < 0.1f) {
+            alpha = p / 0.1f;
+        } else if (p > 0.9f) {
+            alpha = Math.max(0.0f, (1.0f - p) / 0.1f);
+        } else {
+            alpha = 1.0f;
+        }
+
+        if (p >= 1.0f && !impactTriggered) {
+            triggerImpact();
+        }
     }
 
     @Override
     protected void onComplete() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (!impactTriggered)
-        // 2. triggerImpact();
+        if (!impactTriggered) {
+            triggerImpact();
+        }
     }
 
     @Override
     protected void onCancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. alpha = 0.0f;
-        // 2. impactCallbacks.clear();
+        alpha = 0.0f;
+        impactCallbacks.clear();
     }
 
     /** Cập nhật tọa độ (X, Y) và góc xoay tiếp tuyến theo tiến độ chuẩn hóa. */
     private void updateCoordinatesAndRotation(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. float p = Math.max(0.0f, Math.min(1.0f, progress));
-        // 2. float dx = targetX - startX;
-        // 3. float dy = targetY - startY;
-        // 4. if (p <= 0.0f)
-        // 5. currentX = startX;
-        // 6. currentY = startY;
+        float p = Math.max(0.0f, Math.min(1.0f, progress));
+        float dx = targetX - startX;
+        float dy = targetY - startY;
+
+        if (p <= 0.0f) {
+            currentX = startX;
+            currentY = startY;
+        } else if (p >= 1.0f) {
+            currentX = targetX;
+            currentY = targetY;
+        } else {
+            currentX = startX + dx * p;
+            if (trajectoryMode == TrajectoryMode.PARABOLIC) {
+                float arcOffset = 4.0f * arcHeight * p * (1.0f - p);
+                currentY = startY + dy * p - arcOffset;
+            } else {
+                currentY = startY + dy * p;
+            }
+        }
+
+        // Tính vector tiếp tuyến (vận tốc) để xoay đạn theo hướng bay
+        double vx = dx;
+        double vy = (trajectoryMode == TrajectoryMode.PARABOLIC)
+                ? dy - 4.0 * arcHeight * (1.0 - 2.0 * p)
+                : dy;
+        if (vx != 0.0 || vy != 0.0) {
+            rotationAngle = Math.atan2(vy, vx);
+        }
     }
 
     /**
@@ -168,12 +206,73 @@ public class ProjectileAnimation extends BaseAnimation {
      * @param g2d ngữ cảnh đồ họa Graphics2D
      */
     public void render(Graphics2D g2d) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (g2d == null || alpha <= 0.01f || isFinished())
-        // 2. return;
-        // 3. Graphics2D g = (Graphics2D) g2d.create();
-        // 4. try
-        // 5. g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-        // 6. int cx = (int) currentX;
+        if (g2d == null || alpha <= 0.01f || isFinished()) {
+            return;
+        }
+        Graphics2D g = (Graphics2D) g2d.create();
+        try {
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+            int cx = (int) currentX;
+            int cy = (int) currentY;
+            g.translate(cx, cy);
+            g.rotate(rotationAngle);
+
+            switch (style) {
+                case ARROW:
+                    renderArrow(g);
+                    break;
+                case FIREBALL:
+                    renderFireball(g);
+                    break;
+                case ARCANE_ORB:
+                    renderArcaneOrb(g);
+                    break;
+                default:
+                    renderArrow(g);
+                    break;
+            }
+        } finally {
+            g.dispose();
+        }
+    }
+
+    private void renderArrow(Graphics2D g) {
+        // Thân tên
+        g.setStroke(new BasicStroke(2.0f));
+        g.setColor(new Color(160, 110, 60));
+        g.drawLine(-12, 0, 10, 0);
+
+        // Đầu mũi tên
+        g.setColor(Color.LIGHT_GRAY);
+        int[] headX = {14, 7, 7};
+        int[] headY = {0, -4, 4};
+        g.fillPolygon(headX, headY, 3);
+
+        // Lông đuôi
+        g.setColor(fletchingColor);
+        g.drawLine(-12, 0, -16, -4);
+        g.drawLine(-12, 0, -16, 4);
+    }
+
+    private void renderFireball(Graphics2D g) {
+        // Quầng lửa ngoài
+        g.setColor(new Color(255, 100, 20, 160));
+        g.fillOval(-14, -8, 24, 16);
+        // Lõi lửa sáng
+        g.setColor(new Color(255, 220, 80));
+        g.fillOval(-6, -5, 14, 10);
+    }
+
+    private void renderArcaneOrb(Graphics2D g) {
+        // Hào quang phép thuật
+        g.setColor(new Color(
+                fletchingColor.getRed(),
+                fletchingColor.getGreen(),
+                fletchingColor.getBlue(),
+                150));
+        g.fillOval(-9, -9, 18, 18);
+        // Lõi trắng sáng
+        g.setColor(Color.WHITE);
+        g.fillOval(-4, -4, 8, 8);
     }
 }

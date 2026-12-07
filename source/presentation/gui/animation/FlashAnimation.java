@@ -17,39 +17,33 @@ public class FlashAnimation extends BaseAnimation {
      * Khởi tạo hoạt ảnh chớp sáng khi trúng đòn.
      *
      * @param durationMillis thời lượng chớp sáng (mili-giây)
-     * @param forHero {@code true} nếu áp dụng cho anh hùng
      * @param alphaConsumer hàm nhận giá trị alpha mỗi nhịp
      */
     public FlashAnimation(long durationMillis, Consumer<Float> alphaConsumer) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.alphaConsumer = alphaConsumer != null ? alphaConsumer : a -> ;
+        this.alphaConsumer = alphaConsumer != null ? alphaConsumer : a -> {};
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Đường cong hình chuông theo hàm sin(progress * PI)
-        // 2. flashAlpha = Math.max(0.0f, Math.min(1.0f, (float) Math.sin(progress * Math.PI)));
-        // 3. alphaConsumer.accept(flashAlpha);
+        // Đường cong hình chuông theo hàm sin(progress * PI)
+        flashAlpha = Math.max(0.0f, Math.min(1.0f, (float) Math.sin(progress * Math.PI)));
+        alphaConsumer.accept(flashAlpha);
     }
 
     @Override
     protected void onComplete() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. reset();
+        reset();
     }
 
     @Override
     protected void onCancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. reset();
+        reset();
     }
 
     /** Đặt lại cường độ chớp sáng về 0. */
     private void reset() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. flashAlpha = 0.0f;
-        // 2. alphaConsumer.accept(0.0f);
+        flashAlpha = 0.0f;
+        alphaConsumer.accept(0.0f);
     }
 }

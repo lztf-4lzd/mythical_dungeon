@@ -28,39 +28,50 @@ public class LungeAnimation extends BaseAnimation {
      */
     public LungeAnimation(long durationMillis, boolean isAttackerHero, int maxDistance, Consumer<Integer> offsetConsumer) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.isAttackerHero = isAttackerHero;
-        // 2. this.maxDistance = Math.max(10, maxDistance);
-        // 3. this.offsetConsumer = offsetConsumer != null ? offsetConsumer : o -> ;
+        this.isAttackerHero = isAttackerHero;
+        this.maxDistance = Math.max(10, maxDistance);
+        this.offsetConsumer = offsetConsumer != null ? offsetConsumer : o -> {};
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Lấy đà (0.0 - 0.2): lùi nhẹ về sau
-        // 2. Lao tới (0.2 - 0.5): phóng nhanh về phía mục tiêu
-        // 3. Thu hồi (0.5 - 1.0): lùi mượt mà về tọa độ 0
-        // 4. float rawOffset;
-        // 5. if (progress < 0.20f)
-        // 6. float t = progress / 0.20f;
+        float pullback = maxDistance * 0.15f;
+        float rawOffset;
+
+        if (progress < 0.20f) {
+            // Lấy đà (0.0 - 0.2): lùi nhẹ về sau
+            float t = progress / 0.20f;
+            rawOffset = -pullback * t;
+        } else if (progress < 0.50f) {
+            // Lao tới (0.2 - 0.5): phóng nhanh về phía mục tiêu
+            float t = (progress - 0.20f) / 0.30f;
+            float eased = 1.0f - (1.0f - t) * (1.0f - t);
+            rawOffset = -pullback + (maxDistance + pullback) * eased;
+        } else {
+            // Thu hồi (0.5 - 1.0): lùi mượt mà về tọa độ 0
+            float t = (progress - 0.50f) / 0.50f;
+            float eased = 1.0f - t;
+            rawOffset = maxDistance * eased * eased;
+        }
+
+        int direction = isAttackerHero ? 1 : -1;
+        currentOffset = Math.round(rawOffset * direction);
+        offsetConsumer.accept(currentOffset);
     }
 
     @Override
     protected void onComplete() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. reset();
+        reset();
     }
 
     @Override
     protected void onCancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. reset();
+        reset();
     }
 
     /** Đưa độ lệch vị trí về 0. */
     private void reset() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. currentOffset = 0;
-        // 2. offsetConsumer.accept(0);
+        currentOffset = 0;
+        offsetConsumer.accept(0);
     }
 }

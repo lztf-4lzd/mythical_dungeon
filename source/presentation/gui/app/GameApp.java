@@ -1,5 +1,4 @@
 package source.presentation.gui.app;
-
 import source.application.flow.GameFlow;
 import source.presentation.gui.screen.ScreenManager;
 
@@ -24,20 +23,23 @@ public class GameApp {
      * Khởi tạo và hiển thị cửa sổ chính của trò chơi trên luồng sự kiện Swing (EDT).
      */
     private void start() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. JFrame frame = new JFrame(APP_TITLE);
-        // 2. frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        // 3. frame.setMinimumSize(new Dimension(800, 560));
-        // 4. frame.setSize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
-        // 5. frame.setLocationRelativeTo(null);
-        // 6. GameFlow gameFlow = new GameFlow();
+        JFrame frame = new JFrame(APP_TITLE);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setMinimumSize(new Dimension(800, 560));
+        frame.setSize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+        frame.setLocationRelativeTo(null);
+
+        GameFlow gameFlow = new GameFlow();
+        ScreenManager screenManager = new ScreenManager(frame, gameFlow);
+        screenManager.showMainMenu();
+
+        frame.setVisible(true);
     }
 
     /**
      * Khởi chạy ứng dụng bất đồng bộ trên luồng sự kiện Swing (EDT).
      */
     public static void launch() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. SwingUtilities.invokeLater(() -> new GameApp().start());
+        SwingUtilities.invokeLater(() -> new GameApp().start());
     }
 }

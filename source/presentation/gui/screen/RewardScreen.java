@@ -12,6 +12,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 
@@ -46,13 +47,55 @@ class RewardScreen extends Screen {
      * @param screenManager bộ quản lý màn hình
      */
     RewardScreen(ScreenManager screenManager) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.screenManager = screenManager;
-        // 2. setBackground(Theme.BG_DARKEST);
-        // 3. setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        // 4. setBorder(new EmptyBorder(60, 40, 60, 40));
-        // 5. titleLabel = new JLabel("Encounter Victory!", JLabel.CENTER);
-        // 6. titleLabel.setFont(Theme.FONT_TITLE);
+        this.screenManager = screenManager;
+        setBackground(Theme.BG_DARKEST);
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBorder(new EmptyBorder(60, 40, 60, 40));
+
+        titleLabel = new JLabel("Encounter Victory!", JLabel.CENTER);
+        titleLabel.setFont(Theme.FONT_TITLE);
+        titleLabel.setForeground(new Color(235, 210, 145));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel summaryCard = new JPanel();
+        summaryCard.setLayout(new BoxLayout(summaryCard, BoxLayout.Y_AXIS));
+        summaryCard.setBackground(Theme.BG_CARD_NORMAL);
+        summaryCard.setBorder(new EmptyBorder(20, 32, 20, 32));
+        summaryCard.setMaximumSize(new Dimension(520, 180));
+        summaryCard.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        recoveryLabel = new JLabel("Post-battle recovery applied.", JLabel.CENTER);
+        recoveryLabel.setForeground(new Color(90, 210, 120));
+        recoveryLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        heroStatsLabel = new JLabel(" ", JLabel.CENTER);
+        heroStatsLabel.setForeground(Color.WHITE);
+        heroStatsLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        expSummaryLabel = new JLabel(" ", JLabel.CENTER);
+        expSummaryLabel.setForeground(new Color(235, 210, 145));
+        expSummaryLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        summaryCard.add(recoveryLabel);
+        summaryCard.add(Box.createVerticalStrut(12));
+        summaryCard.add(heroStatsLabel);
+        summaryCard.add(Box.createVerticalStrut(12));
+        summaryCard.add(expSummaryLabel);
+
+        nextEncounterButton = new JButton("Next Encounter");
+        nextEncounterButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        nextEncounterButton.setPreferredSize(new Dimension(220, 44));
+        nextEncounterButton.setMaximumSize(new Dimension(220, 44));
+        nextEncounterButton.setFocusPainted(false);
+        nextEncounterButton.addActionListener(e -> handleNextEncounter());
+
+        add(Box.createVerticalGlue());
+        add(titleLabel);
+        add(Box.createRigidArea(new Dimension(0, 28)));
+        add(summaryCard);
+        add(Box.createRigidArea(new Dimension(0, 32)));
+        add(nextEncounterButton);
+        add(Box.createVerticalGlue());
     }
 
     /**
@@ -61,27 +104,55 @@ class RewardScreen extends Screen {
      * @param dungeonFlow luồng hầm ngục
      */
     void setup(DungeonFlow dungeonFlow) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.dungeonFlow = dungeonFlow;
+        this.dungeonFlow = dungeonFlow;
+    }
+
+    /** Chuyển sang điểm nghỉ lửa trại (nếu có) hoặc bắt đầu trận chạm trán tiếp theo. */
+    private void handleNextEncounter() {
+        if (dungeonFlow == null || !nextEncounterButton.isEnabled()) {
+            return;
+        }
+        nextEncounterButton.setEnabled(false);
+        if (dungeonFlow.isCampfire()) {
+            screenManager.showSkillSelect(dungeonFlow, true);
+        } else {
+            BattleFlow nextBattle = dungeonFlow.startNextBattle();
+            screenManager.showBattle(dungeonFlow, nextBattle);
+        }
     }
 
     @Override
     void onEnter() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. nextEncounterButton.setEnabled(true);
-        // 2. if (dungeonFlow == null) return;
-        // 3. DungeonView view = dungeonFlow.getDungeonView();
-        // 4. if (view == null) return;
-        // 5. CombatantView hero = view.getHero();
-        // 6. if (hero != null)
+        nextEncounterButton.setEnabled(true);
+        if (dungeonFlow == null) {
+            return;
+        }
+        DungeonView view = dungeonFlow.getDungeonView();
+        if (view == null) {
+            return;
+        }
+
+        CombatantView hero = view.getHero();
+        if (hero != null) {
+            heroStatsLabel.setText(hero.getName()
+                    + " | LV: " + hero.getLevel()
+                    + " | HP: " + hero.getCurrentHp() + "/" + hero.getMaxHp()
+                    + " | STA: " + hero.getCurrentSta() + "/" + hero.getMaxSta());
+        }
+
+        recoveryLabel.setText("Restored HP & Stamina after clearing the encounter.");
+        expSummaryLabel.setText("Total Expedition EXP: " + view.getTotalExpEarned());
+        nextEncounterButton.setText(dungeonFlow.isCampfire()
+                ? "Rest at Campfire"
+                : "Next Encounter");
     }
 
     @Override
     protected void paintComponent(java.awt.Graphics g) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. super.paintComponent(g);
-        // 2. java.awt.image.BufferedImage bg = source.presentation.gui.asset.AssetRegistry.getUiImage("bg_reward");
-        // 3. if (bg != null)
-        // 4. g.drawImage(bg, 0, 0, getWidth(), getHeight(), null);
+        super.paintComponent(g);
+        java.awt.image.BufferedImage bg = source.presentation.gui.asset.AssetRegistry.getUiImage("bg_reward");
+        if (bg != null) {
+            g.drawImage(bg, 0, 0, getWidth(), getHeight(), null);
+        }
     }
 }

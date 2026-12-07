@@ -23,6 +23,7 @@ public class TurnSequencer {
         FINISHED,
         CANCELLED
     }
+
     /** Thời gian chờ ổn định sau nhịp sát thương DoT (mili-giây). */
     private static final long DEFAULT_DOT_SETTLE_PAUSE_MS = 235L;
     /** Thời gian chờ ổn định sau khi hoàn tất chuyển động tấn công (mili-giây). */
@@ -49,16 +50,13 @@ public class TurnSequencer {
      * @param stage sân khấu hoạt ảnh
      */
     public TurnSequencer(AnimationStage stage) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.stage = stage;
-        // 2. this.animationManager = stage.getAnimationManager();
+        this.stage = stage;
+        this.animationManager = stage != null ? stage.getAnimationManager() : null;
     }
 
     /** Kiểm tra bộ tuần tự có đang chạy chuỗi hoạt ảnh hay không. */
     public synchronized boolean isRunning() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return state == SequencerState.RUNNING;
-        return false;
+        return state == SequencerState.RUNNING;
     }
 
     /**
@@ -67,8 +65,7 @@ public class TurnSequencer {
      * @param inputLockCallback hàm nhận trạng thái khóa
      */
     public void setInputLockCallback(Consumer<Boolean> inputLockCallback) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.inputLockCallback = inputLockCallback;
+        this.inputLockCallback = inputLockCallback;
     }
 
     // =========================================================================
@@ -88,13 +85,49 @@ public class TurnSequencer {
             TurnReport report,
             Runnable onImpact,
             Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. final long token;
-        // 2. synchronized (this)
-        // 3. if (state == SequencerState.RUNNING)
-        // 4. Bỏ qua nếu đang có một chuỗi hoạt ảnh khác chạy
-        // 5. return;
-        // 6. token = ++currentGeneration;
+        final long token;
+        synchronized (this) {
+            if (state == SequencerState.RUNNING) {
+                // Bỏ qua nếu đang có một chuỗi hoạt ảnh khác chạy
+                return;
+            }
+            token = ++currentGeneration;
+            state = SequencerState.RUNNING;
+        }
+
+        // Khóa nút kỹ năng ngay khi bắt đầu chuỗi hoạt ảnh
+        notifyInputLock(true);
+
+        List<AnimationEvent> dotEvents = new ArrayList<>();
+        List<AnimationEvent> impactEvents = new ArrayList<>();
+        AnimationEvent actionEvent = null;
+
+        if (events != null) {
+            for (AnimationEvent event : events) {
+                if (event == null) {
+                    continue;
+                }
+                if (isDotEvent(event)) {
+                    dotEvents.add(event);
+                } else if (actionEvent == null && isActionEvent(event)) {
+                    actionEvent = event;
+                } else {
+                    impactEvents.add(event);
+                }
+            }
+        }
+
+        final AnimationEvent primaryAction = actionEvent;
+        executeDotPhase(token, dotEvents, () -> {
+            if (!isTokenValid(token)) {
+                return;
+            }
+            if (primaryAction != null) {
+                executeActionPhase(token, primaryAction, impactEvents, report, onImpact, onComplete);
+            } else {
+                executeDirectImpactPhase(token, impactEvents, onImpact, onComplete);
+            }
+        });
     }
 
     /** Thực thi giai đoạn hiển thị sát thương theo lượt (DoT). */
@@ -102,13 +135,23 @@ public class TurnSequencer {
             long token,
             List<AnimationEvent> dotEvents,
             Runnable onPhaseComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (!isTokenValid(token)) return;
-        // 2. if (dotEvents == null || dotEvents.isEmpty())
-        // 3. if (onPhaseComplete != null) onPhaseComplete.run();
-        // 4. return;
-        // 5. if (stage != null)
-        // 6. for (AnimationEvent dot : dotEvents)
+        if (!isTokenValid(token)) {
+            return;
+        }
+        if (dotEvents == null || dotEvents.isEmpty()) {
+            if (onPhaseComplete != null) {
+                onPhaseComplete.run();
+            }
+            return;
+        }
+
+        if (stage != null) {
+            for (AnimationEvent dot : dotEvents) {
+                stage.playImpactEvents(List.of(dot), null);
+            }
+        }
+
+        schedulePause(token, DEFAULT_DOT_SETTLE_PAUSE_MS, onPhaseComplete);
     }
 
     /** Thực thi giai đoạn chuyển động tấn công và kích hoạt phản ứng tại điểm va chạm. */
@@ -119,13 +162,35 @@ public class TurnSequencer {
             TurnReport report,
             Runnable onImpact,
             Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (!isTokenValid(token)) return;
-        // 2. if (stage != null)
-        // 3. stage.playActionMotion(
-        // 4. actionEvent,
-        // 5. report,
-        // 6. Callback tại điểm va chạm:
+        if (!isTokenValid(token)) {
+            return;
+        }
+
+        if (stage != null) {
+            stage.playActionMotion(
+                    actionEvent,
+                    report,
+                    // Callback tại điểm va chạm: hiện số dame/rung/âm thanh + trừ máu (onImpact)
+                    () -> {
+                        if (!isTokenValid(token)) {
+                            return;
+                        }
+                        stage.playImpactEvents(impactEvents, null);
+                        runSafely(onImpact);
+                    },
+                    // Callback khi chuyển động kết thúc: đợi nhịp ổn định rồi mở khóa nút
+                    () -> {
+                        if (!isTokenValid(token)) {
+                            return;
+                        }
+                        schedulePause(token, DEFAULT_MOTION_SETTLE_PAUSE_MS,
+                                () -> finishSequence(token, onComplete));
+                    }
+            );
+        } else {
+            runSafely(onImpact);
+            finishSequence(token, onComplete);
+        }
     }
 
     /** Thực thi giai đoạn phản ứng va chạm trực tiếp khi không có chuyển động tấn công. */
@@ -134,13 +199,15 @@ public class TurnSequencer {
             List<AnimationEvent> impactEvents,
             Runnable onImpact,
             Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (!isTokenValid(token)) return;
-        // 2. stage.playImpactEvents(impactEvents, null);
-        // 3. if (onImpact != null)
-        // 4. try
-        // 5. onImpact.run();
-        // 6. catch (Exception e)
+        if (!isTokenValid(token)) {
+            return;
+        }
+        if (stage != null) {
+            stage.playImpactEvents(impactEvents, null);
+        }
+        runSafely(onImpact);
+        schedulePause(token, DEFAULT_DIRECT_IMPACT_SETTLE_MS,
+                () -> finishSequence(token, onComplete));
     }
 
     // =========================================================================
@@ -152,40 +219,85 @@ public class TurnSequencer {
      * và thông báo mở khóa thao tác người chơi.
      */
     public synchronized void cancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (state == SequencerState.CANCELLED)
-        // 2. return;
-        // 3. state = SequencerState.CANCELLED;
-        // 4. currentGeneration++;
-        // 5. stage.clearAnimations();
-        // 6. notifyInputLock(false);
+        if (state == SequencerState.CANCELLED) {
+            return;
+        }
+        state = SequencerState.CANCELLED;
+        currentGeneration++;
+        if (stage != null) {
+            stage.clearAnimations();
+        }
+        notifyInputLock(false);
     }
 
     /** Kiểm tra mã thế hệ còn hợp lệ và chuỗi vẫn đang chạy hay không. */
     private synchronized boolean isTokenValid(long token) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return token == currentGeneration && state == SequencerState.RUNNING;
-        return false;
+        return token == currentGeneration && state == SequencerState.RUNNING;
     }
 
     /** Đánh dấu kết thúc chuỗi hoạt ảnh hiện tại, mở khóa đầu vào và gọi callback hoàn tất. */
     private void finishSequence(long token, Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. synchronized (this)
-        // 2. if (token != currentGeneration || state != SequencerState.RUNNING)
-        // 3. return;
-        // 4. state = SequencerState.FINISHED;
-        // 5. notifyInputLock(false);
-        // 6. if (onComplete != null)
+        synchronized (this) {
+            if (token != currentGeneration || state != SequencerState.RUNNING) {
+                return;
+            }
+            state = SequencerState.FINISHED;
+        }
+        notifyInputLock(false);
+        runSafely(onComplete);
     }
 
     /** Thông báo trạng thái khóa/mở khóa thao tác tới giao diện chiến đấu. */
     private void notifyInputLock(boolean locked) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (inputLockCallback != null)
-        // 2. try
-        // 3. inputLockCallback.accept(locked);
-        // 4. catch (Exception e)
-        // 5. Bảo vệ trước lỗi từ phía gọi
+        if (inputLockCallback != null) {
+            try {
+                inputLockCallback.accept(locked);
+            } catch (Exception e) {
+                // Bảo vệ trước lỗi từ phía gọi
+            }
+        }
+    }
+
+    // =========================================================================
+    // Hỗ trợ nội bộ
+    // =========================================================================
+
+    /** Tạo khoảng nghỉ có kiểm tra token bằng AnimationManager. */
+    private void schedulePause(long token, long delayMillis, Runnable onDone) {
+        if (animationManager != null && delayMillis > 0) {
+            animationManager.startAnimation(delayMillis, p -> {}, () -> {
+                if (isTokenValid(token)) {
+                    runSafely(onDone);
+                }
+            });
+        } else if (isTokenValid(token)) {
+            runSafely(onDone);
+        }
+    }
+
+    private void runSafely(Runnable task) {
+        if (task != null) {
+            try {
+                task.run();
+            } catch (Exception e) {
+                // Bảo vệ luồng hoạt ảnh trước ngoại lệ từ callback bên ngoài
+            }
+        }
+    }
+
+    /** Phân loại sự kiện DoT (chỉnh lại theo tên enum trong AnimationEvent nếu khác). */
+    private boolean isDotEvent(AnimationEvent event) {
+        String typeName = event.getType() != null ? event.getType().name() : "";
+        return typeName.contains("DOT");
+    }
+
+    /** Phân loại sự kiện chuyển động tấn công/niệm phép (chỉnh lại theo enum trong AnimationEvent nếu khác). */
+    private boolean isActionEvent(AnimationEvent event) {
+        String typeName = event.getType() != null ? event.getType().name() : "";
+        return typeName.contains("ATTACK")
+                || typeName.contains("LUNGE")
+                || typeName.contains("PROJECTILE")
+                || typeName.contains("CAST")
+                || typeName.contains("SKILL");
     }
 }

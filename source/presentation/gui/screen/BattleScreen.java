@@ -18,6 +18,7 @@ import source.domain.util.GameConstants;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -31,6 +32,8 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 /**
@@ -91,13 +94,170 @@ class BattleScreen extends Screen {
      * @param screenManager bộ quản lý màn hình
      */
     BattleScreen(ScreenManager screenManager) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.screenManager = screenManager;
-        // 2. setBackground(Theme.BG_DARKEST);
-        // 3. setLayout(new BorderLayout(0, 6));
-        // 4. setBorder(new EmptyBorder(8, 14, 8, 14));
-        // 5. 1. Khung trên cùng: Thông tin trận chạm trán & Trạng thái lượt
-        // 6. JPanel topPanel = new JPanel(new BorderLayout());
+        this.screenManager = screenManager;
+        setBackground(Theme.BG_DARKEST);
+        setLayout(new BorderLayout(0, 6));
+        setBorder(new EmptyBorder(8, 14, 8, 14));
+
+        // 1. Khung trên cùng: Thông tin trận chạm trán & Trạng thái lượt
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setOpaque(false);
+
+        encounterHeaderLabel = new JLabel("Floor 1, Encounter 1 | Round 1");
+        encounterHeaderLabel.setFont(Theme.FONT_HEADER);
+        encounterHeaderLabel.setForeground(new Color(235, 210, 145));
+
+        turnStatusLabel = new JLabel("Your Turn", JLabel.RIGHT);
+        turnStatusLabel.setFont(Theme.FONT_HEADER);
+        turnStatusLabel.setForeground(Theme.SAPPHIRE);
+
+        topPanel.add(encounterHeaderLabel, BorderLayout.WEST);
+        topPanel.add(turnStatusLabel, BorderLayout.EAST);
+        add(topPanel, BorderLayout.NORTH);
+
+        // 2. Khu vực trung tâm: Hai thẻ chỉ số (Anh hùng - Quái vật) + Sân khấu 2D
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 8));
+        centerPanel.setOpaque(false);
+
+        JPanel statsRow = new JPanel(new GridLayout(1, 2, 14, 0));
+        statsRow.setOpaque(false);
+        statsRow.add(buildHeroCard());
+        statsRow.add(buildMonsterCard());
+
+        battleStageCanvas = new StageCanvas();
+        battleStageCanvas.setPreferredSize(new Dimension(760, 260));
+        sequencer = new TurnSequencer(battleStageCanvas);
+        sequencer.setInputLockCallback(locked -> {
+            if (locked) {
+                disableSkillButtons();
+            }
+        });
+
+        centerPanel.add(statsRow, BorderLayout.NORTH);
+        centerPanel.add(battleStageCanvas, BorderLayout.CENTER);
+        add(centerPanel, BorderLayout.CENTER);
+
+        // 3. Khu vực dưới cùng: Nhật ký chiến đấu + Thanh nút kỹ năng & Tiếp tục
+        JPanel bottomPanel = new JPanel(new BorderLayout(0, 6));
+        bottomPanel.setOpaque(false);
+
+        logArea = new JTextArea(4, 60);
+        logArea.setEditable(false);
+        logArea.setLineWrap(true);
+        logArea.setWrapStyleWord(true);
+        logArea.setBackground(Theme.BG_CARD_NORMAL);
+        logArea.setForeground(Color.LIGHT_GRAY);
+        logArea.setBorder(new EmptyBorder(6, 8, 6, 8));
+
+        JScrollPane logScroll = new JScrollPane(logArea);
+        logScroll.setPreferredSize(new Dimension(760, 88));
+        logScroll.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
+
+        actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 4));
+        actionPanel.setOpaque(false);
+        for (int i = 0; i < skillButtons.length; i++) {
+            final int slotIndex = i;
+            JButton btn = new JButton("Skill " + (i + 1));
+            btn.setPreferredSize(new Dimension(145, 48));
+            btn.setFocusPainted(false);
+            btn.addActionListener(e -> handlePlayerAction(slotIndex));
+            skillButtons[i] = btn;
+            actionPanel.add(btn);
+        }
+
+        continueButton = new JButton("Continue");
+        continueButton.setPreferredSize(new Dimension(160, 48));
+        continueButton.setFocusPainted(false);
+        continueButton.setVisible(false);
+        continueButton.setEnabled(false);
+        continueButton.addActionListener(e -> handleContinue());
+        actionPanel.add(continueButton);
+
+        bottomPanel.add(logScroll, BorderLayout.NORTH);
+        bottomPanel.add(actionPanel, BorderLayout.SOUTH);
+        add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private JPanel buildHeroCard() {
+        JPanel card = new JPanel(new BorderLayout(10, 0));
+        card.setBackground(Theme.BG_CARD_NORMAL);
+        card.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        heroPortraitLabel = new JLabel();
+        heroPortraitLabel.setPreferredSize(new Dimension(64, 64));
+        card.add(heroPortraitLabel, BorderLayout.WEST);
+
+        JPanel info = new JPanel();
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.setOpaque(false);
+
+        heroNameLabel = new JLabel("Hero");
+        heroNameLabel.setForeground(Color.WHITE);
+        heroElementLabel = new JLabel("Element: NORMAL");
+        heroElementLabel.setForeground(Color.LIGHT_GRAY);
+
+        heroHpText = new JLabel("HP: 0/0");
+        heroHpText.setForeground(Color.LIGHT_GRAY);
+        heroHpBar = createProgressBar(new Color(210, 60, 60), new Color(55, 25, 25));
+
+        heroStaText = new JLabel("STA: 0/0");
+        heroStaText.setForeground(Color.LIGHT_GRAY);
+        heroStaBar = createProgressBar(new Color(65, 145, 230), new Color(25, 40, 60));
+
+        heroShieldLabel = new JLabel(" ");
+        heroShieldLabel.setForeground(new Color(140, 210, 255));
+        heroEffectsLabel = new JLabel(" ");
+        heroEffectsLabel.setForeground(new Color(235, 210, 145));
+
+        info.add(heroNameLabel);
+        info.add(heroElementLabel);
+        info.add(heroHpText);
+        info.add(heroHpBar);
+        info.add(Box.createVerticalStrut(3));
+        info.add(heroStaText);
+        info.add(heroStaBar);
+        info.add(heroShieldLabel);
+        info.add(heroEffectsLabel);
+
+        card.add(info, BorderLayout.CENTER);
+        return card;
+    }
+
+    private JPanel buildMonsterCard() {
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(Theme.BG_CARD_NORMAL);
+        card.setBorder(new EmptyBorder(8, 10, 8, 10));
+
+        monsterNameLabel = new JLabel("Monster");
+        monsterNameLabel.setForeground(Color.WHITE);
+        monsterElementLabel = new JLabel("Element: NORMAL");
+        monsterElementLabel.setForeground(Color.LIGHT_GRAY);
+
+        monsterHpText = new JLabel("HP: 0/0");
+        monsterHpText.setForeground(Color.LIGHT_GRAY);
+        monsterHpBar = createProgressBar(new Color(210, 60, 60), new Color(55, 25, 25));
+
+        monsterStaText = new JLabel("STA: 0/0");
+        monsterStaText.setForeground(Color.LIGHT_GRAY);
+        monsterStaBar = createProgressBar(new Color(65, 145, 230), new Color(25, 40, 60));
+
+        monsterShieldLabel = new JLabel(" ");
+        monsterShieldLabel.setForeground(new Color(140, 210, 255));
+        monsterEffectsLabel = new JLabel(" ");
+        monsterEffectsLabel.setForeground(new Color(235, 210, 145));
+
+        card.add(monsterNameLabel);
+        card.add(monsterElementLabel);
+        card.add(monsterHpText);
+        card.add(monsterHpBar);
+        card.add(Box.createVerticalStrut(3));
+        card.add(monsterStaText);
+        card.add(monsterStaBar);
+        card.add(monsterShieldLabel);
+        card.add(monsterEffectsLabel);
+
+        return card;
     }
 
     /**
@@ -107,90 +267,184 @@ class BattleScreen extends Screen {
      * @param battleFlow luồng trận đấu hiện hành
      */
     void setup(DungeonFlow dungeonFlow, BattleFlow battleFlow) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.dungeonFlow = dungeonFlow;
-        // 2. this.battleFlow = battleFlow;
+        this.dungeonFlow = dungeonFlow;
+        this.battleFlow = battleFlow;
     }
 
     @Override
     void onEnter() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. sequencer.cancel();
-        // 2. battleStageCanvas.clearAnimations();
-        // 3. if (dungeonFlow != null && dungeonFlow.getDungeonView() != null)
-        // 4. battleStageCanvas.setDungeonType(dungeonFlow.getDungeonView().getDungeonType());
-        // 5. if (battleFlow == null) return;
-        // 6. logArea.setText("");
+        sequencer.cancel();
+        battleStageCanvas.clearAnimations();
+        if (dungeonFlow != null && dungeonFlow.getDungeonView() != null) {
+            battleStageCanvas.setDungeonType(dungeonFlow.getDungeonView().getDungeonType());
+        }
+        if (battleFlow == null) {
+            return;
+        }
+        logArea.setText("");
+        continueButton.setVisible(false);
+        continueButton.setEnabled(false);
+
+        renderView(battleFlow.getView());
+        updateTurnControls();
+        triggerMonsterTurnIfNeeded();
     }
 
     @Override
     void onExit() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. sequencer.cancel();
-        // 2. battleStageCanvas.clearAnimations();
+        sequencer.cancel();
+        battleStageCanvas.clearAnimations();
     }
 
     /** Kiểm tra và tự động thực thi lượt của quái vật nếu đang tới lượt quái. */
     private void triggerMonsterTurnIfNeeded() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (battleFlow == null) return;
-        // 2. if (battleFlow.isGameOver())
-        // 3. showContinueButton();
-        // 4. return;
-        // 5. if (battleFlow.isAwaitingMonsterAction())
-        // 6. disableSkillButtons();
+        if (battleFlow == null) {
+            return;
+        }
+        if (battleFlow.isGameOver()) {
+            showContinueButton();
+            return;
+        }
+        if (battleFlow.isAwaitingMonsterAction()) {
+            disableSkillButtons();
+            turnStatusLabel.setText("Enemy's Turn...");
+            turnStatusLabel.setForeground(new Color(228, 76, 76));
+
+            var monsterResult = battleFlow.executeMonsterAction();
+            if (monsterResult == null) {
+                renderView(battleFlow.getView());
+                updateTurnControls();
+                return;
+            }
+
+            sequencer.sequenceActionEvents(
+                    monsterResult.getAnimationEvents(),
+                    monsterResult.getReport(),
+                    () -> {
+                        AudioMapper.playCombatEvents(monsterResult.getAnimationEvents(), AudioService.getInstance());
+                        renderView(battleFlow.getView());
+                    },
+                    () -> {
+                        renderView(battleFlow.getView());
+                        updateTurnControls();
+                        triggerMonsterTurnIfNeeded();
+                    }
+            );
+        }
     }
 
     /** Xử lý khi người chơi nhấn chọn một ô kỹ năng trong lượt của mình. */
     private void handlePlayerAction(int slotIndex) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (battleFlow == null || !battleFlow.isAwaitingPlayerAction() || sequencer.isRunning()) return;
-        // 2. AudioService.getInstance().playButtonClick();
-        // 3. disableSkillButtons();
-        // 4. turnStatusLabel.setText("Hero's Turn...");
-        // 5. turnStatusLabel.setForeground(Theme.SAPPHIRE);
-        // 6. var playerResult = battleFlow.executePlayerAction(slotIndex);
+        if (battleFlow == null || !battleFlow.isAwaitingPlayerAction() || sequencer.isRunning()) {
+            return;
+        }
+        AudioService.getInstance().playButtonClick();
+        disableSkillButtons();
+        turnStatusLabel.setText("Hero's Turn...");
+        turnStatusLabel.setForeground(Theme.SAPPHIRE);
+
+        var playerResult = battleFlow.executePlayerAction(slotIndex);
+        if (playerResult == null) {
+            updateTurnControls();
+            return;
+        }
+
+        sequencer.sequenceActionEvents(
+                playerResult.getAnimationEvents(),
+                playerResult.getReport(),
+                () -> {
+                    AudioMapper.playCombatEvents(playerResult.getAnimationEvents(), AudioService.getInstance());
+                    renderView(battleFlow.getView());
+                },
+                () -> {
+                    renderView(battleFlow.getView());
+                    if (battleFlow.isGameOver()) {
+                        showContinueButton();
+                    } else if (battleFlow.isAwaitingMonsterAction()) {
+                        triggerMonsterTurnIfNeeded();
+                    } else {
+                        updateTurnControls();
+                    }
+                }
+        );
     }
 
     /** Kiểm tra kết thúc trận đấu hoặc bật lại các nút kỹ năng hợp lệ cho lượt của người chơi. */
     private void updateTurnControls() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (battleFlow.isGameOver())
-        // 2. showContinueButton();
-        // 3. else if (battleFlow.isAwaitingPlayerAction())
-        // 4. turnStatusLabel.setText("Your Turn");
-        // 5. turnStatusLabel.setForeground(Theme.SAPPHIRE);
-        // 6. BattleView view = battleFlow.getView();
+        if (battleFlow == null) {
+            return;
+        }
+        if (battleFlow.isGameOver()) {
+            showContinueButton();
+        } else if (battleFlow.isAwaitingPlayerAction()) {
+            turnStatusLabel.setText("Your Turn");
+            turnStatusLabel.setForeground(Theme.SAPPHIRE);
+
+            BattleView view = battleFlow.getView();
+            List<SkillView> skills = view != null ? view.getHeroSkills() : null;
+            for (int i = 0; i < skillButtons.length; i++) {
+                JButton btn = skillButtons[i];
+                if (skills != null && i < skills.size()) {
+                    SkillView sv = skills.get(i);
+boolean usable = sv.canUse();
+btn.setText("<html><center>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + ")</center></html>");
+                    btn.setEnabled(usable);
+                    btn.setBackground(usable ? Theme.BG_CARD_NORMAL : Theme.BG_SKILL_DISABLED);
+                    btn.setVisible(true);
+                } else {
+                    btn.setEnabled(false);
+                    btn.setVisible(false);
+                }
+            }
+        } else {
+            disableSkillButtons();
+        }
     }
 
     /** Vô hiệu hóa toàn bộ các nút kỹ năng trong khi đang diễn hoạt hoặc tới lượt quái. */
     private void disableSkillButtons() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. for (JButton btn : skillButtons)
-        // 2. btn.setEnabled(false);
-        // 3. btn.setBackground(Theme.BG_SKILL_DISABLED);
+        for (JButton btn : skillButtons) {
+            btn.setEnabled(false);
+            btn.setBackground(Theme.BG_SKILL_DISABLED);
+        }
     }
 
     /** Hiển thị nút Tiếp tục khi trận đấu đã phân định thắng bại. */
     private void showContinueButton() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (battleFlow == null || !battleFlow.isGameOver())
-        // 2. return;
-        // 3. disableSkillButtons();
-        // 4. continueButton.setEnabled(true);
-        // 5. continueButton.setVisible(true);
-        // 6. renderView(battleFlow.getView());
+        if (battleFlow == null || !battleFlow.isGameOver()) {
+            return;
+        }
+        disableSkillButtons();
+        continueButton.setEnabled(true);
+        continueButton.setVisible(true);
+        if (battleFlow.isVictory()) {
+            turnStatusLabel.setText("Victory!");
+            turnStatusLabel.setForeground(new Color(90, 210, 120));
+        } else {
+            turnStatusLabel.setText("Defeat...");
+            turnStatusLabel.setForeground(new Color(228, 76, 76));
+        }
+        renderView(battleFlow.getView());
     }
 
     /** Xử lý khi người chơi nhấn nút Tiếp tục sau khi trận đấu kết thúc. */
     private void handleContinue() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. sequencer.cancel();
-        // 2. battleStageCanvas.clearAnimations();
-        // 3. continueButton.setEnabled(false);
-        // 4. if (dungeonFlow == null || battleFlow == null) return;
-        // 5. if (battleFlow.isVictory())
-        // 6. dungeonFlow.concludeCurrentBattle();
+        sequencer.cancel();
+        battleStageCanvas.clearAnimations();
+        continueButton.setEnabled(false);
+        if (dungeonFlow == null || battleFlow == null) {
+            return;
+        }
+        if (battleFlow.isVictory()) {
+            dungeonFlow.concludeCurrentBattle();
+            if (dungeonFlow.isVictory()) {
+                screenManager.showResult(dungeonFlow, true);
+            } else {
+                screenManager.showReward(dungeonFlow);
+            }
+        } else {
+            screenManager.showResult(dungeonFlow, false);
+        }
     }
 
     /**
@@ -199,13 +453,76 @@ class BattleScreen extends Screen {
      * @param view ảnh chụp trạng thái trận đấu hiện tại
      */
     private void renderView(BattleView view) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (view == null) return;
-        // 2. if (dungeonFlow != null && dungeonFlow.getDungeonRun() != null)
-        // 3. encounterHeaderLabel.setText("Floor " + dungeonFlow.getDungeonRun().getCurrentFloor()
-        // 4. + ", Encounter " + (dungeonFlow.getDungeonRun().getCurrentEncounterIndex() + 1)
-        // 5. + " of " + dungeonFlow.getDungeonRun().getTotalEncounters()
-        // 6. + " | Round " + view.getRoundNumber());
+        if (view == null) {
+            return;
+        }
+        if (dungeonFlow != null && dungeonFlow.getDungeonRun() != null) {
+            encounterHeaderLabel.setText("Floor " + dungeonFlow.getDungeonRun().getCurrentFloor()
+                    + ", Encounter " + (dungeonFlow.getDungeonRun().getCurrentEncounterIndex() + 1)
+                    + " of " + dungeonFlow.getDungeonRun().getTotalEncounters()
+                    + " | Round " + view.getRoundNumber());
+        }
+
+        // Cập nhật thẻ Anh hùng
+        CombatantView hero = view.getHero();
+        if (hero != null) {
+            heroNameLabel.setText(hero.getName() + " (" + hero.getClassName() + ")");
+            heroElementLabel.setText("Element: " + hero.getElement());
+            updateBar(heroHpBar, heroHpText, "HP", hero.getCurrentHp(), hero.getMaxHp());
+            updateBar(heroStaBar, heroStaText, "STA", hero.getCurrentSta(), hero.getMaxSta());
+            heroShieldLabel.setText(hero.getShield() > 0 ? "Shield: " + hero.getShield() : " ");
+            heroEffectsLabel.setText(formatEffects(hero.getActiveEffects()));
+
+            BufferedImage portrait = AssetRegistry.getImage(resolveHeroPortraitPath(hero));
+            if (portrait != null) {
+                heroPortraitLabel.setIcon(new ImageIcon(portrait.getScaledInstance(64, 64, Image.SCALE_SMOOTH)));
+            }
+        }
+
+        // Cập nhật thẻ Quái vật
+        CombatantView monster = view.getMonster();
+        if (monster != null) {
+            monsterNameLabel.setText(monster.getName());
+            monsterElementLabel.setText("Element: " + monster.getElement());
+            updateBar(monsterHpBar, monsterHpText, "HP", monster.getCurrentHp(), monster.getMaxHp());
+            updateBar(monsterStaBar, monsterStaText, "STA", monster.getCurrentSta(), monster.getMaxSta());
+            monsterShieldLabel.setText(monster.getShield() > 0 ? "Shield: " + monster.getShield() : " ");
+            monsterEffectsLabel.setText(formatEffects(monster.getActiveEffects()));
+        }
+
+        // Cập nhật sân khấu 2D và nhật ký chiến đấu
+int floor = (dungeonFlow != null && dungeonFlow.getDungeonRun() != null)
+        ? dungeonFlow.getDungeonRun().getCurrentFloor() : 1;
+battleStageCanvas.updateState(hero, monster, floor, battleFlow.isAwaitingPlayerAction(), battleFlow.isGameOver());
+
+List<String> logs = view.getEventLogs();
+        if (logs != null) {
+            logArea.setText(String.join("\n", logs));
+            logArea.setCaretPosition(logArea.getDocument().getLength());
+        }
+    }
+
+    private void updateBar(JProgressBar bar, JLabel textLabel, String prefix, int current, int max) {
+        int safeMax = Math.max(1, max);
+        int safeCurrent = Math.max(0, Math.min(current, safeMax));
+        bar.setMaximum(safeMax);
+        bar.setValue(safeCurrent);
+        textLabel.setText(prefix + ": " + safeCurrent + "/" + safeMax);
+    }
+
+    private String formatEffects(List<EffectView> effects) {
+        if (effects == null || effects.isEmpty()) {
+            return " ";
+        }
+        StringBuilder sb = new StringBuilder("Effects: ");
+        for (int i = 0; i < effects.size(); i++) {
+            EffectView ev = effects.get(i);
+            if (i > 0) {
+                sb.append(", ");
+            }
+            sb.append(ev.getName()).append(" (").append(ev.getDuration()).append(")");
+        }
+        return sb.toString();
     }
 
     /**
@@ -215,25 +532,25 @@ class BattleScreen extends Screen {
      * @return đường dẫn tương đối tới tệp ảnh chân dung
      */
     private static String resolveHeroPortraitPath(CombatantView hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (hero == null)
-        // 2. return "assets/heroes/warrior_portrait.png";
-        // 3. String cls = hero.getClassName();
-        // 4. if (cls == null || cls.trim().isEmpty())
-        // 5. cls = "warrior";
-        // 6. return "assets/heroes/" + cls.trim().toLowerCase() + "_portrait.png";
-        return null;
+        if (hero == null) {
+            return "assets/heroes/warrior_portrait.png";
+        }
+        String cls = hero.getClassName();
+        if (cls == null || cls.trim().isEmpty()) {
+            cls = "warrior";
+        }
+        return "assets/heroes/" + cls.trim().toLowerCase() + "_portrait.png";
     }
 
     /** Tạo thanh tiến trình chuẩn cho máu hoặc thể lực. */
     private JProgressBar createProgressBar(Color fg, Color bg) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. JProgressBar bar = new JProgressBar();
-        // 2. bar.setForeground(fg);
-        // 3. bar.setBackground(bg);
-        // 4. bar.setBorderPainted(false);
-        // 5. bar.setPreferredSize(new Dimension(280, 12));
-        // 6. bar.setMaximumSize(new Dimension(320, 12));
-        return null;
+        JProgressBar bar = new JProgressBar();
+        bar.setForeground(fg);
+        bar.setBackground(bg);
+        bar.setBorderPainted(false);
+        bar.setPreferredSize(new Dimension(280, 12));
+        bar.setMaximumSize(new Dimension(320, 12));
+        bar.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return bar;
     }
 }
