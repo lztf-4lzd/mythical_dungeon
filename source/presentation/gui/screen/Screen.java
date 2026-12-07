@@ -12,8 +12,8 @@ abstract class Screen extends JPanel {
     /** Khởi tạo màn hình cơ sở. */
     Screen() {
         super();
-        // TODO: Hướng dẫn hiện thực:
-        // - Viết xử lý logic tại đây theo yêu cầu thiết kế.
+        setDoubleBuffered(true);
+        setOpaque(true);
     }
 
     /**
@@ -21,8 +21,7 @@ abstract class Screen extends JPanel {
      * Các lớp con có thể ghi đè để làm mới dữ liệu, đặt lại trạng thái nút bấm hoặc cập nhật View Model.
      */
     void onEnter() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Mặc định không làm gì; ghi đè ở lớp con khi cần
+        // Mặc định không làm gì; ghi đè ở lớp con khi cần
     }
 
     /**
@@ -30,7 +29,6 @@ abstract class Screen extends JPanel {
      * Các lớp con có thể ghi đè để dừng bộ đếm thời gian, hủy hoạt ảnh hoặc dọn dẹp tài nguyên.
      */
     void onExit() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Mặc định không làm gì; ghi đè ở lớp con khi cần
+        // Mặc định không làm gì; ghi đè ở lớp con khi cần
     }
 }
