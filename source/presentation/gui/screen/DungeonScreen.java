@@ -119,9 +119,12 @@ class DungeonScreen extends Screen {
         footerPanel.setOpaque(false);
 
         JButton backButton = new JButton("Back");
-        backButton.setPreferredSize(new Dimension(130, 40));
-        backButton.setFocusPainted(false);
-        backButton.addActionListener(e -> screenManager.showClassSelection());
+backButton.setPreferredSize(new Dimension(130, 40));
+backButton.setFocusPainted(false);
+backButton.addActionListener(e -> {
+    gameFlow.returnToClassSelection();
+    screenManager.showClassSelection();
+});
 
         enterButton = new JButton("Enter Dungeon");
         enterButton.setPreferredSize(new Dimension(170, 40));
