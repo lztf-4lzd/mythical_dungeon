@@ -81,10 +81,13 @@ class ClassScreen extends Screen {
         JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         footerPanel.setOpaque(false);
 
-        JButton backButton = new JButton("Back");
-        backButton.setPreferredSize(new Dimension(130, 40));
-        backButton.setFocusPainted(false);
-        backButton.addActionListener(e -> screenManager.showNameEntry());
+JButton backButton = new JButton("Back");
+backButton.setPreferredSize(new Dimension(130, 40));
+backButton.setFocusPainted(false);
+backButton.addActionListener(e -> {
+    gameFlow.returnToNameEntry();
+    screenManager.showNameEntry();
+});
 
         confirmButton = new JButton("Confirm Class");
         confirmButton.setPreferredSize(new Dimension(160, 40));
