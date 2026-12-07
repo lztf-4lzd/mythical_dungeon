@@ -64,8 +64,7 @@ public interface AssetProvider {
      *
      * @param provider bộ cung cấp tài nguyên
      */
-    static void setInstance(AssetProvider provider) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. AssetRegistry.setInstance(provider);
-    }
+static void setInstance(AssetProvider provider) {
+    AssetRegistry.setInstance(provider);
+}
 }
