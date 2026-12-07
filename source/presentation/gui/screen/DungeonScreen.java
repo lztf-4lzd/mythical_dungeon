@@ -174,7 +174,14 @@ backButton.addActionListener(e -> {
 
         JLabel iconLbl = new JLabel();
         iconLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        BufferedImage img = AssetRegistry.getUiImage("dungeon_" + type.name().toLowerCase());
+        private String getDungeonAssetId(FloorCatalog.DungeonType type) {
+    return switch (type) {
+        case UNDEAD_CRYPT -> "bg_dungeon_undead";
+        case ORC_STRONGHOLD -> "bg_dungeon_orc";
+        case INFERNAL_DEPTHS -> "bg_dungeon_infernal";
+        case DARK_CITADEL -> "bg_dungeon_citadel";
+    };
+}
         if (img != null) {
             Image scaled = img.getScaledInstance(96, 96, Image.SCALE_SMOOTH);
             iconLbl.setIcon(new ImageIcon(scaled));
