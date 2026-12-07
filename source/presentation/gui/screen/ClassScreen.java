@@ -88,7 +88,7 @@ backButton.addActionListener(e -> {
     gameFlow.returnToNameEntry();
     screenManager.showNameEntry();
 });
-
+        
         confirmButton = new JButton("Confirm Class");
         confirmButton.setPreferredSize(new Dimension(160, 40));
         confirmButton.setFocusPainted(false);
@@ -113,6 +113,13 @@ backButton.addActionListener(e -> {
         confirmButton.setEnabled(false);
         this.gameFlow.selectHeroClass(selectedClass);
         this.screenManager.showDungeonSelect();
+        try {
+    gameFlow.selectHeroClass(selectedClass);
+    screenManager.showDungeonSelect();
+} catch (IllegalStateException | IllegalArgumentException ex) {
+    confirmButton.setEnabled(true);
+    ex.printStackTrace();
+}
     }
 
     @Override
