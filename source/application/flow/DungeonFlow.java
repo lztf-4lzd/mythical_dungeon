@@ -55,7 +55,9 @@ public class DungeonFlow {
      * đẩy tiến trình hầm ngục.
      */
     public void concludeCurrentBattle() {
-        dungeonRun.concludeBattle();
+        if(dungeonRun.currentBattleSession.isGameOver()){
+        dungeonRun.concludeBattle(dungeonRun.currentBattleSession.isVictory());
+        }
     }
 
     /**
