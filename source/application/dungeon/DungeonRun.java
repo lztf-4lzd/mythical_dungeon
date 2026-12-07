@@ -161,6 +161,9 @@ public class DungeonRun {
         totalBattlesWon++;
         if(totalBattlesWon==3){
             restAtCampfire();
+            state = DungeonState.CAMPFIRE;
+            currentEncounterIndex++;
+            return;
         }
         else{
             recoverAfterBattle();
