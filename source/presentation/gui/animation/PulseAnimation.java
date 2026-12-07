@@ -32,24 +32,21 @@ public class PulseAnimation extends BaseAnimation {
      */
     public PulseAnimation(long durationMillis, boolean isAttackerHero, Color color) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.isAttackerHero = isAttackerHero;
-        // 2. this.color = color != null ? color : DEFAULT_PULSE_COLOR;
+        this.isAttackerHero = isAttackerHero;
+        this.color = color != null ? color : DEFAULT_PULSE_COLOR;
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Mở rộng bán kính từ 12px lên 38px
-        // 2. currentRadius = 12.0f + (progress * 26.0f);
-        // 3. Giảm dần độ đục từ 0.8f về 0.0f
-        // 4. alpha = Math.max(0.0f, (1.0f - progress) * 0.8f);
+        // Mở rộng bán kính từ 12px lên 38px
+        currentRadius = 12.0f + (progress * 26.0f);
+        // Giảm dần độ đục từ 0.8f về 0.0f
+        alpha = Math.max(0.0f, (1.0f - progress) * 0.8f);
     }
 
     @Override
     protected void onCancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. alpha = 0.0f;
+        alpha = 0.0f;
     }
 
     /**
@@ -60,19 +57,24 @@ public class PulseAnimation extends BaseAnimation {
      * @param centerY tọa độ Y tâm vòng xung
      */
     public void render(Graphics2D g2d, int centerX, int centerY) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (alpha <= 0.01f || isFinished())
-        // 2. return;
-        // 3. Graphics2D g = (Graphics2D) g2d.create();
-        // 4. try
-        // 5. g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-        // 6. g.setColor(color);
+        if (g2d == null || alpha <= 0.01f || isFinished()) {
+            return;
+        }
+        Graphics2D g = (Graphics2D) g2d.create();
+        try {
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+            g.setColor(color);
+            g.setStroke(new BasicStroke(2.5f));
+
+            int r = Math.round(currentRadius);
+            g.drawOval(centerX - r, centerY - r, r * 2, r * 2);
+        } finally {
+            g.dispose();
+        }
     }
 
     /** Kiểm tra người niệm phép có phải anh hùng hay không. */
     public boolean isAttackerHero() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isAttackerHero;
-        return false;
+        return isAttackerHero;
     }
 }
