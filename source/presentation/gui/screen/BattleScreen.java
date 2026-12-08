@@ -163,6 +163,7 @@ class BattleScreen extends Screen {
             btn.setPreferredSize(new Dimension(145, 48));
             btn.setFocusPainted(false);
             btn.setOpaque(true);
+btn.setContentAreaFilled(true);
 btn.setBackground(Theme.BG_SKILL_DISABLED);
 btn.setForeground(Theme.TEXT_MUTED);
 btn.setBorder(Theme.createSkillSlotBorder(i, false));
@@ -172,6 +173,8 @@ btn.setBorder(Theme.createSkillSlotBorder(i, false));
         }
 
         continueButton = new JButton("Continue");
+        continueButton.setOpaque(true);
+        continueButton.setContentAreaFilled(true);
         Theme.styleSuccessButton(continueButton);
         continueButton.setPreferredSize(new Dimension(160, 48));
         continueButton.setFocusPainted(false);
@@ -425,8 +428,10 @@ private void disableSkillButtons() {
         JButton btn = skillButtons[i];
         btn.setEnabled(false);
         btn.setOpaque(true);
+        btn.setContentAreaFilled(true);
         btn.setBackground(Theme.BG_SKILL_DISABLED);
         btn.setForeground(Theme.TEXT_MUTED);
+        btn.setText(btn.getText().replace("#FFFFFF", "#7A8296"));
         btn.setBorder(Theme.createSkillSlotBorder(i, false));
     }
 }
