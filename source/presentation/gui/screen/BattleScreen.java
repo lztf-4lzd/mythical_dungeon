@@ -287,16 +287,12 @@ class BattleScreen extends Screen {
         continueButton.setVisible(false);
         continueButton.setEnabled(false);
 
-        BattleView initialView;
-        if (startedBattleFlow != battleFlow) {
-            startedBattleFlow = battleFlow;
-            var startResult = battleFlow.startBattle();
-            initialView = (startResult != null && startResult.getView() != null)
-                    ? startResult.getView()
-                    : battleFlow.getView();
-        } else {
-            initialView = battleFlow.getView();
-        }
+BattleView initialView;
+if (startedBattleFlow != battleFlow) {
+    startedBattleFlow = battleFlow;
+    battleFlow.startBattle();
+}
+initialView = battleFlow.getView();
 
         renderView(initialView);
         updateTurnControls();
