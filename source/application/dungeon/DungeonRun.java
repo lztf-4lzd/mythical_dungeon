@@ -159,13 +159,12 @@ public class DungeonRun {
         awardExperience(exp);
 
         totalBattlesWon++;
-        if(totalBattlesWon==3){
+        if (totalBattlesWon == 3) {
             restAtCampfire();
             state = DungeonState.CAMPFIRE;
             currentEncounterIndex++;
             return;
-        }
-        else{
+        } else {
             recoverAfterBattle();
         }
 
@@ -176,6 +175,13 @@ public class DungeonRun {
         } else {
             state = DungeonState.AWAITING_BATTLE;
         }
+    }
+
+    public void concludeBattle() {
+        if (currentBattleSession == null || !currentBattleSession.isGameOver()) {
+            throw new IllegalStateException("Current battle has not ended yet");
+        }
+        concludeBattle(currentBattleSession.isVictory());
     }
 
     // =========================================================================
