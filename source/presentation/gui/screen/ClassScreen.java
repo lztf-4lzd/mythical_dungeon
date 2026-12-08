@@ -84,7 +84,10 @@ class ClassScreen extends Screen {
         JButton backButton = new JButton("Back");
         backButton.setPreferredSize(new Dimension(130, 40));
         backButton.setFocusPainted(false);
-        backButton.addActionListener(e -> screenManager.showNameEntry());
+        backButton.addActionListener(e -> {
+            gameFlow.returnToNameEntry();
+            screenManager.showNameEntry();
+        });
 
         confirmButton = new JButton("Confirm Class");
         confirmButton.setPreferredSize(new Dimension(160, 40));
@@ -133,6 +136,16 @@ class ClassScreen extends Screen {
         cardsPanel.repaint();
     }
 
+    /** Ánh xạ lớp nhân vật sang ID ảnh UI tương ứng trong manifest. */
+    private static String getClassAssetId(HeroFactory.HeroClass hc) {
+        return switch (hc) {
+            case WARRIOR -> "card_class_warrior";
+            case MAGE -> "card_class_mage";
+            case PALADIN -> "card_class_paladin";
+            case ARCHER -> "card_class_archer";
+        };
+    }
+
     /** Tạo thẻ hiển thị thông tin, ảnh minh họa và bảng chỉ số của một lớp nhân vật. */
     private JPanel createClassCard(int index, HeroFactory.HeroClass hc, Character hero) {
         JPanel card = new JPanel();
@@ -145,20 +158,21 @@ class ClassScreen extends Screen {
         nameLbl.setForeground(Color.WHITE);
         nameLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Ảnh minh họa lớp nhân vật (nếu có trong AssetRegistry)
+        // Ảnh minh họa lớp nhân vật theo ID manifest
         JLabel spriteLbl = new JLabel();
         spriteLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        BufferedImage img = AssetRegistry.getUiImage("hero_" + hc.name().toLowerCase());
+        String assetId = getClassAssetId(hc);
+        BufferedImage img = AssetRegistry.hasUiAsset(assetId) ? AssetRegistry.getUiImage(assetId) : null;
         if (img != null) {
             Image scaled = img.getScaledInstance(96, 96, Image.SCALE_SMOOTH);
             spriteLbl.setIcon(new ImageIcon(scaled));
         }
 
         // Bảng chỉ số cơ bản của nhân vật
-    String statsHtml = "<html><div style='text-align:center;'>"
-        + "Level: " + hero.getLevel() + "<br>"
-        + "Element: " + hero.getElemental()
-        + "</div></html>";
+        String statsHtml = "<html><div style='text-align:center;'>"
+                + "Level: " + hero.getLevel() + "<br>"
+                + "Element: " + hero.getElemental()
+                + "</div></html>";
         JLabel statsLbl = new JLabel(statsHtml);
         statsLbl.setForeground(Color.LIGHT_GRAY);
         statsLbl.setAlignmentX(Component.CENTER_ALIGNMENT);

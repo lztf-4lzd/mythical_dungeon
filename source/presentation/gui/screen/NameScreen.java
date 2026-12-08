@@ -75,7 +75,10 @@ class NameScreen extends Screen {
         JButton backButton = new JButton("Back");
         backButton.setPreferredSize(new Dimension(120, 38));
         backButton.setFocusPainted(false);
-        backButton.addActionListener(e -> screenManager.showMainMenu());
+        backButton.addActionListener(e -> {
+            gameFlow.returnToMainMenu();
+            screenManager.showMainMenu();
+        });
 
         nextButton = new JButton("Next");
         nextButton.setPreferredSize(new Dimension(120, 38));
@@ -99,7 +102,7 @@ class NameScreen extends Screen {
     }
 
     /** Kiểm tra tên đã nhập và chuyển sang màn hình chọn lớp nhân vật nếu hợp lệ. */
-private void handleSubmit() {
+    private void handleSubmit() {
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
             errorLabel.setText("Hero name cannot be empty.");

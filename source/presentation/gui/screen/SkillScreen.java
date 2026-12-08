@@ -33,6 +33,7 @@ import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Màn hình chọn kỹ năng tương tác hiển thị thanh trang bị 5 ô kỹ năng,
@@ -193,7 +194,10 @@ class SkillScreen extends Screen {
 
         backToDungeonsButton = new JButton("Back to Dungeons");
         backToDungeonsButton.setFocusPainted(false);
-        backToDungeonsButton.addActionListener(e -> screenManager.showDungeonSelect());
+        backToDungeonsButton.addActionListener(e -> {
+            gameFlow.returnToDungeonSelection();
+            screenManager.showDungeonSelect();
+        });
 
         keepCurrentButton = new JButton("Keep Current");
         keepCurrentButton.setFocusPainted(false);
@@ -249,23 +253,48 @@ class SkillScreen extends Screen {
         availablePool.clear();
         poolViews.clear();
 
-List<Skill> pool = hero.createSkillPool();
-if (pool != null) {
-    availablePool.addAll(pool);
-}
-List<SkillView> views = ViewMapper.toPoolSkillViews(hero);
-if (views != null) {
-    poolViews.addAll(views);
-}
-List<Skill> currentEquipped = hero.getEquippedSkills();
+        List<Skill> pool = hero.createSkillPool();
+        if (pool != null) {
+            availablePool.addAll(pool);
+        }
+        List<SkillView> views = ViewMapper.toPoolSkillViews(hero);
+        if (views != null) {
+            poolViews.addAll(views);
+        }
+        List<Skill> currentEquipped = hero.getEquippedSkills();
         boolean[] preselect = new boolean[availablePool.size()];
         for (int i = 0; i < availablePool.size(); i++) {
-            preselect[i] = currentEquipped != null && currentEquipped.contains(availablePool.get(i));
+            preselect[i] = containsMatchingSkill(currentEquipped, availablePool.get(i));
         }
 
         tableModel.setData(poolViews, preselect);
         updateLoadoutState();
         updateInspector(poolViews.isEmpty() ? -1 : 0);
+    }
+
+    /** Kiểm tra danh sách kỹ năng có chứa kỹ năng trùng khớp (theo tên chuẩn hóa) hay không. */
+    private boolean containsMatchingSkill(List<Skill> skills, Skill target) {
+        if (skills == null || target == null) {
+            return false;
+        }
+        for (Skill s : skills) {
+            if (isSameSkill(s, target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** So sánh hai đối tượng Skill theo tham chiếu hoặc tên đã chuẩn hóa (không phân biệt hoa thường). */
+    private boolean isSameSkill(Skill a, Skill b) {
+        if (a == b) {
+            return true;
+        }
+        if (a == null || b == null || a.getName() == null || b.getName() == null) {
+            return false;
+        }
+        return a.getName().trim().toLowerCase(Locale.ROOT)
+                .equals(b.getName().trim().toLowerCase(Locale.ROOT));
     }
 
     /** Cập nhật khung tra cứu chi tiết khi người chơi chọn một dòng kỹ năng trong bảng. */
@@ -277,8 +306,8 @@ List<Skill> currentEquipped = hero.getEquippedSkills();
             return;
         }
         SkillView sv = poolViews.get(row);
-inspectorHeaderLabel.setText(sv.getName() + " [" + sv.getTierLabel() + "] — STA: " + sv.getStaCost());
-inspectorDetailsLabel.setText("<html>" + sv.getEffectSummaryText() + " " + sv.getPassiveModsText() + "</html>");
+        inspectorHeaderLabel.setText(sv.getName() + " [" + sv.getTierLabel() + "] — STA: " + sv.getStaCost());
+        inspectorDetailsLabel.setText("<html>" + sv.getEffectSummaryText() + " " + sv.getPassiveModsText() + "</html>");
     }
 
     /** Cập nhật thanh 5 ô kỹ năng, bộ đếm số lượng và trạng thái hợp lệ của nút Trang bị theo thời gian thực. */
@@ -328,9 +357,12 @@ inspectorDetailsLabel.setText("<html>" + sv.getEffectSummaryText() + " " + sv.ge
         }
 
         int totalSelected = regCount + ultCount;
-        boolean valid = totalSelected == GameConstants.TACTICAL_SKILL_PICKS && ultCount <= 1;
+        boolean valid = regCount == GameConstants.REGULAR_SKILL_PICKS
+                && ultCount == GameConstants.ULTIMATE_SKILL_PICKS
+                && totalSelected == GameConstants.TACTICAL_SKILL_PICKS;
         statusCounterLabel.setText("Selected: " + totalSelected + " / " + GameConstants.TACTICAL_SKILL_PICKS
-                + " (Regular: " + regCount + ", Ultimate: " + ultCount + ")");
+                + " (Regular: " + regCount + "/" + GameConstants.REGULAR_SKILL_PICKS
+                + ", Ultimate: " + ultCount + "/" + GameConstants.ULTIMATE_SKILL_PICKS + ")");
         equipButton.setEnabled(valid);
         if (valid) {
             errorLabel.setText(" ");
@@ -341,21 +373,37 @@ inspectorDetailsLabel.setText("<html>" + sv.getEffectSummaryText() + " " + sv.ge
     private void handleKeepCurrent() {
         keepCurrentButton.setEnabled(false);
         equipButton.setEnabled(false);
-        dungeonFlow.confirmLoadout();
-        BattleFlow battleFlow = dungeonFlow.startNextBattle();
-        screenManager.showBattle(dungeonFlow, battleFlow);
+        try {
+            dungeonFlow.confirmLoadout();
+            BattleFlow battleFlow = dungeonFlow.startNextBattle();
+            screenManager.showBattle(dungeonFlow, battleFlow);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            errorLabel.setText(e.getMessage() != null ? e.getMessage() : "Cannot start next battle.");
+            keepCurrentButton.setEnabled(true);
+            updateLoadoutState();
+        }
     }
 
     /** Kiểm tra hợp lệ, trang bị bộ kỹ năng đã đánh dấu và bắt đầu trận đấu tiếp theo. */
     private void handleEquip() {
+        int regCount = 0;
+        int ultCount = 0;
         List<Skill> selected = new ArrayList<>();
         for (int i = 0; i < availablePool.size(); i++) {
             if (tableModel.isSelected(i)) {
                 selected.add(availablePool.get(i));
+                if (poolViews.get(i).isOncePerBattle()) {
+                    ultCount++;
+                } else {
+                    regCount++;
+                }
             }
         }
-        if (selected.size() != GameConstants.TACTICAL_SKILL_PICKS) {
-            errorLabel.setText("You must select exactly " + GameConstants.TACTICAL_SKILL_PICKS + " skills.");
+        if (regCount != GameConstants.REGULAR_SKILL_PICKS
+                || ultCount != GameConstants.ULTIMATE_SKILL_PICKS
+                || selected.size() != GameConstants.TACTICAL_SKILL_PICKS) {
+            errorLabel.setText("Select " + GameConstants.REGULAR_SKILL_PICKS + " regular skills and "
+                    + GameConstants.ULTIMATE_SKILL_PICKS + " ultimate skill.");
             return;
         }
 
@@ -363,13 +411,14 @@ inspectorDetailsLabel.setText("<html>" + sv.getEffectSummaryText() + " " + sv.ge
         keepCurrentButton.setEnabled(false);
         try {
             dungeonFlow.setHeroLoadout(selected);
-            dungeonFlow.confirmLoadout();
             BattleFlow battleFlow = dungeonFlow.startNextBattle();
             screenManager.showBattle(dungeonFlow, battleFlow);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             errorLabel.setText(e.getMessage() != null ? e.getMessage() : "Invalid skill loadout.");
             equipButton.setEnabled(true);
-            keepCurrentButton.setEnabled(true);
+            if (isCampfire) {
+                keepCurrentButton.setEnabled(true);
+            }
         }
     }
 

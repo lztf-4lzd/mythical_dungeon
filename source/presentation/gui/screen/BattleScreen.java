@@ -51,6 +51,8 @@ class BattleScreen extends Screen {
     private transient DungeonFlow dungeonFlow;
     /** Luồng điều phối trận đấu hiện tại. */
     private transient BattleFlow battleFlow;
+    /** Lưu tham chiếu BattleFlow đã khởi động để tránh gọi startBattle() nhiều lần. */
+    private transient BattleFlow startedBattleFlow;
 
     /** Nhãn tiêu đề hiển thị tầng, số thứ tự trận chạm trán và vòng đấu. */
     private JLabel encounterHeaderLabel;
@@ -285,7 +287,18 @@ class BattleScreen extends Screen {
         continueButton.setVisible(false);
         continueButton.setEnabled(false);
 
-        renderView(battleFlow.getView());
+        BattleView initialView;
+        if (startedBattleFlow != battleFlow) {
+            startedBattleFlow = battleFlow;
+            var startResult = battleFlow.startBattle();
+            initialView = (startResult != null && startResult.getView() != null)
+                    ? startResult.getView()
+                    : battleFlow.getView();
+        } else {
+            initialView = battleFlow.getView();
+        }
+
+        renderView(initialView);
         updateTurnControls();
         triggerMonsterTurnIfNeeded();
     }
@@ -386,8 +399,8 @@ class BattleScreen extends Screen {
                 JButton btn = skillButtons[i];
                 if (skills != null && i < skills.size()) {
                     SkillView sv = skills.get(i);
-boolean usable = sv.canUse();
-btn.setText("<html><center>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + ")</center></html>");
+                    boolean usable = sv.canUse();
+                    btn.setText("<html><center>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + ")</center></html>");
                     btn.setEnabled(usable);
                     btn.setBackground(usable ? Theme.BG_CARD_NORMAL : Theme.BG_SKILL_DISABLED);
                     btn.setVisible(true);
@@ -443,6 +456,7 @@ btn.setText("<html><center>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + "
                 screenManager.showReward(dungeonFlow);
             }
         } else {
+            dungeonFlow.concludeCurrentBattle();
             screenManager.showResult(dungeonFlow, false);
         }
     }
@@ -491,11 +505,11 @@ btn.setText("<html><center>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + "
         }
 
         // Cập nhật sân khấu 2D và nhật ký chiến đấu
-int floor = (dungeonFlow != null && dungeonFlow.getDungeonRun() != null)
-        ? dungeonFlow.getDungeonRun().getCurrentFloor() : 1;
-battleStageCanvas.updateState(hero, monster, floor, battleFlow.isAwaitingPlayerAction(), battleFlow.isGameOver());
+        int floor = (dungeonFlow != null && dungeonFlow.getDungeonRun() != null)
+                ? dungeonFlow.getDungeonRun().getCurrentFloor() : 1;
+        battleStageCanvas.updateState(hero, monster, floor, battleFlow.isAwaitingPlayerAction(), battleFlow.isGameOver());
 
-List<String> logs = view.getEventLogs();
+        List<String> logs = view.getEventLogs();
         if (logs != null) {
             logArea.setText(String.join("\n", logs));
             logArea.setCaretPosition(logArea.getDocument().getLength());
