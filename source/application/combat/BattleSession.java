@@ -131,6 +131,11 @@ public class BattleSession {
         List<TurnReport.ActionRecord> actionRecords = new ArrayList<>();
 
         processMonsterTurn(messages, actionRecords);
+
+        if (state == BattleState.VICTORY || state == BattleState.DEFEAT) {
+            return buildReport(messages, actionRecords);
+        }
+
         if (heroActsFirstInRound) {
             startRoundGranular(messages, actionRecords);
         }
@@ -175,7 +180,7 @@ public class BattleSession {
         if (heroActsFirstInRound && processHeroTurnStart(messages, actionRecords)) {
             state = BattleState.AWAITING_PLAYER_ACTION;
         }
-        else{
+        else if (state != BattleState.DEFEAT){
             state = BattleState.AWAITING_MONSTER_ACTION;
         }
     }
@@ -259,7 +264,7 @@ public class BattleSession {
             if (heroWon && hero.getStats().getCurrentHp() > 0 && monster.getStats().getCurrentHp() <= 0) {
                 state = BattleState.VICTORY;
             }
-            else if (!heroWon && hero.getStats().getCurrentHp() <= 0) {
+            else if (hero.getStats().getCurrentHp() <= 0) {
                 state = BattleState.DEFEAT;
             }
             hero.resetBattleShield();
