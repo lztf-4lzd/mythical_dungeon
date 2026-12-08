@@ -101,7 +101,7 @@ public class BattleSession {
         Skill chosenSkill = hero.getEquippedSkills().get(skillSlotIndex);
         EffectService.TurnStartResult turnStartResult = pendingHeroTurnStart;
         pendingHeroTurnStart = null;
-        executeSkill(hero, monster, chosenSkill, pendingHeroTurnStart, messages, actionRecords);
+        executeSkill(hero, monster, chosenSkill, turnStartResult, messages, actionRecords);
         if (monster.getStats().getCurrentHp() <= 0) {
             endBattle(true, messages);
         }
