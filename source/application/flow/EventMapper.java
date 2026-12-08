@@ -11,8 +11,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import javax.swing.event.DocumentEvent.EventType;
-
 /**
  * Chuyển đổi kết quả có cấu trúc trong {@link TurnReport} và
  * {@link TurnReport.ActionRecord}

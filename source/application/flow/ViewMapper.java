@@ -42,7 +42,7 @@ public final class ViewMapper {
         return new CombatantView(character.getName(), typeId, character.getLevel(), character.getElemental(),
                 (int) character.getStats().getCurrentHp(), (int) character.getStats().getMaxHp(),
                 character.getStats().getCurrentSta(), character.getStats().getMaxSta(),
-                character.getStats().getShield(), effectViews, false);
+                character.getStats().getShield(), effectViews, character.isBoss());
     }
 
     /**
@@ -56,7 +56,9 @@ public final class ViewMapper {
         List<EffectView> effectViews = new ArrayList<>();
         for (StatusEffect effect : report.getHeroActiveEffects())
             effectViews.add(EffectView.fromDomain(effect));
-        return toCombatantView(hero);
+        return new CombatantView(hero.getName(), hero.getTypeId(), hero.getLevel(), hero.getElemental(),
+                (int) hero.getStats().getCurrentHp(), (int) hero.getStats().getMaxHp(), hero.getStats().getCurrentSta(),
+                hero.getStats().getMaxSta(), hero.getStats().getShield(), effectViews, false);
     }
 
     /**
@@ -70,7 +72,10 @@ public final class ViewMapper {
         List<EffectView> effectViews = new ArrayList<>();
         for (StatusEffect effect : report.getMonsterActiveEffects())
             effectViews.add(EffectView.fromDomain(effect));
-        return toCombatantView(monster);
+        return new CombatantView(monster.getName(), monster.getTypeId(), monster.getLevel(), monster.getElemental(),
+                (int) monster.getStats().getCurrentHp(), (int) monster.getStats().getMaxHp(),
+                monster.getStats().getCurrentSta(),
+                monster.getStats().getMaxSta(), monster.getStats().getShield(), effectViews, monster.isBoss());
     }
 
     /**
@@ -103,7 +108,17 @@ public final class ViewMapper {
         List<SkillView> views = new ArrayList<>(skills.size());
         for (int i = 0; i < skills.size(); i++) {
             Skill skill = skills.get(i);
-            views.add(SkillView.fromSkill(i, skill, hero, false, null, false));
+            boolean canUse = session.canHeroUseSkill(i);
+            String lockReason = null;
+            if (!canUse) {
+                if (skill.getSkillMods().isOncePerBattle()
+                        && hero.hasUsedOnceSkill(skill.getName())) {
+                    lockReason = "Đã sử dụng kỹ năng trong trận";
+                } else if (hero.getStats().getCurrentSta() < skill.getStaminaCost()) {
+                    lockReason = "Không đủ STA";
+                }
+            }
+            views.add(SkillView.fromSkill(i, skill, hero, canUse, lockReason, i == 0));
         }
         return views;
     }
