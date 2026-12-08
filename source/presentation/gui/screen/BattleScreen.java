@@ -162,12 +162,17 @@ class BattleScreen extends Screen {
             JButton btn = new JButton("Skill " + (i + 1));
             btn.setPreferredSize(new Dimension(145, 48));
             btn.setFocusPainted(false);
+            btn.setOpaque(true);
+btn.setBackground(Theme.BG_SKILL_DISABLED);
+btn.setForeground(Theme.TEXT_MUTED);
+btn.setBorder(Theme.createSkillSlotBorder(i, false));
             btn.addActionListener(e -> handlePlayerAction(slotIndex));
             skillButtons[i] = btn;
             actionPanel.add(btn);
         }
 
         continueButton = new JButton("Continue");
+        Theme.styleSuccessButton(continueButton);
         continueButton.setPreferredSize(new Dimension(160, 48));
         continueButton.setFocusPainted(false);
         continueButton.setVisible(false);
@@ -394,12 +399,16 @@ initialView = battleFlow.getView();
             for (int i = 0; i < skillButtons.length; i++) {
                 JButton btn = skillButtons[i];
                 if (skills != null && i < skills.size()) {
-                    SkillView sv = skills.get(i);
-                    boolean usable = sv.canUse();
-                    btn.setText("<html><center>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + ")</center></html>");
-                    btn.setEnabled(usable);
-                    btn.setBackground(usable ? Theme.BG_CARD_NORMAL : Theme.BG_SKILL_DISABLED);
-                    btn.setVisible(true);
+                SkillView sv = skills.get(i);
+boolean usable = sv.canUse();
+String textColor = usable ? "#FFFFFF" : "#7A8296";
+btn.setText("<html><center><font color='" + textColor + "'>" + sv.getName() + "<br>(STA: " + sv.getStaCost() + ")</font></center></html>");
+btn.setEnabled(usable);
+btn.setOpaque(true);
+btn.setBackground(usable ? Theme.BG_SKILL_ENABLED : Theme.BG_SKILL_DISABLED);
+btn.setForeground(usable ? Theme.TEXT_PRIMARY : Theme.TEXT_MUTED);
+btn.setBorder(Theme.createSkillSlotBorder(i, false));
+btn.setVisible(true);
                 } else {
                     btn.setEnabled(false);
                     btn.setVisible(false);
@@ -411,12 +420,16 @@ initialView = battleFlow.getView();
     }
 
     /** Vô hiệu hóa toàn bộ các nút kỹ năng trong khi đang diễn hoạt hoặc tới lượt quái. */
-    private void disableSkillButtons() {
-        for (JButton btn : skillButtons) {
-            btn.setEnabled(false);
-            btn.setBackground(Theme.BG_SKILL_DISABLED);
-        }
+private void disableSkillButtons() {
+    for (int i = 0; i < skillButtons.length; i++) {
+        JButton btn = skillButtons[i];
+        btn.setEnabled(false);
+        btn.setOpaque(true);
+        btn.setBackground(Theme.BG_SKILL_DISABLED);
+        btn.setForeground(Theme.TEXT_MUTED);
+        btn.setBorder(Theme.createSkillSlotBorder(i, false));
     }
+}
 
     /** Hiển thị nút Tiếp tục khi trận đấu đã phân định thắng bại. */
     private void showContinueButton() {
