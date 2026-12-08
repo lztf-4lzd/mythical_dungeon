@@ -92,6 +92,7 @@ public class ImpactAnimation extends BaseAnimation {
             case "LIGHTNING":
             case "ELECTRIC":
                 return new Color(255, 230, 70);
+            case "GROUND":
             case "EARTH":
                 return new Color(190, 140, 85);
             case "WIND":

@@ -157,7 +157,11 @@ public class AnimationManager {
                 finished.add(anim);
                 continue;
             }
-            anim.update(currentTimeMillis);
+        // Trong vòng lặp cập nhật hoạt ảnh của hàm tick(long currentTimeMillis):
+if (!anim.isRunning()) {
+    anim.start(currentTimeMillis);
+}
+anim.update(currentTimeMillis);
             needsRepaint = true;
             if (anim.isFinished()) {
                 finished.add(anim);

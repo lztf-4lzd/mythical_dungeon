@@ -125,7 +125,7 @@ public class TurnSequencer {
             if (primaryAction != null) {
                 executeActionPhase(token, primaryAction, impactEvents, report, onImpact, onComplete);
             } else {
-                executeDirectImpactPhase(token, impactEvents, onImpact, onComplete);
+                executeDirectImpactPhase(token, impactEvents, report, onImpact, onComplete);
             }
         });
     }
@@ -147,7 +147,7 @@ public class TurnSequencer {
 
         if (stage != null) {
             for (AnimationEvent dot : dotEvents) {
-                stage.playImpactEvents(List.of(dot), null);
+                stage.playDotTick(dot);
             }
         }
 
@@ -175,7 +175,7 @@ public class TurnSequencer {
                         if (!isTokenValid(token)) {
                             return;
                         }
-                        stage.playImpactEvents(impactEvents, null);
+                        stage.playImpactEvents(impactEvents, report);
                         runSafely(onImpact);
                     },
                     // Callback khi chuyển động kết thúc: đợi nhịp ổn định rồi mở khóa nút
@@ -197,13 +197,14 @@ public class TurnSequencer {
     private void executeDirectImpactPhase(
             long token,
             List<AnimationEvent> impactEvents,
+            TurnReport report,
             Runnable onImpact,
             Runnable onComplete) {
         if (!isTokenValid(token)) {
             return;
         }
         if (stage != null) {
-            stage.playImpactEvents(impactEvents, null);
+            stage.playImpactEvents(impactEvents, report);
         }
         runSafely(onImpact);
         schedulePause(token, DEFAULT_DIRECT_IMPACT_SETTLE_MS,
@@ -285,19 +286,13 @@ public class TurnSequencer {
         }
     }
 
-    /** Phân loại sự kiện DoT (chỉnh lại theo tên enum trong AnimationEvent nếu khác). */
+    /** Phân loại sự kiện DoT. */
     private boolean isDotEvent(AnimationEvent event) {
-        String typeName = event.getType() != null ? event.getType().name() : "";
-        return typeName.contains("DOT");
+        return event.getType() == AnimationEvent.EventType.EFFECT_TICK;
     }
 
-    /** Phân loại sự kiện chuyển động tấn công/niệm phép (chỉnh lại theo enum trong AnimationEvent nếu khác). */
+    /** Phân loại sự kiện chuyển động tấn công/niệm phép. */
     private boolean isActionEvent(AnimationEvent event) {
-        String typeName = event.getType() != null ? event.getType().name() : "";
-        return typeName.contains("ATTACK")
-                || typeName.contains("LUNGE")
-                || typeName.contains("PROJECTILE")
-                || typeName.contains("CAST")
-                || typeName.contains("SKILL");
+        return event.getType() == AnimationEvent.EventType.ACTION_NAME;
     }
 }

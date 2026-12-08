@@ -169,11 +169,9 @@ class SettingsScreen extends Screen {
         resetButton.setFocusPainted(false);
         resetButton.addActionListener(e -> {
             AudioSettings s = AudioService.getInstance().getSettings();
-            s.setMasterVolume(1.0f);
-            s.setBgmVolume(1.0f);
-            s.setSfxVolume(1.0f);
-            s.setBgmMuted(false);
-            s.setSfxMuted(false);
+            if (s != null) {
+                s.resetDefaults();
+            }
             AudioService.getInstance().applySettings();
             refreshUiFromSettings();
         });
