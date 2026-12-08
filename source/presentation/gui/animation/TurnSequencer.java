@@ -147,7 +147,7 @@ public class TurnSequencer {
 
         if (stage != null) {
             for (AnimationEvent dot : dotEvents) {
-                stage.playDotTick(dot);
+                stage.playDotTick(dot, null);
             }
         }
 
