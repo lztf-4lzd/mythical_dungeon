@@ -26,10 +26,7 @@ import java.util.Locale;
 public final class Theme {
 
     /** Ngăn khởi tạo lớp tiện ích tĩnh. */
-    private Theme() {
-        // TODO: Hướng dẫn hiện thực:
-        // - Viết xử lý logic tại đây theo yêu cầu thiết kế.
-    }
+    private Theme() {}
 
     // =========================================================================
     // 1. Bảng màu (Dark Dungeon / Fantasy Slate)
@@ -170,38 +167,36 @@ public final class Theme {
 
     /** Tạo đường viền cho bảng điều khiển chung. */
     public static Border createPanelBorder() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Border skinned = PixelBorders.createPanelBorder();
-        // 2. if (skinned != null)
-        // 3. return skinned;
-        // 4. return BorderFactory.createCompoundBorder(
-        // 5. new LineBorder(BORDER_NORMAL, 1, true),
-        // 6. new EmptyBorder(12, 14, 12, 14));
-        return null;
+        Border skinned = PixelBorders.createPanelBorder();
+        if (skinned != null) {
+            return skinned;
+        }
+        return BorderFactory.createCompoundBorder(
+                new LineBorder(BORDER_NORMAL, 1, false),
+                new EmptyBorder(12, 14, 12, 14));
     }
 
     /** Tạo đường viền cho thẻ lựa chọn theo trạng thái chọn. */
     public static Border createCardBorder(boolean selected) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Border skinned = PixelBorders.createCardBorder(selected);
-        // 2. if (skinned != null)
-        // 3. return skinned;
-        // 4. return BorderFactory.createCompoundBorder(
-        // 5. new LineBorder(selected ? BORDER_GOLD : BORDER_NORMAL, selected ? 2 : 1, true),
-        // 6. new EmptyBorder(16, 14, 16, 14));
-        return null;
+        Border skinned = PixelBorders.createCardBorder(selected);
+        if (skinned != null) {
+            return skinned;
+        }
+        return BorderFactory.createCompoundBorder(
+                new LineBorder(selected ? BORDER_GOLD : BORDER_NORMAL, selected ? 2 : 1, false),
+                new EmptyBorder(16, 14, 16, 14));
     }
 
     /** Tạo đường viền cho thẻ thông tin chiến binh (anh hùng hoặc quái vật). */
     private static Border createCombatantCardBorder(boolean isHero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Border skinned = PixelBorders.createCombatantCardBorder(isHero);
-        // 2. if (skinned != null)
-        // 3. return skinned;
-        // 4. Color border = isHero ? BORDER_HERO : BORDER_MONSTER;
-        // 5. return BorderFactory.createCompoundBorder(
-        // 6. new LineBorder(border, 2, true),
-        return null;
+        Border skinned = PixelBorders.createCombatantCardBorder(isHero);
+        if (skinned != null) {
+            return skinned;
+        }
+        Color border = isHero ? BORDER_HERO : BORDER_MONSTER;
+        return BorderFactory.createCompoundBorder(
+                new LineBorder(border, 2, false),
+                new EmptyBorder(12, 14, 12, 14));
     }
 
     /**
@@ -209,176 +204,235 @@ public final class Theme {
      * và trạng thái đang chọn.
      */
     public static Border createSkillSlotBorder(int slotIndex, boolean selected) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. String assetId;
-        // 2. if (slotIndex == 0)
-        // 3. assetId = "slot_basic";
-        // 4. else if (slotIndex == 4)
-        // 5. assetId = "slot_ultimate";
-        // 6. else
-        return null;
+        String assetId;
+        if (slotIndex == 0) {
+            assetId = "slot_basic";
+        } else if (slotIndex == 4) {
+            assetId = "slot_ultimate";
+        } else {
+            assetId = "slot_regular";
+        }
+
+        NineSlicePainter painter = getUiNineSlice(assetId);
+        if (painter == null || painter.getImage() == null) {
+            painter = getUiNineSlice("slot_skill_frame");
+        }
+        if (painter != null && painter.getImage() != null) {
+            Border nineSlice = PixelBorders.createNineSliceBorder(painter, new java.awt.Insets(8, 10, 8, 10));
+            if (selected) {
+                return BorderFactory.createCompoundBorder(new LineBorder(BORDER_GOLD, 2, false), nineSlice);
+            }
+            return nineSlice;
+        }
+
+        Color fallbackColor = selected ? BORDER_GOLD : (slotIndex == 4 ? PURPLE : BORDER_NORMAL);
+        return BorderFactory.createCompoundBorder(
+                new LineBorder(fallbackColor, selected ? 2 : 1, false),
+                new EmptyBorder(8, 10, 8, 10));
     }
 
     /**
      * Tạo đường viền 9-slice cho ô nhập văn bản bằng tài nguyên {@code input_text_field}.
      */
     public static Border createInputFieldBorder() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. NineSlicePainter painter = getUiNineSlice("input_text_field");
-        // 2. if (painter != null && painter.getImage() != null)
-        // 3. return PixelBorders.createNineSliceBorder(painter, new java.awt.Insets(8, 12, 8, 12));
-        // 4. return BorderFactory.createCompoundBorder(
-        // 5. new LineBorder(BORDER_LIGHT, 1),
-        // 6. new EmptyBorder(8, 12, 8, 12));
-        return null;
+        NineSlicePainter painter = getUiNineSlice("input_text_field");
+        if (painter != null && painter.getImage() != null) {
+            return PixelBorders.createNineSliceBorder(painter, new java.awt.Insets(8, 12, 8, 12));
+        }
+        return BorderFactory.createCompoundBorder(
+                new LineBorder(BORDER_LIGHT, 1, false),
+                new EmptyBorder(8, 12, 8, 12));
     }
 
     // =========================================================================
     // 4. Trang trí nút bấm & thanh tiến trình (Button & ProgressBar Stylers)
     // =========================================================================
 
+    /** Áp dụng cấu hình chung cho nút bấm pixel art theo mã tài nguyên và bảng màu dự phòng. */
+    private static void applyPixelButtonStyle(JButton btn, String assetId, Color bg, Color fg) {
+        if (btn == null) {
+            return;
+        }
+        btn.setFont(FONT_BUTTON);
+        btn.setForeground(fg);
+        btn.setBackground(bg);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        PixelButtonUI ui = new PixelButtonUI(assetId);
+        ui.setFallbackColors(bg, fg);
+        btn.setUI(ui);
+        btn.setBorder(new EmptyBorder(8, 18, 8, 18));
+    }
+
     /** Trang trí nút hành động chính (màu xanh lam). */
     public static void stylePrimaryButton(JButton btn) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. btn.setFont(FONT_BUTTON);
-        // 2. btn.setForeground(Color.WHITE);
-        // 3. btn.setBackground(new Color(56, 116, 204));
-        // 4. btn.setFocusPainted(false);
-        // 5. btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // 6. btn.setBorder(BorderFactory.createCompoundBorder(
+        applyPixelButtonStyle(btn, "btn_primary", new Color(56, 116, 204), Color.WHITE);
     }
 
     /** Trang trí nút xác nhận / hoàn tất (màu xanh lục). */
     public static void styleSuccessButton(JButton btn) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. btn.setFont(FONT_BUTTON);
-        // 2. btn.setForeground(Color.WHITE);
-        // 3. btn.setBackground(new Color(50, 135, 75));
-        // 4. btn.setFocusPainted(false);
-        // 5. btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // 6. btn.setBorder(BorderFactory.createCompoundBorder(
+        applyPixelButtonStyle(btn, "btn_success", new Color(50, 135, 75), Color.WHITE);
     }
 
     /** Trang trí nút phụ / quay lại (màu xám đá). */
     public static void styleSecondaryButton(JButton btn) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. btn.setFont(FONT_BUTTON);
-        // 2. btn.setForeground(TEXT_PRIMARY);
-        // 3. btn.setBackground(new Color(60, 64, 84));
-        // 4. btn.setFocusPainted(false);
-        // 5. btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // 6. btn.setBorder(BorderFactory.createCompoundBorder(
+        applyPixelButtonStyle(btn, "btn_secondary_large", new Color(60, 64, 84), TEXT_PRIMARY);
     }
 
     /** Trang trí nút nguy hiểm / thoát (màu đỏ sẫm). */
     public static void styleDangerButton(JButton btn) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. btn.setFont(FONT_BUTTON);
-        // 2. btn.setForeground(Color.WHITE);
-        // 3. btn.setBackground(new Color(165, 52, 52));
-        // 4. btn.setFocusPainted(false);
-        // 5. btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // 6. btn.setBorder(BorderFactory.createCompoundBorder(
+        applyPixelButtonStyle(btn, "btn_danger", new Color(165, 52, 52), Color.WHITE);
     }
 
     /**
      * Khởi tạo bộ vẽ {@link NineSlicePainter} cho mã tài nguyên UI đã đăng ký.
      */
     public static NineSlicePainter getUiNineSlice(String assetId) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (assetId == null) return null;
-        // 2. AssetProvider.UiAsset asset = AssetRegistry.getUiAsset(assetId);
-        // 3. BufferedImage img = AssetRegistry.getUiImage(assetId);
-        // 4. if (img == null) return null;
-        // 5. int top = 4;
-        // 6. int left = 4;
-        return null;
+        if (assetId == null || assetId.trim().isEmpty()) {
+            return null;
+        }
+        AssetProvider.UiAsset asset = AssetRegistry.getUiAsset(assetId);
+        BufferedImage img = AssetRegistry.getUiImage(assetId);
+        if (img == null) {
+            return null;
+        }
+        int top = 4;
+        int left = 4;
+        int bottom = 4;
+        int right = 4;
+        if (asset != null && asset.hasSliceInsets()) {
+            top = asset.computeImageSliceTop(img.getWidth());
+            left = asset.computeImageSliceLeft(img.getWidth());
+            bottom = asset.computeImageSliceBottom(img.getHeight());
+            right = asset.computeImageSliceRight(img.getWidth());
+        }
+        return new NineSlicePainter(img, top, left, bottom, right);
     }
 
     /**
      * Áp dụng giao diện pixel art cho thanh máu (HP) của anh hùng.
      */
     public static void styleHpBar(JProgressBar bar) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. bar.setUI(new PixelBarUI("bar_hp_frame", "bar_hp_fill", HP_BAR, HP_BAR_BG));
-        // 2. bar.setBackground(HP_BAR_BG);
-        // 3. bar.setForeground(HP_BAR);
-        // 4. bar.setBorderPainted(false);
+        if (bar == null) {
+            return;
+        }
+        bar.setUI(new PixelBarUI("bar_hp_frame", "bar_hp_fill", HP_BAR, HP_BAR_BG));
+        bar.setBackground(HP_BAR_BG);
+        bar.setForeground(HP_BAR);
+        bar.setBorderPainted(false);
     }
 
     /**
      * Áp dụng giao diện pixel art cho thanh máu (HP) của quái vật (màu đỏ hồng ngọc).
      */
     public static void styleMonsterHpBar(JProgressBar bar) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. bar.setUI(new PixelBarUI("bar_hp_frame", null, HP_BAR_MONSTER, HP_BAR_MONSTER_BG));
-        // 2. bar.setBackground(HP_BAR_MONSTER_BG);
-        // 3. bar.setForeground(HP_BAR_MONSTER);
-        // 4. bar.setBorderPainted(false);
+        if (bar == null) {
+            return;
+        }
+        bar.setUI(new PixelBarUI("bar_hp_frame", null, HP_BAR_MONSTER, HP_BAR_MONSTER_BG));
+        bar.setBackground(HP_BAR_MONSTER_BG);
+        bar.setForeground(HP_BAR_MONSTER);
+        bar.setBorderPainted(false);
     }
-
     /**
      * Áp dụng giao diện pixel art cho thanh thể lực (Stamina).
      */
     public static void styleStaminaBar(JProgressBar bar) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. bar.setUI(new PixelBarUI("bar_stamina_frame", "bar_stamina_fill", STA_BAR, STA_BAR_BG));
-        // 2. bar.setBackground(STA_BAR_BG);
-        // 3. bar.setForeground(STA_BAR);
-        // 4. bar.setBorderPainted(false);
+        if (bar == null) {
+            return;
+        }
+        bar.setUI(new PixelBarUI("bar_stamina_frame", "bar_stamina_fill", STA_BAR, STA_BAR_BG));
+        bar.setBackground(STA_BAR_BG);
+        bar.setForeground(STA_BAR);
+        bar.setBorderPainted(false);
     }
 
     /**
      * Trả về màu sắc đặc trưng cho từng loại hiệu ứng trạng thái trong chiến đấu.
      */
     public static Color getEffectColor(EffectType effectType) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (effectType == null) return TEXT_SECONDARY;
-        // 2. switch (effectType)
-        // 3. case ATK_BUFF:
-        // 4. return EMERALD;
-        // 5. case DEF_BUFF:
-        // 6. return SAPPHIRE;
-        return null;
+        if (effectType == null) {
+            return TEXT_SECONDARY;
+        }
+        return switch (effectType) {
+            case ATK_BUFF, REGEN -> EMERALD;
+            case DEF_BUFF, DAMAGE_REDUCTION -> SAPPHIRE;
+            case SHIELD -> SHIELD_BAR;
+            case SPD_BUFF, DODGE_BUFF -> ELEM_WIND;
+            case ACCURACY_BUFF, CRIT_BUFF, UNDYING -> ELEM_HOLY;
+            case RESISTANCE_BUFF -> GOLD;
+            case POISON -> new Color(130, 210, 70);
+            case BURN -> ELEM_FIRE;
+            case BLEED, WEAKEN, DEF_DOWN, VULNERABLE, INSTANT_DEATH -> RUBY;
+            case PARALYZE, BLIND, DODGE_DOWN, CRIT_DOWN -> AMBER;
+            case FROST -> new Color(110, 210, 250);
+            case RESISTANCE_DOWN -> ELEM_DARK;
+        };
     }
 
     /** Tạo đường viền thẻ hầm ngục theo màu phe phái và trạng thái đang chọn. */
     public static Border createFactionCardBorder(Color factionColor, boolean selected) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. NineSlicePainter painter = getUiNineSlice("card_combatant_frame");
-        // 2. if (painter == null || painter.getImage() == null)
-        // 3. painter = getUiNineSlice("panel_main");
-        // 4. if (painter != null && painter.getImage() != null)
-        // 5. Border nineSlice = PixelBorders.createNineSliceBorder(painter, new EmptyBorder(12, 10, 12, 10).getBorderInsets());
-        // 6. Color border = selected ? BORDER_GOLD : (factionColor != null ? factionColor : BORDER_NORMAL);
-        return null;
+        Color border = selected ? BORDER_GOLD : (factionColor != null ? factionColor : BORDER_NORMAL);
+        NineSlicePainter painter = getUiNineSlice("card_combatant_frame");
+        if (painter == null || painter.getImage() == null) {
+            painter = getUiNineSlice("panel_main");
+        }
+        if (painter != null && painter.getImage() != null) {
+            Border nineSlice = PixelBorders.createNineSliceBorder(
+                    painter, new java.awt.Insets(12, 10, 12, 10));
+            return BorderFactory.createCompoundBorder(
+                    new LineBorder(border, selected ? 2 : 1, false), nineSlice);
+        }
+        return BorderFactory.createCompoundBorder(
+                new LineBorder(border, selected ? 2 : 1, false),
+                new EmptyBorder(12, 10, 12, 10));
     }
 
     /**
      * Tải và co giãn biểu tượng huy hiệu cho một nguyên tố.
      */
     public static ImageIcon getElementBadgeIcon(Elemental element, int size) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (element == null) element = Elemental.NORMAL;
-        // 2. String elemName = element.name().toLowerCase(Locale.ROOT);
-        // 3. String path = "resources/assets/ui/icons/elements/elem_" + elemName + ".png";
-        // 4. java.io.File f = new java.io.File(path);
-        // 5. if (!f.exists())
-        // 6. path = "resources/assets/ui/icons/elements/icon_element_" + elemName + ".png";
-        return null;
+        if (size <= 0) {
+            return null;
+        }
+        Elemental resolved = (element != null) ? element : Elemental.NORMAL;
+        String elemName = resolved.name().toLowerCase(Locale.ROOT);
+        String path = "resources/assets/ui/icons/elements/elem_" + elemName + ".png";
+        java.io.File f = new java.io.File(path);
+        if (!f.exists()) {
+            path = "resources/assets/ui/icons/elements/icon_element_" + elemName + ".png";
+            f = new java.io.File(path);
+        }
+        if (!f.exists()) {
+            path = "resources/assets/ui/badges/badge_elem_" + elemName + ".png";
+            f = new java.io.File(path);
+        }
+        if (!f.exists()) {
+            path = "resources/assets/ui/icons/elements/elem_normal.png";
+        }
+        return AssetRegistry.getScaledIcon(path, size, size);
     }
 
     /**
      * Tải và co giãn biểu tượng cho một loại hiệu ứng trạng thái.
      */
     public static ImageIcon getEffectIcon(EffectType effectType, int size) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (effectType == null) return null;
-        // 2. String typeName = effectType.name().toLowerCase(Locale.ROOT);
-        // 3. String path = "resources/assets/ui/icons/effects/eff_" + typeName + ".png";
-        // 4. java.io.File f = new java.io.File(path);
-        // 5. if (!f.exists())
-        // 6. path = "resources/assets/ui/icons/effects/icon_effect_" + typeName + ".png";
-        return null;
+        if (effectType == null || size <= 0) {
+            return null;
+        }
+        String typeKey = switch (effectType) {
+            case DODGE_BUFF -> "evasion";
+            case DODGE_DOWN -> "evasion_down";
+            case ACCURACY_BUFF -> "acc_buff";
+            case RESISTANCE_BUFF -> "res_buff";
+            case RESISTANCE_DOWN -> "res_down";
+            default -> effectType.name().toLowerCase(Locale.ROOT);
+        };
+        String path = "resources/assets/ui/icons/effects/eff_" + typeKey + ".png";
+        java.io.File f = new java.io.File(path);
+        if (!f.exists()) {
+            path = "resources/assets/ui/icons/effects/icon_effect_" + typeKey + ".png";
+        }
+        return AssetRegistry.getScaledIcon(path, size, size);
     }
 }

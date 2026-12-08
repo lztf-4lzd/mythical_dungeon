@@ -13,7 +13,6 @@ public class ShakeAnimation extends BaseAnimation {
     private float amplitude;
     /** Hàm nhận cặp độ lệch (offsetX, offsetY) mỗi nhịp. */
     private BiConsumer<Integer, Integer> offsetConsumer;
-
     /** Độ lệch trục X hiện tại (pixel). */
     private int offsetX = 0;
     /** Độ lệch trục Y hiện tại (pixel). */
@@ -28,38 +27,33 @@ public class ShakeAnimation extends BaseAnimation {
      */
     public ShakeAnimation(long durationMillis, float amplitude, BiConsumer<Integer, Integer> offsetConsumer) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.amplitude = Math.max(1.0f, amplitude);
-        // 2. this.offsetConsumer = offsetConsumer != null ? offsetConsumer : (x, y) -> ;
+        this.amplitude = Math.max(1.0f, amplitude);
+        this.offsetConsumer = offsetConsumer != null ? offsetConsumer : (x, y) -> {};
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. float damping = 1.0f - progress;
-        // 2. Dao động tần số cao tắt dần
-        // 3. offsetX = (int) Math.round(damping * amplitude * Math.sin(progress * 8.0 * Math.PI));
-        // 4. offsetY = (int) Math.round(damping * (amplitude * 0.5f) * Math.cos(progress * 6.0 * Math.PI));
-        // 5. offsetConsumer.accept(offsetX, offsetY);
+        float damping = 1.0f - progress;
+        // Dao động tần số cao tắt dần
+        offsetX = (int) Math.round(damping * amplitude * Math.sin(progress * 8.0 * Math.PI));
+        offsetY = (int) Math.round(damping * (amplitude * 0.5f) * Math.cos(progress * 6.0 * Math.PI));
+        offsetConsumer.accept(offsetX, offsetY);
     }
 
     @Override
     protected void onComplete() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. reset();
+        reset();
     }
 
     @Override
     protected void onCancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. reset();
+        reset();
     }
 
     /** Đưa độ lệch rung màn hình về (0, 0). */
     private void reset() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. offsetX = 0;
-        // 2. offsetY = 0;
-        // 3. offsetConsumer.accept(0, 0);
+        offsetX = 0;
+        offsetY = 0;
+        offsetConsumer.accept(0, 0);
     }
 }

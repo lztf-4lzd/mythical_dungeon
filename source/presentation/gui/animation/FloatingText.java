@@ -37,7 +37,6 @@ public class FloatingText extends BaseAnimation {
      * Khởi tạo chữ nổi với đầy đủ tham số tùy chỉnh.
      *
      * @param text nội dung chuỗi hiển thị
-     * @param type phân loại chữ nổi
      * @param anchorX tọa độ X xuất phát
      * @param anchorY tọa độ Y xuất phát
      * @param durationMillis thời lượng bay (mili-giây)
@@ -46,30 +45,34 @@ public class FloatingText extends BaseAnimation {
      */
     public FloatingText(String text, int anchorX, int anchorY, long durationMillis, Color color, Font font) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.text = text != null ? text : "";
-        // 2. this.anchorX = anchorX;
-        // 3. this.anchorY = anchorY;
-        // 4. this.currentX = anchorX;
-        // 5. this.currentY = anchorY;
-        // 6. this.color = color != null ? color : new Color(228, 76, 76);
+        this.text = text != null ? text : "";
+        this.anchorX = anchorX;
+        this.anchorY = anchorY;
+        this.currentX = anchorX;
+        this.currentY = anchorY;
+        this.color = color != null ? color : new Color(228, 76, 76);
+        this.font = font != null ? font : DEFAULT_FONT;
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. Bay thẳng lên trên tổng cộng 24px
-        // 2. currentY = anchorY - (progress * 24.0f);
-        // 3. currentX = anchorX;
-        // 4. Vòng đời độ đục: hiện dần (0..0.15), giữ nguyên (0.15..0.6), mờ dần (0.6..1.0)
-        // 5. if (progress < 0.15f)
-        // 6. alpha = Math.min(1.0f, progress / 0.15f);
+        // Bay thẳng lên trên tổng cộng 24px
+        currentY = anchorY - (progress * 24.0f);
+        currentX = anchorX;
+
+        // Vòng đời độ đục: hiện dần (0..0.15), giữ nguyên (0.15..0.6), mờ dần (0.6..1.0)
+        if (progress < 0.15f) {
+            alpha = Math.min(1.0f, progress / 0.15f);
+        } else if (progress < 0.6f) {
+            alpha = 1.0f;
+        } else {
+            alpha = Math.max(0.0f, 1.0f - (progress - 0.6f) / 0.4f);
+        }
     }
 
     @Override
     protected void onCancel() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. alpha = 0.0f;
+        alpha = 0.0f;
     }
 
     /**
@@ -78,12 +81,30 @@ public class FloatingText extends BaseAnimation {
      * @param g2d ngữ cảnh đồ họa Graphics2D
      */
     public void render(Graphics2D g2d) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (alpha <= 0.01f || text.isEmpty())
-        // 2. return;
-        // 3. Graphics2D g = (Graphics2D) g2d.create();
-        // 4. try
-        // 5. g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
-        // 6. g.setFont(font);
+        if (alpha <= 0.01f || text.isEmpty()) {
+            return;
+        }
+        Graphics2D g = (Graphics2D) g2d.create();
+        try {
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, alpha));
+            g.setFont(font);
+
+            FontMetrics fm = g.getFontMetrics();
+            int drawX = Math.round(currentX - fm.stringWidth(text) / 2.0f);
+            int drawY = Math.round(currentY);
+
+            // Vẽ viền tối 4 hướng tạo độ tương phản
+            g.setColor(Color.BLACK);
+            g.drawString(text, drawX - 1, drawY);
+            g.drawString(text, drawX + 1, drawY);
+            g.drawString(text, drawX, drawY - 1);
+            g.drawString(text, drawX, drawY + 1);
+
+            // Vẽ nội dung chữ chính
+            g.setColor(color);
+            g.drawString(text, drawX, drawY);
+        } finally {
+            g.dispose();
+        }
     }
 }

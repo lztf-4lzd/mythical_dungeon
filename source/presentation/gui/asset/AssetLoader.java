@@ -46,7 +46,65 @@ public final class AssetLoader {
     /** Cờ đánh dấu tệp manifest.json đã được nạp hay chưa. */
     private static volatile boolean uiManifestLoaded = false;
 
+    /** Adapter kết nối AssetLoader với hợp đồng {@link AssetProvider}. */
+    private static final AssetProvider PROVIDER = new AssetProvider() {
+        @Override
+        public BufferedImage getImage(String path) {
+            return AssetLoader.getImage(path);
+        }
+
+        @Override
+        public boolean isCached(String path) {
+            return AssetLoader.isImageCached(path);
+        }
+
+        @Override
+        public List<BufferedImage> loadSpriteSheet(String path, int frameWidth, int frameHeight) {
+            return AssetLoader.loadSpriteSheet(path, frameWidth, frameHeight);
+        }
+
+        @Override
+        public ImageIcon getScaledIcon(String path, int width, int height) {
+            return AssetLoader.getScaledIcon(path, width, height);
+        }
+
+        @Override
+        public BufferedImage scaleNearestNeighbor(BufferedImage src, int targetWidth, int targetHeight) {
+            return AssetLoader.scaleNearestNeighbor(src, targetWidth, targetHeight);
+        }
+
+        @Override
+        public BufferedImage createFallbackPlaceholder(int width, int height, Color color, String label) {
+            return AssetLoader.createFallbackPlaceholder(width, height, color, label);
+        }
+
+        @Override
+        public AssetProvider.UiAsset getUiAsset(String assetId) {
+            return AssetLoader.getUiAsset(assetId);
+        }
+
+        @Override
+        public boolean hasUiAsset(String assetId) {
+            return AssetLoader.hasUiAsset(assetId);
+        }
+
+        @Override
+        public BufferedImage getUiImage(String assetIdOrPath) {
+            return AssetLoader.getUiImage(assetIdOrPath);
+        }
+
+        @Override
+        public BufferedImage getUiImage(String assetId, String state) {
+            return AssetLoader.getUiImage(assetId, state);
+        }
+    };
+
     private AssetLoader() {}
+
+    /** Trả về thể hiện {@link AssetProvider} để đăng ký tại Composition Root. */
+    public static AssetProvider getProvider() {
+        return PROVIDER;
+    }
 
     /**
      * Siêu dữ liệu và cấu hình lề cắt 9-slice của một thành phần UI.
@@ -71,28 +129,33 @@ public final class AssetLoader {
             int sliceRight,
             String filePath,
             Map<String, String> states
-    ) {
+    ) implements AssetProvider.UiAsset {
         /** Kiểm tra thành phần UI có cấu hình viền 9-slice hay không. */
+        @Override
         public boolean hasSliceInsets() {
             return sliceTop > 0 || sliceLeft > 0 || sliceBottom > 0 || sliceRight > 0;
         }
 
         /** Tính độ rộng lề trên thực tế dựa trên kích thước ảnh nạp vào. */
+        @Override
         public int computeImageSliceTop(int imageWidth) {
             return (scale > 1 && imageWidth >= logicWidth * scale) ? sliceTop * scale : sliceTop;
         }
 
         /** Tính độ rộng lề trái thực tế dựa trên kích thước ảnh nạp vào. */
+        @Override
         public int computeImageSliceLeft(int imageWidth) {
             return (scale > 1 && imageWidth >= logicWidth * scale) ? sliceLeft * scale : sliceLeft;
         }
 
         /** Tính độ rộng lề dưới thực tế dựa trên kích thước ảnh nạp vào. */
+        @Override
         public int computeImageSliceBottom(int imageHeight) {
             return (scale > 1 && imageHeight >= logicHeight * scale) ? sliceBottom * scale : sliceBottom;
         }
 
         /** Tính độ rộng lề phải thực tế dựa trên kích thước ảnh nạp vào. */
+        @Override
         public int computeImageSliceRight(int imageWidth) {
             return (scale > 1 && imageWidth >= logicWidth * scale) ? sliceRight * scale : sliceRight;
         }

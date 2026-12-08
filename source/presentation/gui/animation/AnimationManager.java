@@ -42,8 +42,7 @@ public class AnimationManager {
      * @param targetComponent thành phần sẽ được gọi {@code repaint()} khi hoạt ảnh cập nhật
      */
     public AnimationManager(JComponent targetComponent) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.targetComponent = targetComponent;
+        this.targetComponent = targetComponent;
     }
 
     /**
@@ -52,13 +51,20 @@ public class AnimationManager {
      * @param animation hoạt ảnh cần thêm
      */
     public void addAnimation(Animation animation) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (animation == null)
-        // 2. return;
-        // 3. synchronized (lock)
-        // 4. if (disposed || animation.isFinished())
-        // 5. return;
-        // 6. if (isTicking)
+        if (animation == null) {
+            return;
+        }
+        synchronized (lock) {
+            if (disposed || animation.isFinished()) {
+                return;
+            }
+            if (isTicking) {
+                pendingAdd.add(animation);
+            } else {
+                activeAnimations.add(animation);
+            }
+            ensureTimerRunning();
+        }
     }
 
     /**
@@ -70,11 +76,9 @@ public class AnimationManager {
      * @return đối tượng {@link ValueAnimation} vừa tạo
      */
     public ValueAnimation startAnimation(long durationMillis, Consumer<Float> onProgress, Runnable onComplete) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. ValueAnimation anim = new ValueAnimation(durationMillis, onProgress, onComplete);
-        // 2. addAnimation(anim);
-        // 3. return anim;
-        return null;
+        ValueAnimation anim = new ValueAnimation(durationMillis, onProgress, onComplete);
+        addAnimation(anim);
+        return anim;
     }
 
     /**
@@ -83,26 +87,39 @@ public class AnimationManager {
      * @param animation hoạt ảnh cần hủy
      */
     public void cancelAnimation(Animation animation) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (animation == null)
-        // 2. return;
-        // 3. animation.cancel();
-        // 4. synchronized (lock)
-        // 5. if (isTicking)
-        // 6. pendingRemove.add(animation);
+        if (animation == null) {
+            return;
+        }
+        animation.cancel();
+        synchronized (lock) {
+            if (isTicking) {
+                pendingRemove.add(animation);
+            } else {
+                activeAnimations.remove(animation);
+                pendingAdd.remove(animation);
+                if (activeAnimations.isEmpty() && pendingAdd.isEmpty()) {
+                    stopTimer();
+                }
+            }
+        }
     }
 
     /**
      * Hủy toàn bộ các hoạt ảnh đang chạy và đang chờ, đồng thời dừng ngay bộ đếm nhịp.
      */
     public void cancelAll() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<Animation> toCancel;
-        // 2. synchronized (lock)
-        // 3. toCancel = new ArrayList<>(activeAnimations);
-        // 4. toCancel.addAll(pendingAdd);
-        // 5. activeAnimations.clear();
-        // 6. pendingAdd.clear();
+        List<Animation> toCancel;
+        synchronized (lock) {
+            toCancel = new ArrayList<>(activeAnimations);
+            toCancel.addAll(pendingAdd);
+            activeAnimations.clear();
+            pendingAdd.clear();
+            pendingRemove.clear();
+            stopTimer();
+        }
+        for (Animation anim : toCancel) {
+            anim.cancel();
+        }
     }
 
     /**
@@ -112,30 +129,89 @@ public class AnimationManager {
      * @param currentTimeMillis mốc thời gian hiện tại (mili-giây)
      */
     private void tick(long currentTimeMillis) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. List<Animation> toUpdate;
-        // 2. synchronized (lock)
-        // 3. if (disposed)
-        // 4. return;
-        // 5. isTicking = true;
-        // 6. 1. Chuyển các hoạt ảnh đang chờ thêm vào danh sách chính
+        List<Animation> toUpdate;
+        synchronized (lock) {
+            if (disposed) {
+                return;
+            }
+            isTicking = true;
+
+            // 1. Chuyển các hoạt ảnh đang chờ thêm vào danh sách chính
+            if (!pendingAdd.isEmpty()) {
+                activeAnimations.addAll(pendingAdd);
+                pendingAdd.clear();
+            }
+            if (!pendingRemove.isEmpty()) {
+                activeAnimations.removeAll(pendingRemove);
+                pendingRemove.clear();
+            }
+
+            toUpdate = new ArrayList<>(activeAnimations);
+        }
+
+        // 2. Cập nhật tiến độ bên ngoài khối synchronized để tránh deadlock khi callback gọi lại manager
+        boolean needsRepaint = false;
+        List<Animation> finished = new ArrayList<>();
+        for (Animation anim : toUpdate) {
+            if (anim.isFinished()) {
+                finished.add(anim);
+                continue;
+            }
+        // Trong vòng lặp cập nhật hoạt ảnh của hàm tick(long currentTimeMillis):
+if (!anim.isRunning()) {
+    anim.start(currentTimeMillis);
+}
+anim.update(currentTimeMillis);
+            needsRepaint = true;
+            if (anim.isFinished()) {
+                finished.add(anim);
+            }
+        }
+
+        // 3. Dọn dẹp hoạt ảnh đã xong và hợp nhất các thay đổi phát sinh trong lúc tick
+        synchronized (lock) {
+            activeAnimations.removeAll(finished);
+            if (!pendingAdd.isEmpty()) {
+                activeAnimations.addAll(pendingAdd);
+                pendingAdd.clear();
+            }
+            if (!pendingRemove.isEmpty()) {
+                activeAnimations.removeAll(pendingRemove);
+                pendingRemove.clear();
+            }
+            isTicking = false;
+
+            if (activeAnimations.isEmpty()) {
+                stopTimer();
+            }
+        }
+
+        // 4. Vẽ lại giao diện nếu có hoạt ảnh vừa cập nhật
+        if (needsRepaint && targetComponent != null) {
+            targetComponent.repaint();
+        }
     }
 
     /** Đảm bảo bộ đếm nhịp Swing đang chạy khi có hoạt ảnh hoạt động. */
     private void ensureTimerRunning() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (disposed)
-        // 2. return;
-        // 3. if (timer == null)
-        // 4. timer = new Timer(DEFAULT_FRAME_DELAY_MS, e ->
-        // 5. long now = System.currentTimeMillis();
-        // 6. tick(now);
+        if (disposed) {
+            return;
+        }
+        if (timer == null) {
+            timer = new Timer(DEFAULT_FRAME_DELAY_MS, e -> {
+                long now = System.currentTimeMillis();
+                tick(now);
+            });
+        }
+        if (!timer.isRunning()) {
+            timer.start();
+        }
     }
 
     /** Dừng bộ đếm nhịp Swing khi danh sách hoạt ảnh trống. */
     private void stopTimer() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (timer != null && timer.isRunning())
-        // 2. timer.stop();
+        if (timer != null && timer.isRunning()) {
+            timer.stop();
+        }
     }
 }

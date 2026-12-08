@@ -21,15 +21,14 @@ class ValueAnimation extends BaseAnimation {
     @SuppressWarnings("this-escape")
     ValueAnimation(long durationMillis, Consumer<Float> progressConsumer, Runnable onComplete) {
         super(durationMillis);
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.progressConsumer = progressConsumer != null ? progressConsumer : p -> ;
-        // 2. if (onComplete != null)
-        // 3. onComplete(onComplete);
+        this.progressConsumer = progressConsumer != null ? progressConsumer : p -> {};
+        if (onComplete != null) {
+            onComplete(onComplete);
+        }
     }
 
     @Override
     protected void onUpdate(float progress) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. progressConsumer.accept(progress);
+        progressConsumer.accept(progress);
     }
 }

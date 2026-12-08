@@ -10,9 +10,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
 
 /**
  * Màn hình cho phép người chơi nhập và kiểm tra tính hợp lệ của tên nhân vật anh hùng.
@@ -40,32 +42,93 @@ class NameScreen extends Screen {
      * @param gameFlow luồng trò chơi
      */
     NameScreen(ScreenManager screenManager, GameFlow gameFlow) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.screenManager = screenManager;
-        // 2. this.gameFlow = gameFlow;
-        // 3. setBackground(Theme.BG_DARKEST);
-        // 4. setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        // 5. setBorder(new EmptyBorder(80, 40, 80, 40));
-        // 6. JLabel headerLabel = new JLabel("Create Your Character");
+        this.screenManager = screenManager;
+        this.gameFlow = gameFlow;
+
+        setBackground(Theme.BG_DARKEST);
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setBorder(new EmptyBorder(80, 40, 80, 40));
+
+        JLabel headerLabel = new JLabel("Create Your Character");
+        headerLabel.setFont(new Font("Serif", Font.BOLD, 30));
+        headerLabel.setForeground(new Color(235, 210, 145));
+        headerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel promptLabel = new JLabel("Enter your hero's name:");
+        promptLabel.setForeground(Color.LIGHT_GRAY);
+        promptLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        nameField = new JTextField(20);
+        nameField.setMaximumSize(new Dimension(280, 36));
+        nameField.setPreferredSize(new Dimension(280, 36));
+        nameField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        nameField.addActionListener(e -> handleSubmit());
+
+        errorLabel = new JLabel(" ");
+        errorLabel.setForeground(new Color(228, 76, 76));
+        errorLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
+        buttonPanel.setOpaque(false);
+        buttonPanel.setMaximumSize(new Dimension(320, 48));
+
+        JButton backButton = new JButton("Back");
+        backButton.setPreferredSize(new Dimension(120, 38));
+        backButton.setFocusPainted(false);
+        backButton.addActionListener(e -> {
+            gameFlow.returnToMainMenu();
+            screenManager.showMainMenu();
+        });
+
+        nextButton = new JButton("Next");
+        nextButton.setPreferredSize(new Dimension(120, 38));
+        nextButton.setFocusPainted(false);
+        nextButton.addActionListener(e -> handleSubmit());
+
+        buttonPanel.add(backButton);
+        buttonPanel.add(nextButton);
+
+        add(Box.createVerticalGlue());
+        add(headerLabel);
+        add(Box.createRigidArea(new Dimension(0, 24)));
+        add(promptLabel);
+        add(Box.createRigidArea(new Dimension(0, 10)));
+        add(nameField);
+        add(Box.createRigidArea(new Dimension(0, 10)));
+        add(errorLabel);
+        add(Box.createRigidArea(new Dimension(0, 20)));
+        add(buttonPanel);
+        add(Box.createVerticalGlue());
     }
 
     /** Kiểm tra tên đã nhập và chuyển sang màn hình chọn lớp nhân vật nếu hợp lệ. */
     private void handleSubmit() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. String name = nameField.getText().trim();
-        // 2. if (name.isEmpty())
-        // 3. errorLabel.setText("Hero name cannot be empty.");
-        // 4. return;
-        // 5. nextButton.setEnabled(false);
-        // 6. try
+        String name = nameField.getText().trim();
+        if (name.isEmpty()) {
+            errorLabel.setText("Hero name cannot be empty.");
+            return;
+        }
+
+        nextButton.setEnabled(false);
+        try {
+            gameFlow.submitHeroName(name);
+            errorLabel.setText(" ");
+            screenManager.showClassSelection();
+        } catch (IllegalArgumentException e) {
+            errorLabel.setText(e.getMessage() != null ? e.getMessage() : "Invalid hero name.");
+            nextButton.setEnabled(true);
+        } catch (Exception e) {
+            e.printStackTrace(); // In lỗi thật ra Terminal để kiểm tra
+            errorLabel.setText("Error: " + e.getClass().getSimpleName());
+            nextButton.setEnabled(true);
+        }
     }
 
     @Override
     void onEnter() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. nextButton.setEnabled(true);
-        // 2. errorLabel.setText(" ");
-        // 3. nameField.requestFocusInWindow();
-        // 4. nameField.selectAll();
+        nextButton.setEnabled(true);
+        errorLabel.setText(" ");
+        nameField.requestFocusInWindow();
+        nameField.selectAll();
     }
 }

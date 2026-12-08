@@ -9,11 +9,11 @@ import java.util.List;
  * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
  */
 public final class BattleView {
-    private int roundNumber;
-    private CombatantView hero;
-    private CombatantView monster;
-    private List<SkillView> heroSkills;
-    private List<String> eventLogs;
+    private final int roundNumber;
+    private final CombatantView hero;
+    private final CombatantView monster;
+    private final List<SkillView> heroSkills;
+    private final List<String> eventLogs;
 
     /** Khởi tạo mô hình hiển thị trận đánh từ số vòng, hai chiến binh, kỹ năng và nhật ký. */
     public BattleView(
@@ -22,47 +22,39 @@ public final class BattleView {
             CombatantView monster,
             List<SkillView> heroSkills,
             List<String> eventLogs) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.roundNumber = roundNumber;
-        // 2. this.hero = hero;
-        // 3. this.monster = monster;
-        // 4. this.heroSkills = heroSkills == null
-        // 5. ? List.of()
-        // 6. : Collections.unmodifiableList(new ArrayList<>(heroSkills));
+        this.roundNumber = roundNumber;
+        this.hero = hero;
+        this.monster = monster;
+        this.heroSkills = heroSkills == null
+                ? List.of()
+                : Collections.unmodifiableList(new ArrayList<>(heroSkills));
+        this.eventLogs = eventLogs == null
+                ? List.of()
+                : Collections.unmodifiableList(new ArrayList<>(eventLogs));
     }
 
     /** Trả về số thứ tự vòng đấu hiện tại. */
     public int getRoundNumber() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return roundNumber;
-        return 0;
+        return roundNumber;
     }
 
     /** Trả về mô hình hiển thị của anh hùng. */
     public CombatantView getHero() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return hero;
-        return null;
+        return hero;
     }
 
     /** Trả về mô hình hiển thị của quái vật. */
     public CombatantView getMonster() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return monster;
-        return null;
+        return monster;
     }
 
     /** Trả về danh sách mô hình hiển thị các kỹ năng đang trang bị của anh hùng. */
     public List<SkillView> getHeroSkills() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return heroSkills;
-        return null;
+        return heroSkills;
     }
 
     /** Trả về danh sách nhật ký sự kiện chiến đấu. */
     public List<String> getEventLogs() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return eventLogs;
-        return null;
+        return eventLogs;
     }
 }

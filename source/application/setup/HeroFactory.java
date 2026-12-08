@@ -1,7 +1,9 @@
 package source.application.setup;
 
-import source.domain.entity.character.Character;
 import source.domain.calculator.DamageCalculator;
+import source.domain.entity.character.Character;
+import source.domain.entity.hero.HeroCatalogue;
+import source.domain.entity.hero.HeroId;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,15 +19,15 @@ public final class HeroFactory {
     /** Các lớp nhân vật anh hùng có thể chọn. */
     public enum HeroClass {
         /** Chiến Binh. */
-        WARRIOR("Hero"),
+        WARRIOR("Warrior"),
         /** Pháp Sư. */
-        MAGE("Hero"),
+        MAGE("Mage"),
         /** Hiệp Sĩ. */
-        PALADIN("Hero"),
+        PALADIN("Paladin"),
         /** Cung Thủ. */
-        ARCHER("Hero");
+        ARCHER("Archer");
 
-        private String displayName;
+        private final String displayName;
 
         HeroClass(String displayName) {
             this.displayName = displayName;
@@ -33,15 +35,11 @@ public final class HeroFactory {
 
         /** Trả về tên hiển thị của lớp anh hùng. */
         public String getDisplayName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return displayName;
-        return null;
-    }
+            return displayName;
+        }
     }
 
     private HeroFactory() {
-        // TODO: Hướng dẫn hiện thực:
-        // - Viết xử lý logic tại đây theo yêu cầu thiết kế.
     }
 
     /**
@@ -53,38 +51,45 @@ public final class HeroFactory {
      * @throws IllegalArgumentException nếu {@code heroClass} là {@code null} hoặc tên rỗng
      */
     public static Character createHero(HeroClass heroClass, String name) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (heroClass == null)
-        // 2. throw new IllegalArgumentException("HeroClass cannot be null.");
-        // 3. if (name == null || name.trim().isEmpty())
-        // 4. throw new IllegalArgumentException("Hero name cannot be null or blank.");
-        // 5. String trimmedName = name.trim();
-        // 6. Character hero;
-        return null;
+        if (heroClass == null) {
+            throw new IllegalArgumentException("HeroClass cannot be null.");
+        }
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Hero name cannot be null or blank.");
+        }
+        String trimmedName = name.trim();
+        HeroId heroId = switch (heroClass) {
+            case WARRIOR -> HeroId.WARRIOR;
+            case MAGE -> HeroId.MAGE;
+            case PALADIN -> HeroId.PALADIN;
+            case ARCHER -> HeroId.ARCHER;
+        };
+        Character hero = HeroCatalogue.createHero(heroId, trimmedName);
+        initializeHero(hero);
+        return hero;
     }
 
     /**
      * Tạo danh sách gồm 4 cá thể anh hùng đại diện cho 4 lớp nhân vật để hiển thị trên màn hình chọn lớp.
      *
      * @param name tên hiển thị của anh hùng
-     * @return danh sách bất biến gồm Hero, Hero, Hero, Hero
+     * @return danh sách bất biến gồm Warrior, Mage, Paladin, Archer
      * @throws IllegalArgumentException nếu tên là {@code null} hoặc rỗng
      */
     public static List<Character> createHeroChoices(String name) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (name == null || name.trim().isEmpty())
-        // 2. throw new IllegalArgumentException("Hero name cannot be null or blank.");
-        // 3. List<Character> choices = new ArrayList<>(HeroClass.values().length);
-        // 4. for (HeroClass heroClass : HeroClass.values())
-        // 5. choices.add(createHero(heroClass, name));
-        // 6. return Collections.unmodifiableList(choices);
-        return null;
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Hero name cannot be null or blank.");
+        }
+        List<Character> choices = new ArrayList<>(HeroClass.values().length);
+        for (HeroClass heroClass : HeroClass.values()) {
+            choices.add(createHero(heroClass, name));
+        }
+        return Collections.unmodifiableList(choices);
     }
 
     /** Tính toán lại chỉ số dẫn xuất và hồi đầy máu cùng thể lực. */
     private static void initializeHero(Character hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. DamageCalculator.recalculateStats(hero);
-        // 2. hero.getStats().restoreFullHealthAndStamina();
+        DamageCalculator.recalculateStats(hero);
+        hero.getStats().restoreFullHealthAndStamina();
     }
 }

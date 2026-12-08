@@ -7,11 +7,11 @@ import source.application.dungeon.FloorCatalog;
  * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
  */
 public final class DungeonView {
-    private FloorCatalog.DungeonType dungeonType;
-    private int currentEncounterIndex;
-    private CombatantView hero;
-    private int totalExpEarned;
-    private int totalBattlesWon;
+    private final FloorCatalog.DungeonType dungeonType;
+    private final int currentEncounterIndex;
+    private final CombatantView hero;
+    private final int totalExpEarned;
+    private final int totalBattlesWon;
 
     /** Khởi tạo mô hình hiển thị trạng thái thám hiểm hầm ngục. */
     public DungeonView(
@@ -20,12 +20,11 @@ public final class DungeonView {
             CombatantView hero,
             int totalExpEarned,
             int totalBattlesWon) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.dungeonType = dungeonType;
-        // 2. this.currentEncounterIndex = currentEncounterIndex;
-        // 3. this.hero = hero;
-        // 4. this.totalExpEarned = totalExpEarned;
-        // 5. this.totalBattlesWon = totalBattlesWon;
+        this.dungeonType = dungeonType;
+        this.currentEncounterIndex = currentEncounterIndex;
+        this.hero = hero;
+        this.totalExpEarned = totalExpEarned;
+        this.totalBattlesWon = totalBattlesWon;
     }
 
     /** Trả về loại hầm ngục phe phái. */
@@ -35,29 +34,21 @@ public final class DungeonView {
 
     /** Trả về chỉ số cuộc chạm trán hiện tại (bắt đầu từ 0). */
     public int getCurrentEncounterIndex() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return currentEncounterIndex;
-        return 0;
+        return currentEncounterIndex;
     }
 
     /** Trả về mô hình hiển thị của anh hùng. */
     public CombatantView getHero() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return hero;
-        return null;
+        return hero;
     }
 
     /** Trả về tổng điểm kinh nghiệm đã nhận. */
     public int getTotalExpEarned() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return totalExpEarned;
-        return 0;
+        return totalExpEarned;
     }
 
     /** Trả về tổng số trận đã thắng. */
     public int getTotalBattlesWon() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return totalBattlesWon;
-        return 0;
+        return totalBattlesWon;
     }
 }

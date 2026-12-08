@@ -9,19 +9,23 @@ import source.application.setup.HeroFactory;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 /**
@@ -58,73 +62,180 @@ class ClassScreen extends Screen {
      * @param gameFlow luồng trò chơi
      */
     ClassScreen(ScreenManager screenManager, GameFlow gameFlow) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.screenManager = screenManager;
-        // 2. this.gameFlow = gameFlow;
-        // 3. setBackground(Theme.BG_DARKEST);
-        // 4. setLayout(new BorderLayout(0, 20));
-        // 5. setBorder(new EmptyBorder(36, 36, 36, 36));
-        // 6. headerLabel = new JLabel("Choose Your Hero Class", JLabel.CENTER);
+        this.screenManager = screenManager;
+        this.gameFlow = gameFlow;
+
+        setBackground(Theme.BG_DARKEST);
+        setLayout(new BorderLayout(0, 20));
+        setBorder(new EmptyBorder(36, 36, 36, 36));
+
+        headerLabel = new JLabel("Choose Your Hero Class", JLabel.CENTER);
+        headerLabel.setFont(Theme.FONT_HEADER);
+        headerLabel.setForeground(new Color(235, 210, 145));
+        add(headerLabel, BorderLayout.NORTH);
+
+        cardsPanel = new JPanel(new GridLayout(1, 4, 16, 0));
+        cardsPanel.setOpaque(false);
+        add(cardsPanel, BorderLayout.CENTER);
+
+        JPanel footerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
+        footerPanel.setOpaque(false);
+
+        JButton backButton = new JButton("Back");
+        backButton.setPreferredSize(new Dimension(130, 40));
+        backButton.setFocusPainted(false);
+        backButton.addActionListener(e -> {
+            gameFlow.returnToNameEntry();
+            screenManager.showNameEntry();
+        });
+
+        confirmButton = new JButton("Confirm Class");
+        confirmButton.setPreferredSize(new Dimension(160, 40));
+        confirmButton.setFocusPainted(false);
+        confirmButton.addActionListener(e -> confirmClass());
+
+        footerPanel.add(backButton);
+        footerPanel.add(confirmButton);
+        add(footerPanel, BorderLayout.SOUTH);
     }
 
     /** Đặt lớp nhân vật được chọn và cập nhật hiệu ứng nổi bật trên thẻ. */
     private void selectClass(HeroFactory.HeroClass hc) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.selectedClass = hc;
-        // 2. updateCardSelection();
+        this.selectedClass = hc;
+        updateCardSelection();
     }
 
     /** Xác nhận lớp nhân vật đã chọn và chuyển sang màn hình chọn hầm ngục. */
     private void confirmClass() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (!confirmButton.isEnabled()) return;
-        // 2. confirmButton.setEnabled(false);
-        // 3. this.gameFlow.selectHeroClass(selectedClass);
-        // 4. this.screenManager.showDungeonSelect();
+        if (!confirmButton.isEnabled()) {
+            return;
+        }
+        confirmButton.setEnabled(false);
+        this.gameFlow.selectHeroClass(selectedClass);
+        this.screenManager.showDungeonSelect();
     }
 
     @Override
     void onEnter() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. confirmButton.setEnabled(true);
-        // 2. headerLabel.setText("Choose Class for " + gameFlow.getHeroName());
-        // 3. cardsPanel.removeAll();
-        // 4. List<Character> choices = gameFlow.getHeroChoices();
-        // 5. HeroFactory.HeroClass[] classes = HeroFactory.HeroClass.values();
-        // 6. for (int i = 0; i < choices.size(); i++)
+        confirmButton.setEnabled(true);
+        headerLabel.setText("Choose Class for " + gameFlow.getHeroName());
+        cardsPanel.removeAll();
+
+        List<Character> choices = gameFlow.getHeroChoices();
+        HeroFactory.HeroClass[] classes = HeroFactory.HeroClass.values();
+        int count = Math.min(Math.min(choices.size(), classes.length), classCards.length);
+
+        for (int i = 0; i < count; i++) {
+            JPanel card = createClassCard(i, classes[i], choices.get(i));
+            classCards[i] = card;
+            cardsPanel.add(card);
+        }
+
+        updateCardSelection();
+        cardsPanel.revalidate();
+        cardsPanel.repaint();
+    }
+
+    /** Ánh xạ lớp nhân vật sang ID ảnh UI tương ứng trong manifest. */
+    private static String getClassAssetId(HeroFactory.HeroClass hc) {
+        return switch (hc) {
+            case WARRIOR -> "card_class_warrior";
+            case MAGE -> "card_class_mage";
+            case PALADIN -> "card_class_paladin";
+            case ARCHER -> "card_class_archer";
+        };
     }
 
     /** Tạo thẻ hiển thị thông tin, ảnh minh họa và bảng chỉ số của một lớp nhân vật. */
     private JPanel createClassCard(int index, HeroFactory.HeroClass hc, Character hero) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. JPanel card = new JPanel();
-        // 2. card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        // 3. card.setBackground(Theme.BG_CARD_NORMAL);
-        // 4. card.setBorder(Theme.createCardBorder(false));
-        // 5. JLabel nameLbl = new JLabel(hc.getDisplayName());
-        // 6. nameLbl.setFont(Theme.FONT_HEADER);
-        return null;
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(Theme.BG_CARD_NORMAL);
+        card.setBorder(Theme.createCardBorder(false));
+
+        JLabel nameLbl = new JLabel(hc.getDisplayName());
+        nameLbl.setFont(Theme.FONT_HEADER);
+        nameLbl.setForeground(Color.WHITE);
+        nameLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        // Ảnh minh họa lớp nhân vật theo ID manifest
+        JLabel spriteLbl = new JLabel();
+        spriteLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        String assetId = getClassAssetId(hc);
+        BufferedImage img = AssetRegistry.hasUiAsset(assetId) ? AssetRegistry.getUiImage(assetId) : null;
+        if (img != null) {
+            Image scaled = img.getScaledInstance(96, 96, Image.SCALE_SMOOTH);
+            spriteLbl.setIcon(new ImageIcon(scaled));
+        }
+
+        // Bảng chỉ số cơ bản của nhân vật
+        String statsHtml = "<html><div style='text-align:center;'>"
+                + "Level: " + hero.getLevel() + "<br>"
+                + "Element: " + hero.getElemental()
+                + "</div></html>";
+        JLabel statsLbl = new JLabel(statsHtml);
+        statsLbl.setForeground(Color.LIGHT_GRAY);
+        statsLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JButton selectBtn = new JButton("Select");
+        selectBtn.setAlignmentX(Component.CENTER_ALIGNMENT);
+        selectBtn.setMaximumSize(new Dimension(140, 34));
+        selectBtn.setFocusPainted(false);
+        selectBtn.addActionListener(e -> selectClass(hc));
+        selectButtons[index] = selectBtn;
+
+        card.add(Box.createVerticalStrut(12));
+        card.add(nameLbl);
+        card.add(Box.createVerticalStrut(12));
+        card.add(spriteLbl);
+        card.add(Box.createVerticalStrut(12));
+        card.add(statsLbl);
+        card.add(Box.createVerticalGlue());
+        card.add(selectBtn);
+        card.add(Box.createVerticalStrut(12));
+
+        MouseAdapter clickHandler = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                selectClass(hc);
+                if (e.getClickCount() >= 2) {
+                    confirmClass();
+                }
+            }
+        };
+        attachCardClickListener(card, clickHandler);
+
+        return card;
     }
 
     /** Đính kèm bộ lắng nghe nhấp chuột đệ quy cho toàn bộ thành phần con trên thẻ (trừ nút bấm). */
     private void attachCardClickListener(Component comp, MouseAdapter handler) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. if (comp instanceof JButton) return;
-        // 2. comp.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        // 3. comp.addMouseListener(handler);
-        // 4. if (comp instanceof Container cont)
-        // 5. for (Component child : cont.getComponents())
-        // 6. attachCardClickListener(child, handler);
+        if (comp instanceof JButton) {
+            return;
+        }
+        comp.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        comp.addMouseListener(handler);
+        if (comp instanceof Container cont) {
+            for (Component child : cont.getComponents()) {
+                attachCardClickListener(child, handler);
+            }
+        }
     }
 
     /** Cập nhật màu nền, khung viền và chữ nút bấm theo lớp nhân vật đang được chọn. */
     private void updateCardSelection() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. HeroFactory.HeroClass[] classes = HeroFactory.HeroClass.values();
-        // 2. for (int i = 0; i < classes.length; i++)
-        // 3. boolean isSelected = (classes[i] == selectedClass);
-        // 4. if (classCards[i] != null)
-        // 5. classCards[i].setBackground(isSelected ? Theme.BG_CARD_SELECTED : Theme.BG_CARD_NORMAL);
-        // 6. classCards[i].setBorder(Theme.createCardBorder(isSelected));
+        HeroFactory.HeroClass[] classes = HeroFactory.HeroClass.values();
+        int count = Math.min(classes.length, classCards.length);
+        for (int i = 0; i < count; i++) {
+            boolean isSelected = (classes[i] == selectedClass);
+            if (classCards[i] != null) {
+                classCards[i].setBackground(isSelected ? Theme.BG_CARD_SELECTED : Theme.BG_CARD_NORMAL);
+                classCards[i].setBorder(Theme.createCardBorder(isSelected));
+                classCards[i].repaint();
+            }
+            if (selectButtons[i] != null) {
+                selectButtons[i].setText(isSelected ? "Selected" : "Select");
+            }
+        }
     }
 }

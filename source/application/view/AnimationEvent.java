@@ -36,19 +36,19 @@ public final class AnimationEvent {
     }
 
     /** Loại sự kiện hoạt ảnh. */
-    private EventType type;
+    private final EventType type;
     /** Tên nhân vật nguồn gây ra sự kiện. */
-    private String sourceName;
+    private final String sourceName;
     /** Tên nhân vật mục tiêu nhận sự kiện. */
-    private String targetName;
+    private final String targetName;
     /** Giá trị số lượng (sát thương, hồi máu, khiên...) gắn với sự kiện. */
-    private int value;
+    private final int value;
     /** Chuỗi mô tả ngắn gọn sự kiện. */
-    private String description;
+    private final String description;
     /** Cờ đánh dấu sự kiện sát thương chí mạng. */
-    private boolean isCrit;
+    private final boolean isCrit;
     /** Kiểu chuyển động hoạt ảnh đi kèm (nếu có). */
-    private MotionType motionType;
+    private final MotionType motionType;
 
     /** Khởi tạo sự kiện hoạt ảnh không chỉ định kiểu chuyển động. */
     public AnimationEvent(
@@ -58,8 +58,7 @@ public final class AnimationEvent {
             int value,
             String description,
             boolean isCrit) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this(type, sourceName, targetName, value, description, isCrit, null);
+        this(type, sourceName, targetName, value, description, isCrit, null);
     }
 
     /** Khởi tạo sự kiện hoạt ảnh đầy đủ thông tin kèm kiểu chuyển động. */
@@ -71,68 +70,52 @@ public final class AnimationEvent {
             String description,
             boolean isCrit,
             MotionType motionType) {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. this.type = type;
-        // 2. this.sourceName = sourceName == null ? "" : sourceName;
-        // 3. this.targetName = targetName == null ? "" : targetName;
-        // 4. this.value = value;
-        // 5. this.description = description == null ? "" : description;
-        // 6. this.isCrit = isCrit;
+        this.type = type;
+        this.sourceName = sourceName == null ? "" : sourceName;
+        this.targetName = targetName == null ? "" : targetName;
+        this.value = value;
+        this.description = description == null ? "" : description;
+        this.isCrit = isCrit;
+        this.motionType = motionType;
     }
 
     /** Trả về loại sự kiện hoạt ảnh. */
     public EventType getType() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return type;
-        return null;
+        return type;
     }
 
     /** Trả về tên nhân vật nguồn. */
     public String getSourceName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return sourceName;
-        return null;
+        return sourceName;
     }
 
     /** Trả về tên nhân vật mục tiêu. */
     public String getTargetName() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return targetName;
-        return null;
+        return targetName;
     }
 
     /** Trả về giá trị số lượng của sự kiện. */
     public int getValue() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return value;
-        return 0;
+        return value;
     }
 
     /** Trả về chuỗi mô tả sự kiện. */
     public String getDescription() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return description;
-        return null;
+        return description;
     }
 
     /** Kiểm tra xem sự kiện có phải đòn chí mạng hay không. */
     public boolean isCrit() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return isCrit;
-        return false;
+        return isCrit;
     }
 
     /** Trả về kiểu chuyển động hoạt ảnh đi kèm. */
     public MotionType getMotionType() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return motionType;
-        return null;
+        return motionType;
     }
 
     @Override
     public String toString() {
-        // TODO: Hướng dẫn hiện thực:
-        // 1. return "[" + type + "] " + sourceName + " -> " + targetName + ": " + value + " (" + description + ")";
-        return null;
+        return "[" + type + "] " + sourceName + " -> " + targetName + ": " + value + " (" + description + ")";
     }
 }
