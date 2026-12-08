@@ -47,7 +47,10 @@ class MenuScreen extends Screen {
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JButton startButton = createMenuButton("Bắt đầu mới");
-        startButton.addActionListener(e -> screenManager.showNameEntry());
+        startButton.addActionListener(e -> {
+            gameFlow.startNewGame();
+            screenManager.showNameEntry();
+        });
 
         JButton settingsButton = createMenuButton("Cài đặt");
         settingsButton.addActionListener(e -> screenManager.showSettings());

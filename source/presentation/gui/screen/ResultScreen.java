@@ -90,6 +90,7 @@ class ResultScreen extends Screen {
         dungeonSelectButton.addActionListener(e -> {
             dungeonSelectButton.setEnabled(false);
             mainMenuButton.setEnabled(false);
+            gameFlow.returnToDungeonSelection();
             screenManager.showDungeonSelect();
         });
 
@@ -99,6 +100,7 @@ class ResultScreen extends Screen {
         mainMenuButton.addActionListener(e -> {
             dungeonSelectButton.setEnabled(false);
             mainMenuButton.setEnabled(false);
+            gameFlow.returnToMainMenu();
             screenManager.showMainMenu();
         });
 

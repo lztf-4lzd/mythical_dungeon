@@ -11,8 +11,7 @@ import java.util.List;
 
 /**
  * Bộ điều phối luồng hầm ngục kết nối tiến trình {@link DungeonRun} với các màn
- * hình giao diện,
- * quản lý các cuộc chạm trán, nghỉ ngơi tại lửa trại và vòng đời của
+ * hình giao diện, quản lý các cuộc chạm trán, nghỉ ngơi tại lửa trại và vòng đời của
  * {@link BattleFlow}.
  * Người phụ trách: Thành viên 3 (Luồng Game & Sinh Ngục tối)
  */
@@ -20,6 +19,8 @@ public class DungeonFlow {
 
     /** Tiến trình hầm ngục cơ sở. */
     private DungeonRun dungeonRun;
+    /** Phiên chiến đấu hiện tại đang diễn ra. */
+    private BattleSession currentSession;
 
     /** Khởi tạo luồng hầm ngục mới cho anh hùng và loại hầm ngục được chọn. */
     DungeonFlow(Character hero, FloorCatalog.DungeonType dungeonType) {
@@ -46,8 +47,8 @@ public class DungeonFlow {
      * {@link BattleFlow} mới.
      */
     public BattleFlow startNextBattle() {
-        BattleSession session = dungeonRun.startNextBattle();
-        return new BattleFlow(session);
+        currentSession = dungeonRun.startNextBattle();
+        return new BattleFlow(currentSession);
     }
 
     /**
@@ -55,8 +56,9 @@ public class DungeonFlow {
      * đẩy tiến trình hầm ngục.
      */
     public void concludeCurrentBattle() {
-        if(dungeonRun.currentBattleSession.isGameOver()){
-        dungeonRun.concludeBattle(dungeonRun.currentBattleSession.isVictory());
+        if (currentSession != null && currentSession.isGameOver()) {
+            dungeonRun.concludeBattle(currentSession.isVictory());
+            currentSession = null;
         }
     }
 

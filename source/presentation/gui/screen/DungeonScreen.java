@@ -91,7 +91,7 @@ class DungeonScreen extends Screen {
         cardsPanel.setOpaque(false);
 
         FloorCatalog.DungeonType[] types = FloorCatalog.DungeonType.values();
-        String[] titles = {"Undead Crypt", "Orc Stronghold", "Infernal Depth", "Dark Citadel"};
+        String[] titles = {"Undead Crypt", "Orc Stronghold", "Infernal Abyss", "Dark Citadel"};
         String[] bosses = {"Lich King", "Orc Warlord", "Demon Lord", "Citadel Warden"};
         String[] monsters = {
                 "Skeleton, Ghoul, Wraith",
@@ -121,7 +121,10 @@ class DungeonScreen extends Screen {
         JButton backButton = new JButton("Back");
         backButton.setPreferredSize(new Dimension(130, 40));
         backButton.setFocusPainted(false);
-        backButton.addActionListener(e -> screenManager.showClassSelection());
+        backButton.addActionListener(e -> {
+            gameFlow.returnToClassSelection();
+            screenManager.showClassSelection();
+        });
 
         enterButton = new JButton("Enter Dungeon");
         enterButton.setPreferredSize(new Dimension(170, 40));
@@ -151,6 +154,16 @@ class DungeonScreen extends Screen {
         this.screenManager.showSkillSelect(dungeonFlow, false);
     }
 
+    /** Ánh xạ loại hầm ngục sang ID ảnh UI tương ứng trong manifest. */
+    private static String getDungeonAssetId(FloorCatalog.DungeonType type) {
+        return switch (type) {
+            case UNDEAD_CRYPT -> "card_dungeon_undead";
+            case ORC_STRONGHOLD -> "card_dungeon_orc";
+            case INFERNAL_ABYSS -> "card_dungeon_infernal";
+            case DARK_CITADEL -> "card_dungeon_citadel";
+        };
+    }
+
     /** Tạo thẻ hiển thị thông tin, danh sách quái, trùm cuối và phần thưởng EXP của một hầm ngục. */
     private JPanel createDungeonCard(
             int index,
@@ -171,7 +184,8 @@ class DungeonScreen extends Screen {
 
         JLabel iconLbl = new JLabel();
         iconLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
-        BufferedImage img = AssetRegistry.getUiImage("dungeon_" + type.name().toLowerCase());
+        String assetId = getDungeonAssetId(type);
+        BufferedImage img = AssetRegistry.hasUiAsset(assetId) ? AssetRegistry.getUiImage(assetId) : null;
         if (img != null) {
             Image scaled = img.getScaledInstance(96, 96, Image.SCALE_SMOOTH);
             iconLbl.setIcon(new ImageIcon(scaled));
