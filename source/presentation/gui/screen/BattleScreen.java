@@ -305,6 +305,9 @@ initialView = battleFlow.getView();
         renderView(initialView);
         updateTurnControls();
         triggerMonsterTurnIfNeeded();
+        if (battleFlow.isGameOver()) {
+             showContinueButton();
+}
     }
 
     @Override
