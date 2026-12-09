@@ -216,8 +216,10 @@ public class DungeonRun {
         int maxSta = hero.getStats().getMaxSta();
         int recoveredHp = (int) (maxHp * FloorCatalog.AFTER_BATTLE_HP_RECOVERY_RATIO);
         int recoveredSta = (int) (maxSta * FloorCatalog.AFTER_BATTLE_STA_RECOVERY_RATIO);
-        hero.getStats().setCurrentHp(Math.min(maxHp, recoveredHp));
-        hero.getStats().setCurrentStamina(Math.min(maxSta, recoveredSta));
+        double currentHp = hero.getStats().getCurrentHp();
+        int currentSta = hero.getStats().getCurrentSta();
+        hero.getStats().setCurrentHp(Math.min(maxHp, currentHp + recoveredHp));
+        hero.getStats().setCurrentStamina(Math.min(maxSta, currentSta + recoveredSta));
     }
 
     /** Áp dụng hồi phục tại lửa trại sau cuộc chạm trán thứ 3. */
@@ -226,8 +228,10 @@ public class DungeonRun {
         int maxSta = hero.getStats().getMaxSta();
         int recoveredHp = (int) (maxHp * FloorCatalog.CAMPFIRE_HP_RECOVERY_RATIO);
         int recoveredSta = (int) (maxSta * FloorCatalog.CAMPFIRE_STA_RECOVERY_RATIO);
-        hero.getStats().setCurrentHp(Math.min(maxHp, recoveredHp));
-        hero.getStats().setCurrentStamina(Math.min(maxSta, recoveredSta));
+        double currentHp = hero.getStats().getCurrentHp();
+        int currentSta = hero.getStats().getCurrentSta();
+        hero.getStats().setCurrentHp(Math.min(maxHp, currentHp + recoveredHp));
+        hero.getStats().setCurrentStamina(Math.min(maxSta, currentSta + recoveredSta));
     }
 
     /** Trao thưởng kinh nghiệm và cộng dồn tổng EXP đạt được trong chuyến đi. */
