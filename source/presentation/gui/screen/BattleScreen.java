@@ -440,22 +440,28 @@ private void disableSkillButtons() {
 }
 
     /** Hiển thị nút Tiếp tục khi trận đấu đã phân định thắng bại. */
-    private void showContinueButton() {
-        if (battleFlow == null || !battleFlow.isGameOver()) {
-            return;
-        }
-        disableSkillButtons();
-        continueButton.setEnabled(true);
-        continueButton.setVisible(true);
-        if (battleFlow.isVictory()) {
-            turnStatusLabel.setText("Victory!");
-            turnStatusLabel.setForeground(new Color(90, 210, 120));
-        } else {
-            turnStatusLabel.setText("Defeat...");
-            turnStatusLabel.setForeground(new Color(228, 76, 76));
-        }
-        renderView(battleFlow.getView());
+private void showContinueButton() {
+    if (battleFlow == null || !battleFlow.isGameOver()) {
+        return;
     }
+    disableSkillButtons();
+    for (JButton button : skillButtons) {
+        button.setVisible(false);
+    }
+    continueButton.setEnabled(true);
+    continueButton.setVisible(true);
+    actionPanel.revalidate();
+    actionPanel.repaint();
+
+    if (battleFlow.isVictory()) {
+        turnStatusLabel.setText("Victory!");
+        turnStatusLabel.setForeground(new Color(90, 210, 120));
+    } else {
+        turnStatusLabel.setText("Defeat...");
+        turnStatusLabel.setForeground(new Color(228, 76, 76));
+    }
+    renderView(battleFlow.getView());
+}
 
     /** Xử lý khi người chơi nhấn nút Tiếp tục sau khi trận đấu kết thúc. */
     private void handleContinue() {
