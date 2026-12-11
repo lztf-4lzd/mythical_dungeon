@@ -28,39 +28,26 @@ import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/**
- * Màn hình cho phép người chơi chọn 1 trong 4 lớp nhân vật anh hùng.
- * Hỗ trợ nhấp chuột trực tiếp vào bất kỳ phần nào trên thẻ lớp hoặc nhấp đúp để xác nhận nhanh.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class ClassScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng điều phối trò chơi trung tâm. */
+
     private transient GameFlow gameFlow;
-    /** Nhãn tiêu đề màn hình. */
+
     private JLabel headerLabel;
-    /** Khung chứa 4 thẻ lớp nhân vật. */
+
     private JPanel cardsPanel;
-    /** Nút xác nhận lớp nhân vật đã chọn. */
+
     private JButton confirmButton;
 
-    /** Lớp nhân vật đang được chọn hiện tại. */
     private HeroFactory.HeroClass selectedClass = HeroFactory.HeroClass.WARRIOR;
-    /** Mảng các khung thẻ ứng với 4 lớp nhân vật. */
+
     private final JPanel[] classCards = new JPanel[4];
-    /** Mảng các nút chọn trên 4 thẻ lớp nhân vật. */
+
     private final JButton[] selectButtons = new JButton[4];
 
-    /**
-     * Khởi tạo màn hình chọn lớp nhân vật.
-     *
-     * @param screenManager bộ quản lý màn hình
-     * @param gameFlow luồng trò chơi
-     */
     ClassScreen(ScreenManager screenManager, GameFlow gameFlow) {
         this.screenManager = screenManager;
         this.gameFlow = gameFlow;
@@ -99,13 +86,11 @@ class ClassScreen extends Screen {
         add(footerPanel, BorderLayout.SOUTH);
     }
 
-    /** Đặt lớp nhân vật được chọn và cập nhật hiệu ứng nổi bật trên thẻ. */
     private void selectClass(HeroFactory.HeroClass hc) {
         this.selectedClass = hc;
         updateCardSelection();
     }
 
-    /** Xác nhận lớp nhân vật đã chọn và chuyển sang màn hình chọn hầm ngục. */
     private void confirmClass() {
         if (!confirmButton.isEnabled()) {
             return;
@@ -136,7 +121,6 @@ class ClassScreen extends Screen {
         cardsPanel.repaint();
     }
 
-    /** Ánh xạ lớp nhân vật sang ID ảnh UI tương ứng trong manifest. */
     private static String getClassAssetId(HeroFactory.HeroClass hc) {
         return switch (hc) {
             case WARRIOR -> "card_class_warrior";
@@ -146,7 +130,6 @@ class ClassScreen extends Screen {
         };
     }
 
-    /** Tạo thẻ hiển thị thông tin, ảnh minh họa và bảng chỉ số của một lớp nhân vật. */
     private JPanel createClassCard(int index, HeroFactory.HeroClass hc, Character hero) {
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
@@ -158,7 +141,6 @@ class ClassScreen extends Screen {
         nameLbl.setForeground(Color.WHITE);
         nameLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Ảnh minh họa lớp nhân vật theo ID manifest
         JLabel spriteLbl = new JLabel();
         spriteLbl.setAlignmentX(Component.CENTER_ALIGNMENT);
         String assetId = getClassAssetId(hc);
@@ -168,7 +150,6 @@ class ClassScreen extends Screen {
             spriteLbl.setIcon(new ImageIcon(scaled));
         }
 
-        // Bảng chỉ số cơ bản của nhân vật
         String statsHtml = "<html><div style='text-align:center;'>"
                 + "Level: " + hero.getLevel() + "<br>"
                 + "Element: " + hero.getElemental()
@@ -208,7 +189,6 @@ class ClassScreen extends Screen {
         return card;
     }
 
-    /** Đính kèm bộ lắng nghe nhấp chuột đệ quy cho toàn bộ thành phần con trên thẻ (trừ nút bấm). */
     private void attachCardClickListener(Component comp, MouseAdapter handler) {
         if (comp instanceof JButton) {
             return;
@@ -222,7 +202,6 @@ class ClassScreen extends Screen {
         }
     }
 
-    /** Cập nhật màu nền, khung viền và chữ nút bấm theo lớp nhân vật đang được chọn. */
     private void updateCardSelection() {
         HeroFactory.HeroClass[] classes = HeroFactory.HeroClass.values();
         int count = Math.min(classes.length, classCards.length);

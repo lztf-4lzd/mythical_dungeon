@@ -38,7 +38,7 @@ public final class MonsterCatalogue {
             throw new IllegalArgumentException("monsterId must not be null.");
         }
         return switch (monsterId) {
-            // Pack 01
+
             case SOLDIER -> new Attributes(9, 11, 3, 5, 12, 8);
             case ORC -> new Attributes(9, 13, 3, 4, 10, 6);
             case ELITE_ORC -> new Attributes(14, 9, 4, 6, 13, 11);
@@ -53,7 +53,6 @@ public final class MonsterCatalogue {
             case WEREBEAR -> new Attributes(14, 7, 3, 6, 15, 10);
             case WEREWOLF -> new Attributes(12, 17, 4, 5, 12, 8);
 
-            // Pack 02
             case BLACK_KNIGHT_A -> new Attributes(16, 10, 11, 10, 15, 11);
             case BLACK_KNIGHT_B -> new Attributes(12, 7, 8, 10, 14, 13);
             case BLACK_KNIGHT_C -> new Attributes(17, 12, 13, 13, 18, 13);

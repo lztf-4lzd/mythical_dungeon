@@ -3,9 +3,6 @@ package source.presentation.gui.animation;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Lớp cơ sở trừu tượng quản lý vòng đời và tiến độ hoạt ảnh.
- */
 abstract class BaseAnimation implements Animation {
 
     private enum State {
@@ -137,22 +134,13 @@ abstract class BaseAnimation implements Animation {
         return this;
     }
 
-    /**
-     * Được gọi ở mỗi nhịp cập nhật với tiến độ từ 0.0 đến 1.0.
-     */
     protected abstract void onUpdate(float progress);
 
-    /**
-     * Hook tùy chọn chạy khi hoạt ảnh kết thúc bình thường.
-     */
     protected void onComplete() {
-        // Không cần xử lý mặc định.
+
     }
 
-    /**
-     * Hook tùy chọn chạy khi hoạt ảnh bị hủy.
-     */
     protected void onCancel() {
-        // Không cần xử lý mặc định.
+
     }
 }

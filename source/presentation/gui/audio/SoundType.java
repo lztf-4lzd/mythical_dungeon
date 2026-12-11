@@ -1,9 +1,5 @@
 package source.presentation.gui.audio;
 
-/**
- * Danh mục các loại hiệu ứng âm thanh (SFX) gắn với sự kiện giao diện và chiến đấu.
- * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
- */
 enum SoundType {
     BUTTON_CLICK("sfx_button_click.wav"),
     MELEE_HIT("sfx_melee_hit.wav"),
@@ -17,14 +13,12 @@ enum SoundType {
     DEBUFF("sfx_debuff.wav"),
     DEFEAT("sfx_defeat.wav");
 
-    /** Tên tệp âm thanh WAV của hiệu ứng. */
     private final String filename;
 
     SoundType(String filename) {
         this.filename = filename;
     }
 
-    /** Lấy đường dẫn tài nguyên đầy đủ trên classpath. */
     String getResourcePath() {
         return "/assets/audio/sfx/" + filename;
     }

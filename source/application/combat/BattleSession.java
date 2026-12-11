@@ -7,53 +7,39 @@ import source.domain.entity.character.Character;
 import source.domain.entity.skill.Skill;
 import source.domain.util.GameConstants;
 
-/**
- * Phiên chiến đấu theo từng bước rời rạc quản lý thứ tự lượt, hồi phục đầu vòng,
- * thực thi kỹ năng và chuyển đổi trạng thái cho hoạt ảnh GUI.
- * Người phụ trách: Thành viên 2 (Combat Engine & AI Quái vật)
- */
 public class BattleSession {
 
-    /** Các trạng thái của phiên chiến đấu. */
     enum BattleState {
-        /** Sẵn sàng bắt đầu trận đánh. */
+
         READY,
-        /** Đang chờ người chơi chọn kỹ năng. */
+
         AWAITING_PLAYER_ACTION,
-        /** Đang chờ thực thi hành động của quái vật. */
+
         AWAITING_MONSTER_ACTION,
-        /** Người chơi giành chiến thắng. */
+
         VICTORY,
-        /** Người chơi thất bại. */
+
         DEFEAT
     }
 
-    /** Nhân vật anh hùng của người chơi. */
     private Character hero;
-    /** Quái vật đối thủ trong trận đánh. */
+
     private Character monster;
-    /** Số thứ tự vòng đấu hiện tại (bắt đầu từ 1 khi vào trận). */
+
     private int roundNumber;
-    /** Trạng thái hiện tại của phiên chiến đấu. */
+
     private BattleState state;
-    /** Cờ đánh dấu anh hùng được đi trước trong vòng hiện tại. */
+
     private boolean heroActsFirstInRound;
-    /** Cờ đánh dấu quái vật đã hành động trong vòng hiện tại hay chưa. */
+
     private boolean monsterActedThisRound;
-    /** Báo cáo kết quả của bước xử lý gần nhất. */
+
     private TurnReport lastReport;
-    /** Kết quả xử lý hiệu ứng đầu lượt của anh hùng đang chờ gắn vào bản ghi hành động. */
+
     private EffectService.TurnStartResult pendingHeroTurnStart;
-    /** Cờ đánh dấu đã ghi nhận thông báo trạng thái Cuồng Nộ (Enrage) hay chưa. */
+
     private boolean enrageLogged;
 
-    /**
-     * Khởi tạo phiên chiến đấu, tính lại chỉ số của quái vật và hồi đầy HP/STA cho quái
-     * trong khi giữ nguyên trạng thái hiện có của anh hùng.
-     *
-     * @param hero nhân vật người chơi
-     * @param monster quái vật đối thủ
-     */
     public BattleSession(Character hero, Character monster) {
         if (hero == null || monster == null) throw new IllegalArgumentException("Combatants cannot be null.");
         this.hero = hero;
@@ -66,13 +52,6 @@ public class BattleSession {
         monster.resetUsedOnceSkills();
     }
 
-    /**
-     * Bắt đầu phiên chiến đấu, mở vòng 1.
-     * Nếu anh hùng đi trước, chuyển sang {@code AWAITING_PLAYER_ACTION}.
-     * Nếu quái vật đi trước, dừng ở {@code AWAITING_MONSTER_ACTION} để chờ xử lý.
-     *
-     * @return báo cáo mở đầu trận đánh
-     */
     public TurnReport start() {
         if (state != BattleState.READY) return lastReport != null ? lastReport : buildReport(List.of(), List.of());
         List<String> messages = new ArrayList<>();
@@ -81,13 +60,6 @@ public class BattleSession {
         return buildReport(messages, actionRecords);
     }
 
-    /**
-     * Chỉ thực thi hành động của người chơi ở chế độ rời rạc.
-     * Không tự động chạy lượt của quái vật để giao diện có thể phát hoạt ảnh riêng cho từng bên.
-     *
-     * @param skillSlotIndex chỉ số ô kỹ năng (bắt đầu từ 0)
-     * @return báo cáo kết quả hành động của người chơi
-     */
     public TurnReport executePlayerActionOnly(int skillSlotIndex) {
         if (state == BattleState.VICTORY || state == BattleState.DEFEAT) return buildReport(List.of("Battle is already over."), List.of());
         if (state != BattleState.AWAITING_PLAYER_ACTION) return buildReport(List.of("Not awaiting player action."), List.of());
@@ -97,7 +69,7 @@ public class BattleSession {
 
         List<String> messages = new ArrayList<>();
         List<TurnReport.ActionRecord> actionRecords = new ArrayList<>();
-        
+
         Skill chosenSkill = hero.getEquippedSkills().get(skillSlotIndex);
         EffectService.TurnStartResult turnStartResult = pendingHeroTurnStart;
         pendingHeroTurnStart = null;
@@ -117,13 +89,6 @@ public class BattleSession {
         return buildReport(messages, actionRecords);
     }
 
-    /**
-     * Thực thi riêng lượt của quái vật khi đang ở trạng thái {@code AWAITING_MONSTER_ACTION}.
-     * Nếu quái vật đi trước trong vòng, chuyển sang {@code AWAITING_PLAYER_ACTION} sau khi xong.
-     * Nếu quái vật đi sau, khép lại vòng hiện tại và mở vòng mới ở chế độ rời rạc.
-     *
-     * @return báo cáo kết quả hành động của quái vật
-     */
     public TurnReport executeMonsterActionOnly() {
         if (state == BattleState.VICTORY || state == BattleState.DEFEAT) return buildReport(List.of("Battle is already over."), List.of());
         if (state != BattleState.AWAITING_MONSTER_ACTION) return buildReport(List.of("Not awaiting monster action."), List.of());
@@ -148,7 +113,6 @@ public class BattleSession {
         return buildReport(messages, actionRecords);
     }
 
-    /** Kiểm tra xem ô kỹ năng chỉ định của anh hùng hiện có thể sử dụng hay không. */
     public boolean canHeroUseSkill(int skillSlotIndex) {
         List<Skill> skills = hero.getEquippedSkills();
         if (skillSlotIndex < 0 || skillSlotIndex >= skills.size()) return false;
@@ -157,14 +121,6 @@ public class BattleSession {
         return hero.getStats().getCurrentSta() >= skill.getStaminaCost();
     }
 
-    // =========================================================================
-    // Máy trạng thái nội bộ & Xử lý chiến đấu
-    // =========================================================================
-
-    /**
-     * Khởi tạo vòng đấu mới ở chế độ rời rạc mà không tự động thực thi hành động của quái vật.
-     * Hồi phục thể lực đầu vòng, so sánh tốc độ hiệu dụng và chuyển sang trạng thái chờ tương ứng.
-     */
     private void startRoundGranular(List<String> messages, List<TurnReport.ActionRecord> actionRecords) {
         if (state == BattleState.VICTORY || state == BattleState.DEFEAT) return;
         roundNumber++;
@@ -176,7 +132,6 @@ public class BattleSession {
         monsterActedThisRound = false;
         heroActsFirstInRound = EffectService.getEffectiveSpd(hero) >= EffectService.getEffectiveSpd(monster);
 
-        
         if (heroActsFirstInRound && processHeroTurnStart(messages, actionRecords)) {
             state = BattleState.AWAITING_PLAYER_ACTION;
         }
@@ -185,7 +140,6 @@ public class BattleSession {
         }
     }
 
-    /** Xử lý hiệu ứng đầu lượt của anh hùng và trả về {@code true} nếu anh hùng có thể hành động. */
     private boolean processHeroTurnStart(List<String> messages, List<TurnReport.ActionRecord> actionRecords) {
         messages.add(hero.getName() + "'s turn.");
         EffectService.TurnStartResult turnStartResult = EffectService.processTurnStartEffectsWithResult(hero);
@@ -203,10 +157,9 @@ public class BattleSession {
         }
         pendingHeroTurnStart = turnStartResult;
         return true;
-        
+
     }
 
-    /** Xử lý trọn vẹn lượt của quái vật gồm hiệu ứng đầu lượt, chọn kỹ năng AI và thực thi. */
     private void processMonsterTurn(List<String> messages, List<TurnReport.ActionRecord> actionRecords) {
         messages.add(monster.getName() + "'s turn.");
         EffectService.TurnStartResult turnStartResult = EffectService.processTurnStartEffectsWithResult(monster);
@@ -228,7 +181,6 @@ public class BattleSession {
         monsterActedThisRound = true;
     }
 
-    /** Thực thi kỹ năng đã chọn, áp dụng hiệu ứng đi kèm và lưu bản ghi hành động. */
     private void executeSkill(
             Character actingCharacter,
             Character targetCharacter,
@@ -250,7 +202,6 @@ public class BattleSession {
         actionRecords.add(new TurnReport.ActionRecord(actingCharacter, targetCharacter, chosenSkill,turnStartResult, actionResult, appliedEffect));
     }
 
-    /** Khép lại trận đánh, cập nhật trạng thái thắng/thua và xóa khiên tạm thời của hai bên. */
     private void endBattle(boolean heroWon, List<String> messages) {
         try {
             if (monster.getStats().getCurrentHp() <= 0) {
@@ -258,7 +209,7 @@ public class BattleSession {
             }
             if (hero.getStats().getCurrentHp() <= 0) {
                 messages.add(hero.getName() + " has been defeated.");
-            }   
+            }
         }
         finally {
             if (heroWon && hero.getStats().getCurrentHp() > 0 && monster.getStats().getCurrentHp() <= 0) {
@@ -271,7 +222,7 @@ public class BattleSession {
             monster.resetBattleShield();
         }
     }
-    /** Đóng gói trạng thái hiện tại và danh sách thông điệp thành đối tượng {@link TurnReport}. */
+
     private TurnReport buildReport(
             List<String> messages,
             List<TurnReport.ActionRecord> actionRecords) {
@@ -279,7 +230,6 @@ public class BattleSession {
         return lastReport;
     }
 
-    /** Kiểm tra và ghi thông điệp kích hoạt Cuồng Nộ khi số vòng vượt ngưỡng quy định. */
     private void checkAndLogEnrage(List<String> messages) {
         if (roundNumber > GameConstants.ENRAGE_START_ROUND && !enrageLogged) {
             enrageLogged = true;
@@ -287,65 +237,47 @@ public class BattleSession {
         }
     }
 
-    /**
-     * Trả về hệ số nhân sát thương Cuồng Nộ cho vòng hiện tại
-     * (vòng <= 60 là 1.0; vòng > 60 tăng thêm 0.10 mỗi vòng).
-     */
     private double getEnrageDamageMultiplier() {
         if (roundNumber <= GameConstants.ENRAGE_START_ROUND) return 1.0;
         return 1.0 + GameConstants.ENRAGE_MULTIPLIER_STEP * (roundNumber - GameConstants.ENRAGE_START_ROUND);
     }
 
-    // =========================================================================
-    // Các phương thức truy vấn (Getters)
-    // =========================================================================
-
-    /** Trả về nhân vật anh hùng của người chơi. */
     public Character getHero() {
         return hero;
     }
 
-    /** Trả về quái vật đối thủ trong phiên. */
     public Character getMonster() {
         return monster;
     }
 
-    /** Trả về số thứ tự vòng đấu hiện tại. */
     public int getRoundNumber() {
         return roundNumber;
     }
 
-    /** Trả về trạng thái hiện tại của phiên chiến đấu. */
     public BattleState getState() {
         return state;
     }
 
-    /** Kiểm tra xem phiên có đang chờ hành động của người chơi hay không. */
     public boolean isAwaitingPlayerAction() {
         return state == BattleState.AWAITING_PLAYER_ACTION;
     }
 
-    /** Kiểm tra xem phiên có đang chờ hành động của quái vật hay không. */
     public boolean isAwaitingMonsterAction() {
         return state == BattleState.AWAITING_MONSTER_ACTION;
     }
 
-    /** Kiểm tra xem trận đánh đã kết thúc (thắng, thua hoặc một bên hết HP) hay chưa. */
     public boolean isGameOver() {
         return isVictory() || isDefeat() || hero.getStats().getCurrentHp() <= 0 || monster.getStats().getCurrentHp() <= 0;
     }
 
-    /** Kiểm tra xem người chơi đã giành chiến thắng hợp lệ hay chưa. */
     public boolean isVictory() {
         return state == BattleState.VICTORY && monster.getStats().getCurrentHp() <= 0 && hero.getStats().getCurrentHp() > 0;
     }
 
-    /** Kiểm tra xem người chơi đã bị đánh bại hay chưa. */
     public boolean isDefeat() {
         return state == BattleState.DEFEAT && hero.getStats().getCurrentHp() <= 0;
     }
 
-    /** Trả về báo cáo kết quả của bước xử lý gần nhất. */
     public TurnReport getLastReport() {
         return lastReport;
     }

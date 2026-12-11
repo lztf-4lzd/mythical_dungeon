@@ -35,7 +35,7 @@ public enum MonsterId {
     LAVA_SLIME("lava_slime", "Lava Slime", "Magma Crust Slime", "Magma Crust Slime [MINI-BOSS]"),
     MINOTAUR("minotaur", "Minotaur", "Labyrinth Minotaur", "Labyrinth Minotaur [MINI-BOSS]"),
     WARLOCK("warlock", "Warlock", "Hellfire Warlock", "Hellfire Warlock [MINI-BOSS]");
-    
+
     private final String id;
     private final String assetName;
     private final String displayName;
@@ -47,8 +47,7 @@ public enum MonsterId {
         this.displayName = displayName;
         this.bossDisplayName = bossDisplayName;
     }
-    
-    // GETTERS
+
     public String getId() {
         return id;
     }

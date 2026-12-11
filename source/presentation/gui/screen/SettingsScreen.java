@@ -19,54 +19,41 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 
-/**
- * Màn hình cài đặt cho phép điều chỉnh thanh trượt âm lượng tổng, nhạc nền (BGM), hiệu ứng (SFX),
- * bật/tắt tiếng theo thời gian thực và khôi phục cài đặt gốc.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class SettingsScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Thanh trượt âm lượng tổng. */
+
     private JSlider masterSlider;
-    /** Thanh trượt âm lượng nhạc nền. */
+
     private JSlider bgmSlider;
-    /** Thanh trượt âm lượng hiệu ứng. */
+
     private JSlider sfxSlider;
-    /** Hộp kiểm tắt tiếng nhạc nền. */
+
     private JCheckBox bgmMuteCheckbox;
-    /** Hộp kiểm tắt tiếng hiệu ứng. */
+
     private JCheckBox sfxMuteCheckbox;
-    /** Nhãn hiển thị phần trăm âm lượng tổng. */
+
     private JLabel masterValueLabel;
-    /** Nhãn hiển thị phần trăm âm lượng nhạc nền. */
+
     private JLabel bgmValueLabel;
-    /** Nhãn hiển thị phần trăm âm lượng hiệu ứng. */
+
     private JLabel sfxValueLabel;
-    /** Cờ tránh kích hoạt listener khi đang đồng bộ UI từ cài đặt. */
+
     private boolean updatingUi = false;
 
-    /**
-     * Khởi tạo màn hình cài đặt âm thanh.
-     *
-     * @param screenManager bộ quản lý màn hình
-     */
     SettingsScreen(ScreenManager screenManager) {
         this.screenManager = screenManager;
         setBackground(Theme.BG_DARKEST);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(new EmptyBorder(40, 60, 40, 60));
 
-        // 1. Tiêu đề
         JLabel titleLabel = new JLabel("SETTINGS");
         titleLabel.setFont(Theme.FONT_TITLE);
         titleLabel.setForeground(Theme.GOLD);
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // 2. Bảng điều chỉnh âm lượng
         JPanel controlsPanel = new JPanel(new GridBagLayout());
         controlsPanel.setBackground(Theme.BG_CARD_NORMAL);
         controlsPanel.setBorder(new EmptyBorder(24, 32, 24, 32));
@@ -88,7 +75,6 @@ class SettingsScreen extends Screen {
         gbc.insets = new Insets(8, 8, 8, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Hàng 0: Master Volume
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0.0;
         controlsPanel.add(createFieldLabel("Master Volume"), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
@@ -96,7 +82,6 @@ class SettingsScreen extends Screen {
         gbc.gridx = 2; gbc.weightx = 0.0;
         controlsPanel.add(masterValueLabel, gbc);
 
-        // Hàng 1: BGM Volume
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0.0;
         controlsPanel.add(createFieldLabel("Music (BGM)"), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
@@ -104,12 +89,10 @@ class SettingsScreen extends Screen {
         gbc.gridx = 2; gbc.weightx = 0.0;
         controlsPanel.add(bgmValueLabel, gbc);
 
-        // Hàng 2: Mute BGM
         gbc.gridx = 1; gbc.gridy = 2; gbc.gridwidth = 2;
         controlsPanel.add(bgmMuteCheckbox, gbc);
         gbc.gridwidth = 1;
 
-        // Hàng 3: SFX Volume
         gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0.0;
         controlsPanel.add(createFieldLabel("Sound Effects (SFX)"), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0;
@@ -117,12 +100,9 @@ class SettingsScreen extends Screen {
         gbc.gridx = 2; gbc.weightx = 0.0;
         controlsPanel.add(sfxValueLabel, gbc);
 
-        // Hàng 4: Mute SFX
         gbc.gridx = 1; gbc.gridy = 4; gbc.gridwidth = 2;
         controlsPanel.add(sfxMuteCheckbox, gbc);
 
-        // Gắn listener cập nhật theo thời gian thực
-// Gắn listener cập nhật theo thời gian thực
         masterSlider.addChangeListener(e -> {
             if (updatingUi) return;
             int val = masterSlider.getValue();
@@ -159,7 +139,6 @@ class SettingsScreen extends Screen {
             AudioService.getInstance().applySettings();
         });
 
-        // 3. Thanh nút bấm (Khôi phục mặc định & Quay lại)
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 16, 0));
         buttonPanel.setOpaque(false);
         buttonPanel.setMaximumSize(new Dimension(420, 52));
@@ -199,7 +178,6 @@ class SettingsScreen extends Screen {
         refreshUiFromSettings();
     }
 
-    /** Đồng bộ lại giá trị các thanh trượt và hộp kiểm từ đối tượng {@link AudioSettings}. */
     private void refreshUiFromSettings() {
         updatingUi = true;
         try {
@@ -223,7 +201,6 @@ class SettingsScreen extends Screen {
         }
     }
 
-    /** Tạo nhãn tên trường cài đặt. */
     private JLabel createFieldLabel(String text) {
         JLabel label = new JLabel(text);
         label.setFont(Theme.FONT_BODY);
@@ -231,7 +208,6 @@ class SettingsScreen extends Screen {
         return label;
     }
 
-    /** Tạo nhãn hiển thị con số phần trăm âm lượng. */
     private JLabel createValueLabel(String text) {
         JLabel label = new JLabel(text, JLabel.RIGHT);
         label.setFont(Theme.FONT_BODY_BOLD);
@@ -240,7 +216,6 @@ class SettingsScreen extends Screen {
         return label;
     }
 
-    /** Tạo thanh trượt âm lượng từ 0 đến 100. */
     private JSlider createSlider(int initial) {
         JSlider slider = new JSlider(0, 100, initial);
         slider.setOpaque(false);
@@ -251,7 +226,6 @@ class SettingsScreen extends Screen {
         return slider;
     }
 
-    /** Tạo hộp kiểm tắt/bật tiếng. */
     private JCheckBox createCheckbox(String text, boolean initial) {
         JCheckBox box = new JCheckBox(text, initial);
         box.setOpaque(false);

@@ -12,14 +12,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Xác thực và trang bị bộ kỹ năng chiến đấu (loadout) cho anh hùng và quái vật.
- * Đảm bảo tính nguyên tử: bộ kỹ năng không hợp lệ sẽ bị từ chối mà không làm thay đổi kỹ năng hiện có.
- * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
- */
 public final class LoadoutService {
 
-    /** Kết quả kiểm tra tính hợp lệ của một bộ kỹ năng trang bị. */
     public static final class LoadoutValidationResult {
         private final boolean valid;
         private final String reason;
@@ -29,22 +23,18 @@ public final class LoadoutService {
             this.reason = reason == null ? "" : reason;
         }
 
-        /** Tạo kết quả xác thực hợp lệ. */
         private static LoadoutValidationResult success() {
             return new LoadoutValidationResult(true, null);
         }
 
-        /** Tạo kết quả xác thực thất bại kèm lý do. */
         private static LoadoutValidationResult failure(String reason) {
             return new LoadoutValidationResult(false, reason);
         }
 
-        /** Kiểm tra xem bộ kỹ năng có hợp lệ hay không. */
         public boolean isValid() {
             return valid;
         }
 
-        /** Trả về lý do không hợp lệ (hoặc chuỗi rỗng nếu hợp lệ). */
         public String getReason() {
             return reason;
         }
@@ -52,14 +42,6 @@ public final class LoadoutService {
 
     private LoadoutService() {}
 
-    /**
-     * Xác thực danh sách kỹ năng chiến thuật được chọn (kích thước kỳ vọng: 4, gồm 3 thường + 1 tuyệt kỹ)
-     * trước khi ghép với đòn đánh thường mặc định của anh hùng.
-     *
-     * @param hero anh hùng cần kiểm tra
-     * @param tacticalSkills danh sách kỹ năng chiến thuật được chọn
-     * @return kết quả xác thực
-     */
     public static LoadoutValidationResult validateTacticalSkills(Character hero, List<Skill> tacticalSkills) {
         if (hero == null) {
             return LoadoutValidationResult.failure("Hero cannot be null.");
@@ -120,13 +102,6 @@ public final class LoadoutService {
         return LoadoutValidationResult.success();
     }
 
-    /**
-     * Xác thực 4 kỹ năng chiến thuật, ghép đòn đánh thường mặc định vào đầu và trang bị cho anh hùng.
-     * Nếu không hợp lệ, ném {@link IllegalArgumentException} và giữ nguyên kỹ năng hiện có.
-     *
-     * @param hero anh hùng nhận bộ kỹ năng
-     * @param tacticalSkills 4 kỹ năng chiến thuật phân biệt từ bể kỹ năng
-     */
     public static void applyTacticalSkills(Character hero, List<Skill> tacticalSkills) {
         LoadoutValidationResult result = validateTacticalSkills(hero, tacticalSkills);
         if (!result.isValid()) {
@@ -139,12 +114,6 @@ public final class LoadoutService {
         hero.replaceEquippedSkills(fullLoadout);
     }
 
-    /**
-     * Trang bị bộ kỹ năng mặc định cho anh hùng gồm đòn đánh thường, 3 kỹ năng thường đầu tiên
-     * và 1 tuyệt kỹ đầu tiên trong bể kỹ năng (hoặc bộ chuẩn riêng của Paladin).
-     *
-     * @param hero anh hùng nhận bộ kỹ năng mặc định
-     */
     public static void assignDefaultHeroLoadout(Character hero) {
         if (hero == null) {
             throw new IllegalArgumentException("Hero cannot be null.");
@@ -179,7 +148,6 @@ public final class LoadoutService {
         applyTacticalSkills(hero, chosen);
     }
 
-    /** Tìm kỹ năng theo tên trong danh sách bể kỹ năng (không phân biệt hoa thường). */
     private static Skill findSkillByName(List<Skill> pool, String name) {
         if (pool == null || name == null) {
             return null;
@@ -192,11 +160,6 @@ public final class LoadoutService {
         return null;
     }
 
-    /**
-     * Trang bị tự động bộ 4 kỹ năng chiến đấu cho quái vật (thường hoặc Boss).
-     *
-     * @param monster quái vật nhận bộ kỹ năng
-     */
     public static void assignMonsterSkills(Character monster) {
         if (monster == null) {
             throw new IllegalArgumentException("Monster cannot be null.");
@@ -230,7 +193,6 @@ public final class LoadoutService {
         monster.replaceEquippedSkills(chosenLoadout);
     }
 
-    /** Kiểm tra xem một kỹ năng có nằm trong bể kỹ năng cho phép hay không (theo tên). */
     private static boolean isSkillInPool(List<Skill> pool, Skill target) {
         if (pool == null || target == null) {
             return false;

@@ -16,36 +16,24 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 
-/**
- * Màn hình phần thưởng xuất hiện giữa các trận chạm trán trong cùng tầng hầm ngục,
- * hiển thị lượng hồi phục sau trận, tổng EXP đạt được và nút tiến sang trận tiếp theo.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class RewardScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng hầm ngục hiện hành. */
+
     private transient DungeonFlow dungeonFlow;
 
-    /** Nhãn tiêu đề thông báo thắng trận chạm trán. */
     private JLabel titleLabel;
-    /** Nhãn mô tả tỷ lệ hồi máu và thể lực sau trận. */
+
     private JLabel recoveryLabel;
-    /** Nhãn hiển thị cấp độ, HP và STA hiện tại của anh hùng. */
+
     private JLabel heroStatsLabel;
-    /** Nhãn tổng kết lượng EXP đã tích lũy trong chuyến đi. */
+
     private JLabel expSummaryLabel;
-    /** Nút bắt đầu trận chạm trán kế tiếp. */
+
     private JButton nextEncounterButton;
 
-    /**
-     * Khởi tạo màn hình phần thưởng giữa các trận đấu.
-     *
-     * @param screenManager bộ quản lý màn hình
-     */
     RewardScreen(ScreenManager screenManager) {
         this.screenManager = screenManager;
         setBackground(Theme.BG_DARKEST);
@@ -98,16 +86,10 @@ class RewardScreen extends Screen {
         add(Box.createVerticalGlue());
     }
 
-    /**
-     * Gán luồng hầm ngục hiện hành trước khi hiển thị màn hình phần thưởng.
-     *
-     * @param dungeonFlow luồng hầm ngục
-     */
     void setup(DungeonFlow dungeonFlow) {
         this.dungeonFlow = dungeonFlow;
     }
 
-    /** Chuyển sang điểm nghỉ lửa trại (nếu có) hoặc bắt đầu trận chạm trán tiếp theo. */
     private void handleNextEncounter() {
         if (dungeonFlow == null || !nextEncounterButton.isEnabled()) {
             return;

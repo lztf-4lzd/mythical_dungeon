@@ -12,21 +12,14 @@ import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Triển khai chuẩn của {@link AudioBackend} sử dụng Java Sound API ({@code javax.sound.sampled}).
- * Mọi thao tác âm thanh đều chạy bất đồng bộ trên luồng nền (daemon thread) để không làm trễ luồng giao diện EDT.
- * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
- */
 class SynthBackend implements AudioBackend {
 
-    /** Bộ thực thi đơn luồng chạy nền chuyên xử lý lệnh phát âm thanh. */
     private final ExecutorService audioExecutor;
-    /** Đoạn âm thanh nhạc nền đang mở hiện tại. */
+
     private Clip currentBgmClip;
-    /** Đường dẫn tài nguyên của bản nhạc nền đang phát. */
+
     private String currentBgmPath;
 
-    /** Khởi tạo bộ phát âm thanh mặc định với luồng công nhân chạy nền. */
     SynthBackend() {
         this.audioExecutor = Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "Audio-Worker-Thread");
@@ -62,7 +55,7 @@ class SynthBackend implements AudioBackend {
             return;
         }
         audioExecutor.execute(() -> {
-            // Tránh khởi động lại bản nhạc nền giống hệt nếu nó đang phát
+
             if (currentBgmClip != null && resourcePath.equals(currentBgmPath) && currentBgmClip.isActive()) {
                 applyVolume(currentBgmClip, volume);
                 return;
@@ -87,14 +80,13 @@ class SynthBackend implements AudioBackend {
         audioExecutor.execute(this::stopBgmInternal);
     }
 
-    /** Dừng và đóng đoạn nhạc nền hiện tại từ bên trong luồng âm thanh. */
     private void stopBgmInternal() {
         if (currentBgmClip != null) {
             try {
                 currentBgmClip.stop();
                 currentBgmClip.close();
             } catch (Exception ignored) {
-                // Bỏ qua an toàn khi thiết bị âm thanh đóng clip
+
             }
             currentBgmClip = null;
             currentBgmPath = null;
@@ -110,10 +102,6 @@ class SynthBackend implements AudioBackend {
         });
     }
 
-    /**
-     * Tải an toàn một đoạn âm thanh từ classpath (hoặc thư mục resources cục bộ dự phòng);
-     * trả về {@code null} nếu thiếu tệp hoặc không có thiết bị âm thanh.
-     */
     private Clip loadClip(String resourcePath) {
         try (InputStream raw = openResourceStream(resourcePath)) {
             if (raw == null) {
@@ -155,9 +143,6 @@ class SynthBackend implements AudioBackend {
         return null;
     }
 
-    /**
-     * Áp dụng độ lợi âm lượng theo thang logarit decibel (dB) phù hợp với cảm nhận thính giác.
-     */
     private void applyVolume(Clip clip, float volume) {
         try {
             if (clip.isControlSupported(FloatControl.Type.MASTER_GAIN)) {
@@ -173,7 +158,7 @@ class SynthBackend implements AudioBackend {
                 }
             }
         } catch (Exception ignored) {
-            // Thiết bị âm thanh không hỗ trợ điều khiển MASTER_GAIN
+
         }
     }
 }

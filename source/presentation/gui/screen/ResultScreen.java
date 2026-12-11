@@ -17,40 +17,28 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 
-/**
- * Màn hình hiển thị kết quả cuối cùng của chuyến thám hiểm (Chiến thắng hoặc Thất bại) và thống kê tổng kết.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class ResultScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng điều phối trò chơi trung tâm. */
+
     private transient GameFlow gameFlow;
-    /** Luồng hầm ngục vừa kết thúc. */
+
     private transient DungeonFlow dungeonFlow;
-    /** Cờ báo kết quả chiến thắng hay thất bại. */
+
     private boolean isVictory;
 
-    /** Nhãn tiêu đề kết quả chuyến thám hiểm. */
     private JLabel outcomeLabel;
-    /** Nhãn phụ mô tả chi tiết kết quả. */
+
     private JLabel subtitleLabel;
-    /** Nhãn thống kê cấp độ, số trận thắng và tổng EXP nhận được. */
+
     private JLabel statsLabel;
-    /** Nút quay lại màn hình chọn hầm ngục. */
+
     private JButton dungeonSelectButton;
-    /** Nút quay về menu chính. */
+
     private JButton mainMenuButton;
 
-    /**
-     * Khởi tạo màn hình kết quả chuyến thám hiểm.
-     *
-     * @param screenManager bộ quản lý màn hình
-     * @param gameFlow luồng trò chơi
-     */
     ResultScreen(ScreenManager screenManager, GameFlow gameFlow) {
         this.screenManager = screenManager;
         this.gameFlow = gameFlow;
@@ -118,12 +106,6 @@ class ResultScreen extends Screen {
         add(Box.createVerticalGlue());
     }
 
-    /**
-     * Thiết lập dữ liệu luồng hầm ngục và kết quả thắng/thua trước khi hiển thị.
-     *
-     * @param dungeonFlow luồng hầm ngục vừa kết thúc
-     * @param isVictory {@code true} nếu người chơi đã vượt qua hầm ngục
-     */
     void setup(DungeonFlow dungeonFlow, boolean isVictory) {
         this.dungeonFlow = dungeonFlow;
         this.isVictory = isVictory;

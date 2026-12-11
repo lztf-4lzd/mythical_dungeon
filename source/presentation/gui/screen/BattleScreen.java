@@ -36,30 +36,22 @@ import java.awt.Image;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/**
- * Màn hình chiến đấu hiển thị hai phe, chỉ số, thanh máu/thể lực, hiệu ứng đang kích hoạt,
- * sân khấu hoạt ảnh 2D, các nút kỹ năng tương tác và nhật ký chiến đấu trực tiếp.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class BattleScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng điều phối hầm ngục hiện tại. */
+
     private transient DungeonFlow dungeonFlow;
-    /** Luồng điều phối trận đấu hiện tại. */
+
     private transient BattleFlow battleFlow;
-    /** Lưu tham chiếu BattleFlow đã khởi động để tránh gọi startBattle() nhiều lần. */
+
     private transient BattleFlow startedBattleFlow;
 
-    /** Nhãn tiêu đề hiển thị tầng, số thứ tự trận chạm trán và vòng đấu. */
     private JLabel encounterHeaderLabel;
-    /** Nhãn hiển thị trạng thái lượt hiện tại (Lượt người chơi / Lượt quái / Thắng / Thua). */
+
     private JLabel turnStatusLabel;
 
-    // Thành phần giao diện thẻ Anh hùng
     private JLabel heroPortraitLabel;
     private JLabel heroNameLabel;
     private JLabel heroElementLabel;
@@ -70,7 +62,6 @@ class BattleScreen extends Screen {
     private JLabel heroShieldLabel;
     private JLabel heroEffectsLabel;
 
-    // Thành phần giao diện thẻ Quái vật
     private JLabel monsterNameLabel;
     private JLabel monsterElementLabel;
     private JProgressBar monsterHpBar;
@@ -80,28 +71,20 @@ class BattleScreen extends Screen {
     private JLabel monsterShieldLabel;
     private JLabel monsterEffectsLabel;
 
-    // Khu vực nhật ký chiến đấu và sân khấu hoạt ảnh
     private JTextArea logArea;
     private StageCanvas battleStageCanvas;
     private transient TurnSequencer sequencer;
 
-    // Các nút kỹ năng và điều khiển
     private final JButton[] skillButtons = new JButton[GameConstants.HERO_BATTLE_SKILLS];
     private JButton continueButton;
     private JPanel actionPanel;
 
-    /**
-     * Khởi tạo màn hình chiến đấu và bố cục toàn bộ thẻ chỉ số, sân khấu 2D, nhật ký và thanh kỹ năng.
-     *
-     * @param screenManager bộ quản lý màn hình
-     */
     BattleScreen(ScreenManager screenManager) {
         this.screenManager = screenManager;
         setBackground(Theme.BG_DARKEST);
         setLayout(new BorderLayout(0, 6));
         setBorder(new EmptyBorder(8, 14, 8, 14));
 
-        // 1. Khung trên cùng: Thông tin trận chạm trán & Trạng thái lượt
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setOpaque(false);
 
@@ -117,7 +100,6 @@ class BattleScreen extends Screen {
         topPanel.add(turnStatusLabel, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
-        // 2. Khu vực trung tâm: Hai thẻ chỉ số (Anh hùng - Quái vật) + Sân khấu 2D
         JPanel centerPanel = new JPanel(new BorderLayout(0, 8));
         centerPanel.setOpaque(false);
 
@@ -139,7 +121,6 @@ class BattleScreen extends Screen {
         centerPanel.add(battleStageCanvas, BorderLayout.CENTER);
         add(centerPanel, BorderLayout.CENTER);
 
-        // 3. Khu vực dưới cùng: Nhật ký chiến đấu + Thanh nút kỹ năng & Tiếp tục
         JPanel bottomPanel = new JPanel(new BorderLayout(0, 6));
         bottomPanel.setOpaque(false);
 
@@ -270,12 +251,6 @@ btn.setBorder(Theme.createSkillSlotBorder(i, false));
         return card;
     }
 
-    /**
-     * Gán luồng hầm ngục và luồng trận đấu trước khi mở màn hình chiến đấu.
-     *
-     * @param dungeonFlow luồng hầm ngục hiện hành
-     * @param battleFlow luồng trận đấu hiện hành
-     */
     void setup(DungeonFlow dungeonFlow, BattleFlow battleFlow) {
         this.dungeonFlow = dungeonFlow;
         this.battleFlow = battleFlow;
@@ -316,7 +291,6 @@ initialView = battleFlow.getView();
         battleStageCanvas.clearAnimations();
     }
 
-    /** Kiểm tra và tự động thực thi lượt của quái vật nếu đang tới lượt quái. */
     private void triggerMonsterTurnIfNeeded() {
         if (battleFlow == null) {
             return;
@@ -353,7 +327,6 @@ initialView = battleFlow.getView();
         }
     }
 
-    /** Xử lý khi người chơi nhấn chọn một ô kỹ năng trong lượt của mình. */
     private void handlePlayerAction(int slotIndex) {
         if (battleFlow == null || !battleFlow.isAwaitingPlayerAction() || sequencer.isRunning()) {
             return;
@@ -389,7 +362,6 @@ initialView = battleFlow.getView();
         );
     }
 
-    /** Kiểm tra kết thúc trận đấu hoặc bật lại các nút kỹ năng hợp lệ cho lượt của người chơi. */
     private void updateTurnControls() {
         if (battleFlow == null) {
             return;
@@ -425,7 +397,6 @@ btn.setVisible(true);
         }
     }
 
-    /** Vô hiệu hóa toàn bộ các nút kỹ năng trong khi đang diễn hoạt hoặc tới lượt quái. */
 private void disableSkillButtons() {
     for (int i = 0; i < skillButtons.length; i++) {
         JButton btn = skillButtons[i];
@@ -439,7 +410,6 @@ private void disableSkillButtons() {
     }
 }
 
-    /** Hiển thị nút Tiếp tục khi trận đấu đã phân định thắng bại. */
 private void showContinueButton() {
     if (battleFlow == null || !battleFlow.isGameOver()) {
         return;
@@ -463,7 +433,6 @@ private void showContinueButton() {
     renderView(battleFlow.getView());
 }
 
-    /** Xử lý khi người chơi nhấn nút Tiếp tục sau khi trận đấu kết thúc. */
     private void handleContinue() {
         sequencer.cancel();
         battleStageCanvas.clearAnimations();
@@ -484,11 +453,6 @@ private void showContinueButton() {
         }
     }
 
-    /**
-     * Cập nhật toàn bộ nhãn chỉ số, thanh máu/thể lực, hiệu ứng, sân khấu 2D và nhật ký từ {@link BattleView}.
-     *
-     * @param view ảnh chụp trạng thái trận đấu hiện tại
-     */
     private void renderView(BattleView view) {
         if (view == null) {
             return;
@@ -500,7 +464,6 @@ private void showContinueButton() {
                     + " | Round " + view.getRoundNumber());
         }
 
-        // Cập nhật thẻ Anh hùng
         CombatantView hero = view.getHero();
         if (hero != null) {
             heroNameLabel.setText(hero.getName() + " (" + hero.getClassName() + ")");
@@ -516,7 +479,6 @@ private void showContinueButton() {
             }
         }
 
-        // Cập nhật thẻ Quái vật
         CombatantView monster = view.getMonster();
         if (monster != null) {
             monsterNameLabel.setText(monster.getName());
@@ -527,7 +489,6 @@ private void showContinueButton() {
             monsterEffectsLabel.setText(formatEffects(monster.getActiveEffects()));
         }
 
-        // Cập nhật sân khấu 2D và nhật ký chiến đấu
         int floor = (dungeonFlow != null && dungeonFlow.getDungeonRun() != null)
                 ? dungeonFlow.getDungeonRun().getCurrentFloor() : 1;
         battleStageCanvas.updateState(hero, monster, floor, battleFlow.isAwaitingPlayerAction(), battleFlow.isGameOver());
@@ -562,12 +523,6 @@ private void showContinueButton() {
         return sb.toString();
     }
 
-    /**
-     * Xác định đường dẫn ảnh chân dung của anh hùng dựa trên tên lớp nhân vật.
-     *
-     * @param hero đối tượng hiển thị anh hùng
-     * @return đường dẫn tương đối tới tệp ảnh chân dung
-     */
     private static String resolveHeroPortraitPath(CombatantView hero) {
         if (hero == null) {
             return "assets/heroes/warrior_portrait.png";
@@ -579,7 +534,6 @@ private void showContinueButton() {
         return "assets/heroes/" + cls.trim().toLowerCase() + "_portrait.png";
     }
 
-    /** Tạo thanh tiến trình chuẩn cho máu hoặc thể lực. */
     private JProgressBar createProgressBar(Color fg, Color bg) {
         JProgressBar bar = new JProgressBar();
         bar.setForeground(fg);

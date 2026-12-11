@@ -17,7 +17,6 @@ public class StatusEffect {
             this.value = value;
     }
 
-    //GETTERS AND SETTERS
     public StatusEffect copy() {
         return new StatusEffect(name, type, duration, value);
     }

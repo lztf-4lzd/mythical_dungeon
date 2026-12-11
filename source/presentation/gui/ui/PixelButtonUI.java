@@ -16,46 +16,34 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 
-/**
- * Giao diện nút bấm pixel art 16-bit hỗ trợ skinning 9-slice theo 4 trạng thái
- * (bình thường, rê chuột, nhấn, vô hiệu hóa) kèm cơ chế vẽ thuần mã nguồn dự phòng.
- * Người phụ trách: Thành viên 4 (UI Pixel & Custom Components)
- */
 public class PixelButtonUI extends BasicButtonUI {
 
-    /** Bộ vẽ 9-slice cho trạng thái bình thường. */
     private NineSlicePainter normalPainter;
-    /** Bộ vẽ 9-slice cho trạng thái rê chuột (hover). */
+
     private NineSlicePainter hoverPainter;
-    /** Bộ vẽ 9-slice cho trạng thái đang nhấn. */
+
     private NineSlicePainter pressedPainter;
-    /** Bộ vẽ 9-slice cho trạng thái vô hiệu hóa. */
+
     private NineSlicePainter disabledPainter;
 
-    /** Màu nền dự phòng ở trạng thái bình thường. */
     private Color fallbackBg = new Color(56, 116, 204);
-    /** Màu chữ dự phòng. */
+
     private Color fallbackFg = Color.WHITE;
-    /** Màu nền dự phòng khi rê chuột. */
+
     private Color fallbackHoverBg = new Color(74, 138, 230);
-    /** Màu nền dự phòng khi nhấn giữ. */
+
     private Color fallbackPressedBg = new Color(40, 90, 165);
-    /** Màu nền dự phòng khi vô hiệu hóa. */
+
     private Color fallbackDisabledBg = new Color(42, 44, 58);
-    
+
     public PixelButtonUI() {
         applyFallbackColors(Theme.BG_PANEL, Color.WHITE);
     }
-    /**
-     * Khởi tạo giao diện nút bấm theo mã tài nguyên UI.
-     *
-     * @param assetId mã định danh tài nguyên nút bấm trong manifest
-     */
+
     public PixelButtonUI(String assetId) {
         initFromAssetId(assetId);
     }
 
-    /** Khởi tạo các bộ vẽ 9-slice từ kho tài nguyên UI theo mã định danh. */
     private void initFromAssetId(String assetId) {
         if (assetId == null || assetId.trim().isEmpty()) {
             return;
@@ -74,7 +62,6 @@ public class PixelButtonUI extends BasicButtonUI {
         }
     }
 
-    /** Tạo bộ vẽ 9-slice từ ảnh trạng thái và siêu dữ liệu lề cắt. */
     private static NineSlicePainter createPainter(BufferedImage img, AssetProvider.UiAsset asset) {
         if (img == null || asset == null) {
             return null;
@@ -87,7 +74,6 @@ public class PixelButtonUI extends BasicButtonUI {
                 asset.computeImageSliceRight(img.getWidth()));
     }
 
-    /** Làm sáng màu nền theo hệ số, kẹp an toàn trong khoảng [0, 255]. */
     private static Color brighten(Color c, float factor) {
         int r = Math.min(255, Math.max(0, Math.round(c.getRed() * factor + 8)));
         int g = Math.min(255, Math.max(0, Math.round(c.getGreen() * factor + 8)));
@@ -95,7 +81,6 @@ public class PixelButtonUI extends BasicButtonUI {
         return new Color(r, g, b);
     }
 
-    /** Làm tối màu nền theo hệ số, kẹp an toàn trong khoảng [0, 255]. */
     private static Color darken(Color c, float factor) {
         int r = Math.min(255, Math.max(0, Math.round(c.getRed() * factor)));
         int g = Math.min(255, Math.max(0, Math.round(c.getGreen() * factor)));
@@ -103,12 +88,6 @@ public class PixelButtonUI extends BasicButtonUI {
         return new Color(r, g, b);
     }
 
-    /**
-     * Thiết lập bảng màu dự phòng khi không dùng ảnh skinning.
-     *
-     * @param bg màu nền cơ sở
-     * @param fg màu chữ cơ sở
-     */
     void setFallbackColors(Color bg, Color fg) {
         applyFallbackColors(bg, fg);
     }
@@ -154,7 +133,6 @@ public class PixelButtonUI extends BasicButtonUI {
         super.paint(g, c);
     }
 
-    /** Chọn bộ vẽ 9-slice tương ứng với trạng thái hiện tại của nút. */
     private NineSlicePainter resolvePainter(ButtonModel model) {
         if (!model.isEnabled()) {
             return disabledPainter != null ? disabledPainter : normalPainter;
@@ -168,7 +146,6 @@ public class PixelButtonUI extends BasicButtonUI {
         return normalPainter;
     }
 
-    /** Vẽ nền nút bấm bằng mã nguồn khi không có ảnh skinning. */
     private void paintFallbackBackground(Graphics g, AbstractButton b, ButtonModel model, int w, int h) {
         Graphics2D g2d = (Graphics2D) g.create();
         try {
@@ -185,11 +162,9 @@ public class PixelButtonUI extends BasicButtonUI {
                 bg = fallbackBg;
             }
 
-            // Nền phẳng retro bên trong viền đôi 2px
             g2d.setColor(bg);
             g2d.fillRect(2, 2, Math.max(0, w - 4), Math.max(0, h - 4));
 
-            // Viền nổi 1px phong cách 16-bit
             if (w > 6 && h > 6) {
                 Color topLeftBevel = pressed ? darken(bg, 0.70f) : brighten(bg, 1.15f);
                 Color bottomRightBevel = pressed ? brighten(bg, 1.05f) : darken(bg, 0.65f);
@@ -201,7 +176,6 @@ public class PixelButtonUI extends BasicButtonUI {
                 g2d.drawLine(w - 3, 2, w - 3, h - 3);
             }
 
-            // Viền đen đôi 2 pixel bao quanh nút bấm
             g2d.setColor(Color.BLACK);
             g2d.drawRect(0, 0, w - 1, h - 1);
             if (w > 2 && h > 2) {
@@ -237,5 +211,5 @@ public class PixelButtonUI extends BasicButtonUI {
                 : Theme.TEXT_MUTED;
         g.setColor(fg);
         g.drawString(text, textX, textY);
-    }    
+    }
 }

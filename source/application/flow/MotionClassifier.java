@@ -5,21 +5,11 @@ import source.domain.entity.skill.Skill;
 
 import java.util.Locale;
 
-/**
- * Phân loại kỹ năng chiến đấu vào các nhóm chuyển động hoạt ảnh trình diễn
- * (Cận chiến, Đạn đạo tầm xa, Thi triển phép, Cường hóa) mà không làm thay đổi
- * mô hình source.domain.
- * Người phụ trách: Thành viên 3 (Luồng Game & Sinh Ngục tối)
- */
 public final class MotionClassifier {
 
     private MotionClassifier() {
     }
 
-    /**
-     * Xác định kiểu chuyển động hoạt ảnh cho một đòn đánh dựa trên thuộc tính kỹ
-     * năng và lớp nhân vật.
-     */
     public static MotionType classify(Skill skill, String attackerClass) {
         if (skill == null)
             return MotionType.MELEE;

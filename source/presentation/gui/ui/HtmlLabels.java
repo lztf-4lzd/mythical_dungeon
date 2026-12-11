@@ -6,23 +6,10 @@ import javax.swing.JLabel;
 import javax.swing.plaf.basic.BasicHTML;
 import javax.swing.text.View;
 
-/**
- * Tiện ích tính chiều cao động cho JLabel chứa HTML và tự động điều chỉnh kích thước
- * nhằm tránh cắt chữ khi văn bản tự động xuống dòng.
- * Người phụ trách: Thành viên 4 (UI Pixel & Custom Components)
- */
 public final class HtmlLabels {
 
-    /** Ngăn khởi tạo lớp tiện ích tĩnh. */
     private HtmlLabels() {}
 
-    /**
-     * Tính chiều cao cần thiết cho JLabel hiển thị HTML ở một chiều rộng khả dụng cho trước.
-     *
-     * @param label          nhãn chứa văn bản HTML
-     * @param availableWidth chiều rộng khả dụng tính bằng pixel
-     * @return chiều cao ưu tiên tính bằng pixel
-     */
     private static int calculateHtmlHeight(JLabel label, int availableWidth) {
         if (label == null || availableWidth <= 0) {
             return (label != null && label.getPreferredSize() != null) ? label.getPreferredSize().height : 0;
@@ -47,13 +34,6 @@ public final class HtmlLabels {
         return contentHeight + vertInsets;
     }
 
-    /**
-     * Tự động cập nhật preferred/minimum/maximum size của nhãn HTML để tránh cắt chữ trong bố cục hẹp.
-     *
-     * @param label          nhãn JLabel cần căn chỉnh
-     * @param availableWidth chiều rộng khả dụng tính bằng pixel
-     * @return chiều cao sau khi điều chỉnh tính bằng pixel
-     */
     public static int autoFitHtml(JLabel label, int availableWidth) {
         if (label == null || availableWidth <= 0) {
             return 0;

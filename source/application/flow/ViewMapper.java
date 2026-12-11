@@ -16,22 +16,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Ánh xạ các thực thể domain, trạng thái phiên chiến đấu và báo cáo lượt đấu
- * sang các mô hình hiển thị
- * (View Models) bất biến cho màn hình GUI, ngăn giao diện sửa đổi trực tiếp mô
- * hình bên dưới.
- * Người phụ trách: Thành viên 3 (Luồng Game & Sinh Ngục tối)
- */
 public final class ViewMapper {
 
     private ViewMapper() {
     }
 
-    /**
-     * Tạo {@link CombatantView} trực tiếp từ một thực thể {@link Character} đang
-     * hoạt động.
-     */
     public static CombatantView toCombatantView(Character character) {
         if (character == null)
             return new CombatantView("", "", 1, null, 0, 1, 0, 1, 0, List.of(), false);
@@ -45,10 +34,6 @@ public final class ViewMapper {
                 character.getStats().getShield(), effectViews, character.isBoss());
     }
 
-    /**
-     * Tạo {@link CombatantView} của anh hùng từ ảnh chụp bất biến lưu trong
-     * {@link TurnReport}.
-     */
     private static CombatantView toHeroView(TurnReport report) {
         if (report == null || report.getHero() == null)
             return toCombatantView(null);
@@ -61,10 +46,6 @@ public final class ViewMapper {
                 hero.getStats().getMaxSta(), hero.getStats().getShield(), effectViews, false);
     }
 
-    /**
-     * Tạo {@link CombatantView} của quái vật từ ảnh chụp bất biến lưu trong
-     * {@link TurnReport}.
-     */
     private static CombatantView toMonsterView(TurnReport report) {
         if (report == null || report.getMonster() == null)
             return toCombatantView(null);
@@ -78,11 +59,6 @@ public final class ViewMapper {
                 monster.getStats().getMaxSta(), monster.getStats().getShield(), effectViews, monster.isBoss());
     }
 
-    /**
-     * Ánh xạ toàn bộ 10 kỹ năng trong bể kỹ năng của anh hùng sang danh sách
-     * {@link SkillView}
-     * phục vụ bảng chọn kỹ năng tương tác.
-     */
     public static List<SkillView> toPoolSkillViews(Character hero) {
         if (hero == null)
             return List.of();
@@ -95,11 +71,6 @@ public final class ViewMapper {
         return views;
     }
 
-    /**
-     * Ánh xạ các kỹ năng đang trang bị của anh hùng sang danh sách
-     * {@link SkillView}
-     * kèm trạng thái khả dụng và lý do khóa theo quy tắc của phiên chiến đấu.
-     */
     private static List<SkillView> toSkillViews(BattleSession session) {
         if (session == null || session.getHero() == null)
             return List.of();
@@ -123,10 +94,6 @@ public final class ViewMapper {
         return views;
     }
 
-    /**
-     * Xây dựng đối tượng {@link BattleView} tổng hợp cho trạng thái phiên chiến đấu
-     * hiện tại.
-     */
     static BattleView toBattleView(BattleSession session, List<String> eventLogs) {
         if (session == null)
             return new BattleView(0, null, null, List.of(), List.of());
@@ -137,10 +104,6 @@ public final class ViewMapper {
         return new BattleView(session.getRoundNumber(), heroView, monsterView, toSkillViews(session), eventLogs);
     }
 
-    /**
-     * Xây dựng đối tượng {@link DungeonView} biểu diễn tiến độ trong chuyến đi hầm
-     * ngục hiện tại.
-     */
     static DungeonView toDungeonView(DungeonRun run) {
         if (run == null)
             return null;

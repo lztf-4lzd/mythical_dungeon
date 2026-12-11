@@ -7,15 +7,8 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 
-/**
- * Hoạt ảnh hiệu ứng va chạm pixel-art sinh bằng thuật toán (procedural) cho đòn đánh vật lý,
- * đạn bắn trúng, nổ chí mạng và va chạm vào khiên/giáp.
- * Vẽ chớp sáng trung tâm, vòng sóng xung kích lan rộng, tia lửa hình sao và hạt mảnh vỡ bắn ra.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 public class ImpactAnimation extends BaseAnimation {
 
-    /** Phân loại kiểu hiệu ứng va chạm. */
     public enum ImpactType {
         NORMAL,
         CRITICAL,
@@ -23,61 +16,48 @@ public class ImpactAnimation extends BaseAnimation {
         MAGIC_BURST
     }
 
-    /** Thời lượng mặc định cho va chạm thường (mili-giây). */
     private static final long DURATION_NORMAL = 190L;
-    /** Thời lượng mặc định cho va chạm chí mạng (mili-giây). */
+
     private static final long DURATION_CRITICAL = 260L;
-    /** Thời lượng mặc định cho va chạm đòn cùn/khiên (mili-giây). */
+
     private static final long DURATION_BLUNT = 215L;
-    /** Thời lượng mặc định cho nổ phép thuật (mili-giây). */
+
     private static final long DURATION_MAGIC = 215L;
 
-    /** Màu chính mặc định cho va chạm thường. */
     private static final Color DEFAULT_NORMAL_PRIMARY = new Color(255, 175, 45);
-    /** Màu lõi mặc định cho va chạm thường. */
+
     private static final Color DEFAULT_NORMAL_CORE = new Color(255, 245, 215);
 
-    /** Màu chính mặc định cho va chạm chí mạng. */
     private static final Color DEFAULT_CRIT_PRIMARY = new Color(255, 215, 0);
-    /** Màu lõi mặc định cho va chạm chí mạng. */
+
     private static final Color DEFAULT_CRIT_CORE = Color.WHITE;
 
-    /** Màu chính mặc định cho va chạm khiên/đòn cùn. */
     private static final Color DEFAULT_BLUNT_PRIMARY = new Color(180, 205, 230);
-    /** Màu lõi mặc định cho va chạm khiên/đòn cùn. */
+
     private static final Color DEFAULT_BLUNT_CORE = Color.WHITE;
 
-    /** Màu chính mặc định cho nổ phép thuật. */
     private static final Color DEFAULT_MAGIC_PRIMARY = new Color(80, 185, 255);
-    /** Màu lõi mặc định cho nổ phép thuật. */
+
     private static final Color DEFAULT_MAGIC_CORE = new Color(225, 245, 255);
 
-    /** Tọa độ X tâm điểm va chạm. */
     private int centerX;
-    /** Tọa độ Y tâm điểm va chạm. */
+
     private int centerY;
-    /** Kiểu hiệu ứng va chạm. */
+
     private ImpactType impactType;
-    /** Màu sắc chủ đạo của vòng xung kích và hạt mảnh vỡ. */
+
     private Color primaryColor;
-    /** Màu sắc lõi chớp sáng và tia sao. */
+
     private Color coreColor;
-    /** Số lượng hạt mảnh vỡ bắn ra xung quanh. */
+
     private int particleCount;
-    /** Bán kính lan rộng tối đa của vòng xung kích. */
+
     private float maxRadius;
 
-    /** Độ mờ đục (alpha) hiện tại. */
     private float alpha = 1.0f;
-    /** Tiến độ chuẩn hóa hiện tại (0.0 đến 1.0). */
+
     private float progress = 0.0f;
 
-    /**
-     * Xác định màu sắc hiệu ứng va chạm tương ứng với nguyên tố của kỹ năng.
-     *
-     * @param element nguyên tố của đòn đánh
-     * @return màu đặc trưng của nguyên tố, hoặc {@code null} nếu là hệ Thường (NORMAL)
-     */
     public static Color resolveElementColor(Elemental element) {
         if (element == null) {
             return null;
@@ -112,7 +92,6 @@ public class ImpactAnimation extends BaseAnimation {
         }
     }
 
-    /** Khởi tạo hiệu ứng va chạm theo kiểu va chạm và màu tùy chỉnh. */
     public ImpactAnimation(int centerX, int centerY, ImpactType impactType, Color customColor) {
         super(resolveDefaultDuration(impactType));
         this.centerX = centerX;
@@ -148,7 +127,6 @@ public class ImpactAnimation extends BaseAnimation {
         }
     }
 
-    /** Trả về thời lượng mặc định theo từng kiểu va chạm. */
     private static long resolveDefaultDuration(ImpactType type) {
         if (type == null) {
             return DURATION_NORMAL;
@@ -169,7 +147,7 @@ public class ImpactAnimation extends BaseAnimation {
     @Override
     protected void onUpdate(float progress) {
         this.progress = Math.max(0.0f, Math.min(1.0f, progress));
-        // Mờ dần về cuối thời gian va chạm
+
         if (this.progress > 0.4f) {
             this.alpha = Math.max(0.0f, (1.0f - this.progress) / 0.6f);
         } else {
@@ -182,11 +160,6 @@ public class ImpactAnimation extends BaseAnimation {
         this.alpha = 0.0f;
     }
 
-    /**
-     * Vẽ hiệu ứng va chạm lên ngữ cảnh đồ họa với trạng thái hoàn toàn cô lập.
-     *
-     * @param g2d ngữ cảnh đồ họa Graphics2D
-     */
     public void render(Graphics2D g2d) {
         if (g2d == null || alpha <= 0.01f || isFinished()) {
             return;
@@ -197,14 +170,12 @@ public class ImpactAnimation extends BaseAnimation {
             float p = progress;
             float eased = 1.0f - (1.0f - p) * (1.0f - p);
 
-            // 1. Vòng sóng xung kích lan rộng
             int ringRadius = Math.max(2, Math.round(4.0f + maxRadius * eased));
             float strokeWidth = Math.max(1.0f, (impactType == ImpactType.CRITICAL ? 3.5f : 2.5f) * (1.0f - p * 0.6f));
             g.setColor(primaryColor);
             g.setStroke(new BasicStroke(strokeWidth));
             g.drawOval(centerX - ringRadius, centerY - ringRadius, ringRadius * 2, ringRadius * 2);
 
-            // 2. Chớp sáng trung tâm (thu nhỏ nhanh trong nửa đầu)
             if (p < 0.55f) {
                 float flashScale = 1.0f - (p / 0.55f);
                 int flashRadius = Math.max(2, Math.round((maxRadius * 0.45f) * flashScale));
@@ -212,7 +183,6 @@ public class ImpactAnimation extends BaseAnimation {
                 g.fillOval(centerX - flashRadius, centerY - flashRadius, flashRadius * 2, flashRadius * 2);
             }
 
-            // 3. Tia lửa hình sao từ tâm
             int rays = (impactType == ImpactType.CRITICAL) ? 8 : 4;
             float rayInner = 3.0f + p * 6.0f;
             float rayOuter = (maxRadius * 0.75f) * (0.4f + 0.6f * eased);
@@ -227,7 +197,6 @@ public class ImpactAnimation extends BaseAnimation {
                 g.drawLine(x1, y1, x2, y2);
             }
 
-            // 4. Hạt mảnh vỡ pixel-art bắn ra xung quanh
             int particleSize = (impactType == ImpactType.CRITICAL) ? 4 : 3;
             g.setColor(primaryColor);
             for (int i = 0; i < particleCount; i++) {

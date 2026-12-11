@@ -6,22 +6,10 @@ import source.application.view.MotionType;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Chuyển đổi chuỗi sự kiện hoạt ảnh chiến đấu thành các hiệu ứng âm thanh (SFX) tương ứng.
- * Đảm bảo tính nhất quán âm thanh: trượt đòn không phát tiếng trúng/chí mạng, chí mạng dùng âm riêng,
- * hấp thụ khiên/hồi máu/buff/debuff/hạ gục phát đúng âm hiệu đặc trưng.
- * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
- */
 public final class AudioMapper {
 
     private AudioMapper() {}
 
-    /**
-     * Ánh xạ danh sách sự kiện hoạt ảnh sang hiệu ứng âm thanh (SFX) tương ứng.
-     *
-     * @param events chuỗi sự kiện hoạt ảnh sinh ra từ kết quả lượt đánh
-     * @param audioService dịch vụ âm thanh nhận lệnh phát SFX
-     */
     public static void playCombatEvents(List<AnimationEvent> events, AudioService audioService) {
         if (events == null || events.isEmpty() || audioService == null) {
             return;
@@ -98,12 +86,10 @@ public final class AudioMapper {
             }
         }
 
-        // 1. Âm thanh hạ gục được ưu tiên phát khi mục tiêu bị tiêu diệt
         if (hasDefeat) {
             audioService.playSfx(SoundType.DEFEAT);
         }
 
-        // 2. Xác định âm thanh đòn đánh: Trượt vs Chí mạng vs Trúng đòn thường vs Chặn bởi khiên
         if (hasMiss) {
             audioService.playSfx(SoundType.MISS);
         } else if (hasCrit) {
@@ -114,7 +100,6 @@ public final class AudioMapper {
             audioService.playSfx(SoundType.SHIELD_ABSORB);
         }
 
-        // 3. Âm thanh hồi phục và hiệu ứng trạng thái
         if (hasHeal) {
             audioService.playSfx(SoundType.HEAL);
         }
@@ -126,7 +111,6 @@ public final class AudioMapper {
         }
     }
 
-    /** Chọn hiệu ứng âm thanh trúng đòn tương ứng với kiểu chuyển động của đòn đánh. */
     private static SoundType resolveHitSound(MotionType motionType) {
         if (motionType == null) {
             return SoundType.MELEE_HIT;

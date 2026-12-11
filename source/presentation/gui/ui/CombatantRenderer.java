@@ -15,19 +15,8 @@ import java.awt.Stroke;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-/**
- * Bộ kết xuất chiến binh (anh hùng và quái vật) trên sàn đấu với nội suy pixel art
- * nearest-neighbor, chọn khung hoạt ảnh, thanh HUD mini trên đầu và bảng tên dưới sàn.
- * Người phụ trách: Thành viên 4 (UI Pixel & Custom Components)
- */
 class CombatantRenderer {
 
-    /**
-     * Tạo bản sao ảnh màu trắng giữ nguyên kênh alpha để làm hiệu ứng chớp sáng khi trúng đòn.
-     *
-     * @param source ảnh sprite gốc
-     * @return ảnh bóng trắng dùng cho hiệu ứng hit flash
-     */
     static BufferedImage createTintedFlashImage(BufferedImage source) {
         if (source == null) {
             return null;
@@ -47,7 +36,6 @@ class CombatantRenderer {
         return tinted;
     }
 
-    /** Chọn khung hoạt ảnh đang hoạt động theo ưu tiên: Death > Hurt > Attack > Idle > Static. */
     private static BufferedImage selectActiveFrame(
             CombatantView combatant,
             BufferedImage staticSprite,
@@ -71,7 +59,6 @@ class CombatantRenderer {
         return staticSprite;
     }
 
-    /** Phủ lớp ảnh bóng trắng hit-flash theo cường độ alpha và khôi phục Composite gốc. */
     private void renderHitFlash(Graphics2D g2d, BufferedImage flashSprite, float alpha,
                                 int x, int y, int w, int h) {
         if (flashSprite == null || alpha <= 0.01f) {
@@ -84,10 +71,6 @@ class CombatantRenderer {
         g2d.setComposite(oldComposite);
     }
 
-    /**
-     * Vẽ sprite anh hùng và quái vật theo kích thước đích riêng biệt, ưu tiên hoạt ảnh
-     * theo thứ tự: Death &gt; Hurt &gt; Attack &gt; Idle &gt; Static, kèm lớp chớp sáng trúng đòn.
-     */
     void renderCombatants(Graphics2D g2d,
                                  CombatantView hero,
                                  CombatantView monster,
@@ -133,9 +116,6 @@ class CombatantRenderer {
         }
     }
 
-    /**
-     * Vẽ thanh HUD mini trên đầu, chỉ báo lượt đánh và bảng tên dưới sàn cho cả hai chiến binh.
-     */
     void renderTurnIndicatorsAndBadges(Graphics2D g2d,
                                              CombatantView hero,
                                              CombatantView monster,
@@ -173,9 +153,6 @@ class CombatantRenderer {
         renderCombatantFloorNameplate(g2d, monster, false, monsterCenterX, groundY, !isGameOver && !isPlayerTurn);
     }
 
-    /**
-     * Vẽ cụm HUD mini trên đầu chiến binh gồm thanh HP, lớp phủ Khiên, thanh Stamina và huy hiệu hiệu ứng.
-     */
     private void renderCombatantOverheadHUD(Graphics2D g2d, CombatantView combatant, int centerX, int topY, boolean isHero) {
         int barWidth = 68;
         int barHeight = 5;
@@ -228,12 +205,9 @@ class CombatantRenderer {
                 g2d.setColor(Theme.getEffectColor(eff != null ? eff.getType() : null));
                 g2d.fillRect(px, pipY, pipSize, pipSize);
             }
-        }    
+        }
     }
 
-    /**
-     * Định dạng nhãn tên hiển thị trên bảng tên sàn đấu của quái vật.
-     */
     private static String formatMonsterPlate(CombatantView monster) {
         if (monster == null) {
             return "";
@@ -245,9 +219,6 @@ class CombatantRenderer {
         return monster.getName() != null ? monster.getName() : "";
     }
 
-    /**
-     * Vẽ bảng tên bo tròn căn giữa dưới chân chiến binh trên mặt sàn đấu.
-     */
     private void renderCombatantFloorNameplate(Graphics2D g2d, CombatantView combatant, boolean isHero, int centerX, int groundY, boolean isActiveTurn) {
         if (combatant == null) {
             return;
@@ -280,9 +251,6 @@ class CombatantRenderer {
         drawCenteredString(g2d, name, centerX, boxY + ((boxH + fm.getAscent() - fm.getDescent()) / 2));
     }
 
-    /**
-     * Vẽ chuỗi văn bản căn giữa theo tọa độ ngang {@code centerX}.
-     */
     private void drawCenteredString(Graphics2D g2d, String text, int centerX, int y) {
          if (text == null || text.isEmpty()) {
             return;

@@ -4,23 +4,10 @@ import java.util.List;
 import source.domain.calculator.DamageResult;
 import source.domain.entity.character.Character;
 
-/**
- * Dịch vụ tiện ích định dạng các thông điệp phản hồi chiến đấu cho hiệu ứng đầu lượt,
- * kết quả hành động, chi tiết sát thương, hồi phục hỗ trợ và hiệu ứng trạng thái
- * thành danh sách chuỗi cho {@link TurnReport}.
- * Người phụ trách: Thành viên 2 (Combat Engine & AI Quái vật)
- */
 final class CombatFormatter {
 
     private CombatFormatter() {}
 
-    /**
-     * Định dạng các nhịp sát thương DoT và hiệu ứng hết hạn ở đầu lượt vào danh sách thông điệp.
-     *
-     * @param character chiến binh đang ở đầu lượt
-     * @param turnStartResult kết quả xử lý hiệu ứng đầu lượt
-     * @param messages danh sách nhận các chuỗi thông điệp
-     */
     static void formatTurnStartEffects(
             Character character,
             EffectService.TurnStartResult turnStartResult,
@@ -39,14 +26,7 @@ final class CombatFormatter {
             messages.add(character.getName() + "'s " + effectName + " has expired.");
         }
     }
-    /**
-     * Định dạng thông báo trượt, chi tiết sát thương, hồi phục hỗ trợ và trạng thái HP/STA vào danh sách.
-     *
-     * @param attacker nhân vật thực hiện kỹ năng
-     * @param target nhân vật mục tiêu
-     * @param actionResult kết quả thực thi kỹ năng
-     * @param messages danh sách nhận thông điệp
-     */ 
+
     static void formatActionResult(
             Character attacker,
             Character target,
@@ -61,10 +41,6 @@ final class CombatFormatter {
         formatSupportDetails(attacker, actionResult, messages);
     }
 
-    /**
-     * Định dạng ưu/nhược thế nguyên tố, sát thương gây ra, chí mạng, nội tại kích hoạt,
-     * hấp thụ khiên, sát thương vào máu, hút máu và HP còn lại của mục tiêu.
-     */
     private static void formatDamageDetails(
             Character attacker,
             Character target,
@@ -84,9 +60,6 @@ final class CombatFormatter {
         messages.add(target.getName() + " has " + targetHpRemaining + " HP remaining.");
     }
 
-    /** 
-     * Định dạng thông tin hi sinh máu, hồi máu, hồi thể lực và thanh tẩy hiệu ứng xấu.
-     */
     private static void formatSupportDetails(
             Character attacker,
             ActionService.ActionResult actionResult,
@@ -97,12 +70,6 @@ final class CombatFormatter {
         if (actionResult.getCleansedEffects() > 0) messages.add(attacker.getName() + " cleanses " + actionResult.getCleansedEffects() + " negative effects.");
     }
 
-    /**
-     * Định dạng thông báo áp dụng hiệu ứng trạng thái hoặc kháng hiệu ứng thành công vào danh sách thông điệp.
-     *
-     * @param appliedEffect kết quả áp dụng hiệu ứng
-     * @param messages danh sách nhận dòng thông điệp
-     */
     static void formatAppliedEffect(
             EffectService.AppliedEffect appliedEffect,
             List<String> messages) {

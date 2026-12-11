@@ -32,108 +32,64 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-/**
- * Khung vẽ sàn đấu pixel art 2D hiển thị anh hùng và quái vật đối đầu trên nền hầm ngục,
- * điều phối hoạt ảnh đòn đánh, đạn bay, hạt va chạm và chữ sát thương nổi mà không đọc đĩa khi vẽ.
- * Người phụ trách: Thành viên 4 (UI Pixel & Custom Components)
- */
 @SuppressWarnings("this-escape")
 public final class StageCanvas extends JPanel implements AnimationStage {
     private static final long serialVersionUID = 1L;
 
-    /** Chiều cao sàn đấu mặc định (pixel). */
     private static final int DEFAULT_STAGE_HEIGHT = 180;
-    /** Chiều cao sàn đấu tối thiểu (pixel). */
+
     private static final int MIN_STAGE_HEIGHT = 140;
-    /** Kích thước chuẩn của mỗi khung sprite (pixel). */
+
     private static final int SPRITE_SIZE = 72;
 
-    /** Hệ số phóng đại hiển thị của anh hùng. */
     private static final double DISPLAY_SCALE_HERO = 1.65;
-    /** Hệ số phóng đại hiển thị của quái thường. */
+
     private static final double DISPLAY_SCALE_NORMAL = 1.65;
-    /** Hệ số phóng đại hiển thị của quái trùm (Boss). */
+
     private static final double DISPLAY_SCALE_BOSS = 1.90;
 
-    // =========================================================================
-    // Hằng số cấu hình thời lượng hoạt ảnh chiến đấu
-    // =========================================================================
-
-    /** Thời lượng bay của đạn tầm xa (mili-giây). */
     private static final long DEFAULT_PROJECTILE_DURATION_MS = 338L;
 
-    /** Thời lượng lao tới cận chiến (mili-giây). */
     private static final long DEFAULT_MELEE_LUNGE_DURATION_MS = 280L;
 
-    /** Độ trễ tính tới điểm chạm đòn cận chiến ở đỉnh lao tới (mili-giây). */
     private static final long DEFAULT_MELEE_IMPACT_DELAY_MS = 140L;
 
-    /** Thời lượng vòng xung lượng tự cường hóa / hồi máu (mili-giây). */
     private static final long DEFAULT_BUFF_PULSE_DURATION_MS = 330L;
 
-    /** Độ trễ điểm nổ hiệu ứng tự cường hóa / hồi máu (mili-giây). */
     private static final long DEFAULT_BUFF_IMPACT_DELAY_MS = 190L;
 
-    /** Thời lượng vòng tụ phép trước khi phóng chưởng (mili-giây). */
     private static final long DEFAULT_CASTING_PULSE_DURATION_MS = 200L;
 
-    /** Độ trễ trước khi phóng đạn phép trong chuyển động niệm chú (mili-giây). */
     private static final long DEFAULT_CASTING_LAUNCH_DELAY_MS = 96L;
 
-    /** Thời lượng bay của đạn phép sau khi niệm chú (mili-giây). */
     private static final long DEFAULT_CASTING_PROJECTILE_DURATION_MS = 104L;
 
-    /** Thời lượng chớp trắng khi mục tiêu trúng đòn (mili-giây). */
     private static final long DEFAULT_HIT_FLASH_DURATION_MS = 190L;
 
-    /** Thời lượng chớp trắng khi mục tiêu chịu sát thương theo lượt DoT (mili-giây). */
     private static final long DEFAULT_DOT_FLASH_DURATION_MS = 140L;
 
-    /** Thời lượng rung màn hình khi nổ chí mạng hoặc đòn đánh mạnh (mili-giây). */
     private static final long DEFAULT_SCREEN_SHAKE_DURATION_MS = 260L;
 
-    /** Thời lượng hiển thị chữ sát thương / hồi phục nổi (mili-giây). */
     private static final long DEFAULT_FLOATING_TEXT_DURATION_MS = 950L;
 
-    /** Độ trễ chờ hoàn tất nhịp rút máu DoT đầu lượt (mili-giây). */
     private static final long DEFAULT_DOT_SETTLE_DELAY_MS = 235L;
 
-    // =========================================================================
-    // Tiện ích tính khung bao chiến binh & tọa độ đường đạn
-    // =========================================================================
-
-    /**
-     * Trả về hình chữ nhật bao quanh sprite anh hùng trên sàn đấu hiện tại.
-     */
     private Rectangle getHeroSpriteBounds() {
         return StageGeometry.calculateHeroSpriteBounds(getWidth(), getHeight(), heroOffsetX, SPRITE_SIZE);
     }
 
-    /**
-     * Trả về hình chữ nhật bao quanh sprite quái vật trên sàn đấu hiện tại.
-     */
     private Rectangle getMonsterSpriteBounds() {
         return StageGeometry.calculateMonsterSpriteBounds(getWidth(), getHeight(), monsterOffsetX, SPRITE_SIZE);
     }
 
-    /**
-     * Tính tọa độ điểm xuất phát của đạn (x, y) dựa trên khung bao và hệ nghề của người tấn công.
-     */
     private Point calculateProjectileLaunchPoint(boolean isHeroAttacker, String attackerClass) {
         return StageGeometry.calculateProjectileLaunchPoint(getHeroSpriteBounds(), getMonsterSpriteBounds(), isHeroAttacker, attackerClass);
     }
 
-    /**
-     * Tính tọa độ điểm va chạm mục tiêu (x, y) tại tâm thân của chiến binh bị tấn công.
-     */
     private Point calculateProjectileTargetPoint(boolean isHeroAttacker) {
         return StageGeometry.calculateProjectileTargetPoint(getHeroSpriteBounds(), getMonsterSpriteBounds(), isHeroAttacker);
     }
 
-    /**
-     * Kiểm tra hành động phóng đạn có sử dụng kiểu mũi tên bay vòng cung ({@code ARROW}) hay không,
-     * hỗ trợ truyền tên kỹ năng dự phòng.
-     */
     private static boolean isArrowProjectile(String attackerClass, source.domain.entity.skill.Skill skill, String fallbackSkillName) {
         if (skill != null && skill.isMagicDamage()) {
             return false;
@@ -157,32 +113,26 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         return false;
     }
 
-    /**
-     * Phân giải kiểu hình ảnh đạn bay từ lớp nhân vật, kỹ năng và tên kỹ năng dự phòng.
-     */
     private static ProjectileAnimation.ProjectileStyle resolveProjectileStyle(String attackerClass, source.domain.entity.skill.Skill skill, String fallbackSkillName) {
         return isArrowProjectile(attackerClass, skill, fallbackSkillName)
                 ? ProjectileAnimation.ProjectileStyle.ARROW
                 : ProjectileAnimation.ProjectileStyle.FIREBALL;
     }
 
-    /** Màu đỉnh phông nền mặc định của sàn đấu. */
     private static final Color STAGE_BG_TOP = BackdropRenderer.STAGE_BG_TOP;
 
-    /** Dữ liệu hiển thị hiện tại của anh hùng. */
     private transient CombatantView hero;
-    /** Dữ liệu hiển thị hiện tại của quái vật. */
+
     private transient CombatantView monster;
-    /** Số thứ tự tầng hầm ngục hiện tại. */
+
     private int floorNumber = 1;
-    /** Cờ báo đang ở lượt của người chơi. */
+
     private boolean isPlayerTurn = true;
-    /** Cờ báo trận đấu đã kết thúc. */
+
     private boolean isGameOver = false;
-    /** Loại hầm ngục phe phái đang chọn. */
+
     private source.application.dungeon.FloorCatalog.DungeonType dungeonType;
 
-    // Bộ đệm ảnh sprite giúp paintComponent không bao giờ đọc đĩa trực tiếp
     private transient BufferedImage heroSprite;
     private transient BufferedImage monsterSprite;
     private transient BufferedImage backgroundSprite;
@@ -191,7 +141,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
     private String cachedHeroKey = "";
     private String cachedMonsterKey = "";
 
-    // Hoạt ảnh khung hình (Idle, Attack, Hurt, Death)
     private transient FrameAnimation heroIdleAnimation;
     private transient FrameAnimation monsterIdleAnimation;
     private transient FrameAnimation heroAttackAnimation;
@@ -201,7 +150,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
     private transient FrameAnimation monsterHurtAnimation;
     private transient FrameAnimation monsterDeathAnimation;
 
-    // Độ lệch tọa độ động và độ mờ chớp sáng khi diễn hoạt
     private int shakeOffsetX = 0;
     private int shakeOffsetY = 0;
     private int heroOffsetX = 0;
@@ -209,25 +157,20 @@ public final class StageCanvas extends JPanel implements AnimationStage {
     private float heroFlashAlpha = 0.0f;
     private float monsterFlashAlpha = 0.0f;
 
-    /** Danh sách các chữ sát thương/hồi phục nổi đang hoạt động. */
     private final transient List<FloatingText> activeFloatingTexts = new CopyOnWriteArrayList<>();
-    /** Danh sách các đường đạn đang bay. */
+
     private final transient List<ProjectileAnimation> activeProjectiles = new CopyOnWriteArrayList<>();
-    /** Danh sách các vòng xung lượng niệm chú đang phát sáng. */
+
     private final transient List<PulseAnimation> activeCastingPulses = new CopyOnWriteArrayList<>();
-    /** Danh sách các vụ nổ hạt va chạm đang hiển thị. */
+
     private final transient List<ImpactAnimation> activeImpactEffects = new CopyOnWriteArrayList<>();
 
-    /** Bộ quản lý vòng lặp hoạt ảnh của sàn đấu. */
     private final transient AnimationManager animationManager = new AnimationManager(this);
-    /** Bộ vẽ môi trường phông nền và sàn đá. */
+
     private final transient BackdropRenderer environmentRenderer = new BackdropRenderer();
-    /** Bộ vẽ sprite chiến binh, thanh HUD mini và bảng tên. */
+
     private final transient CombatantRenderer combatantRenderer = new CombatantRenderer();
 
-    /**
-     * Khởi tạo khung vẽ sàn đấu với kích thước và đường viền mặc định.
-     */
     public StageCanvas() {
         setPreferredSize(new Dimension(800, DEFAULT_STAGE_HEIGHT));
         setMinimumSize(new Dimension(400, MIN_STAGE_HEIGHT));
@@ -237,9 +180,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
                 BorderFactory.createEmptyBorder(2, 2, 2, 2)));
     }
 
-    /**
-     * Cập nhật trạng thái chiến binh và lượt đấu trên sàn, đồng bộ lại bộ đệm sprite và vẽ lại.
-     */
     public void updateState(CombatantView hero, CombatantView monster, int floorNumber, boolean isPlayerTurn, boolean isGameOver) {
         this.hero = hero;
         this.monster = monster;
@@ -253,9 +193,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         repaint();
     }
 
-    /**
-     * Thiết lập loại hầm ngục phe phái để đổi chủ đề phông nền sàn đấu.
-     */
     public void setDungeonType(source.application.dungeon.FloorCatalog.DungeonType dungeonType) {
         this.dungeonType = dungeonType;
         if (environmentRenderer != null) {
@@ -264,13 +201,11 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         repaint();
     }
 
-    /** Đồng bộ ảnh tĩnh và hoạt ảnh khung hình khi chiến binh thay đổi hoặc vừa gục ngã. */
     private void syncSprites() {
         if (backgroundSprite == null) {
             backgroundSprite = AssetRegistry.getImage("assets/backgrounds/dungeon_stage.png");
         }
 
-        // Đồng bộ Anh hùng
         String heroKey = (hero != null) ? (hero.getClassName() + ":" + hero.getName()) : "none";
         if (!heroKey.equals(cachedHeroKey) || heroSprite == null) {
             cachedHeroKey = heroKey;
@@ -298,7 +233,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
             }
         }
 
-        // Đồng bộ Quái vật
         String monsterKey = (monster != null)
                 ? (monster.getTypeIdentifier() + ":" + monster.getName() + ":" + monster.isBoss())
                 : "none";
@@ -329,12 +263,10 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /** Tạo ảnh bóng trắng từ sprite nguồn để làm hiệu ứng chớp sáng khi trúng đòn. */
     private static BufferedImage createTintedFlashImage(BufferedImage source) {
         return CombatantRenderer.createTintedFlashImage(source);
     }
 
-    /** Tải ảnh sprite từ bộ đệm hoặc sinh hình đại diện theo màu chủ đề nếu thiếu tệp. */
     private BufferedImage loadOrFallbackSprite(String path, boolean isHero, CombatantView combatant) {
         BufferedImage img = AssetRegistry.getImage(path);
         if (img != null && AssetRegistry.isCached(path)) {
@@ -420,23 +352,19 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /** Vẽ phông nền sàn đấu qua {@link BackdropRenderer}. */
     private void renderBackground(Graphics2D g2d, int w, int groundY) {
         environmentRenderer.renderBackground(g2d, w, groundY, backgroundSprite);
     }
 
-    /** Vẽ mặt sàn đá qua {@link BackdropRenderer}. */
     private void renderFloor(Graphics2D g2d, int w, int h, int groundY) {
         environmentRenderer.renderFloor(g2d, w, h, groundY);
     }
 
-    /** Vẽ chỉ báo lượt, thanh HUD trên đầu và bảng tên qua {@link CombatantRenderer}. */
     private void renderTurnIndicatorsAndBadges(Graphics2D g2d, int heroCenterX, int monsterCenterX,
                                                int heroY, int monsterY, int groundY) {
         combatantRenderer.renderTurnIndicatorsAndBadges(g2d, hero, monster, isGameOver, isPlayerTurn, heroCenterX, monsterCenterX, heroY, monsterY, groundY);
     }
 
-    /** Vẽ và dọn dẹp các vòng xung lượng niệm chú đã kết thúc. */
     private void renderCastingPulses(Graphics2D g2d, int heroCx, int monsterCx, int cy) {
         for (PulseAnimation pulse : activeCastingPulses) {
             if (!pulse.isFinished()) {
@@ -447,7 +375,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         activeCastingPulses.removeIf(PulseAnimation::isFinished);
     }
 
-    /** Vẽ và dọn dẹp các đường đạn đã bay tới đích. */
     private void renderProjectiles(Graphics2D g2d) {
         for (ProjectileAnimation proj : activeProjectiles) {
             if (!proj.isFinished()) {
@@ -457,7 +384,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         activeProjectiles.removeIf(ProjectileAnimation::isFinished);
     }
 
-    /** Vẽ và dọn dẹp các hiệu ứng nổ va chạm đã kết thúc. */
     private void renderImpactEffects(Graphics2D g2d) {
         for (ImpactAnimation effect : activeImpactEffects) {
             if (!effect.isFinished()) {
@@ -467,7 +393,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         activeImpactEffects.removeIf(ImpactAnimation::isFinished);
     }
 
-    /** Vẽ và dọn dẹp các chữ nổi đã hết thời gian hiển thị. */
     private void renderFloatingTexts(Graphics2D g2d) {
         for (FloatingText ft : activeFloatingTexts) {
             if (!ft.isFinished()) {
@@ -477,19 +402,16 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         activeFloatingTexts.removeIf(FloatingText::isFinished);
     }
 
-    /** Sinh hiệu ứng nổ va chạm tại tọa độ cho trước với màu mặc định của loại va chạm. */
     private void spawnImpactEffect(int x, int y, ImpactAnimation.ImpactType type) {
         spawnImpactEffect(x, y, type, null);
     }
 
-    /** Sinh hiệu ứng nổ va chạm tại tọa độ cho trước với màu tùy chỉnh. */
     private void spawnImpactEffect(int x, int y, ImpactAnimation.ImpactType type, Color customColor) {
         ImpactAnimation effect = new ImpactAnimation(x, y, type, customColor);
         activeImpactEffects.add(effect);
         animationManager.addAnimation(effect);
     }
 
-    /** Sinh hiệu ứng nổ va chạm theo nguyên tố kỹ năng và trạng thái chí mạng. */
     private void spawnImpactEffect(int x, int y, Elemental element, boolean isCrit) {
         ImpactAnimation.ImpactType type = isCrit
                 ? ImpactAnimation.ImpactType.CRITICAL
@@ -500,9 +422,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         spawnImpactEffect(x, y, type, color);
     }
 
-    /**
-     * Thực thi chuyển động ra đòn dựa trên sự kiện hành động và báo cáo lượt.
-     */
     @Override
     public void playActionMotion(
             AnimationEvent actionEvent,
@@ -625,9 +544,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /**
-     * Thực thi phản ứng trúng đòn cho danh sách sự kiện va chạm kèm thông tin báo cáo lượt.
-     */
     @Override
     public void playImpactEvents(List<AnimationEvent> impactEvents, TurnReport report) {
         if (impactEvents == null || impactEvents.isEmpty()) {
@@ -729,14 +645,11 @@ public final class StageCanvas extends JPanel implements AnimationStage {
                     stackIndex++;
                 }
                 case DEFEAT -> syncSprites();
-                default -> { /* ACTION_NAME / EFFECT_TICK xử lý ở giai đoạn riêng */ }
+                default -> {  }
             }
         }
     }
 
-    /**
-     * Thực thi phản ứng rút máu theo lượt (DoT) đầu lượt trên mục tiêu.
-     */
     @Override
     public void playDotTick(AnimationEvent dotEvent, Runnable onComplete) {
         if (dotEvent == null) {
@@ -778,7 +691,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /** Tìm kỹ năng tương ứng với tên người hành động trong báo cáo lượt. */
     private Skill findSkillForAction(TurnReport report, String attackerName) {
         if (report != null && report.getActionRecords() != null) {
             for (TurnReport.ActionRecord r : report.getActionRecords()) {
@@ -793,7 +705,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         return null;
     }
 
-    /** Tra cứu nguyên tố của kỹ năng gây ra sự kiện hoạt ảnh. */
     private Elemental resolveEventElement(AnimationEvent event, TurnReport report) {
         if (event != null && report != null) {
             Skill skill = findSkillForAction(report, event.getSourceName());
@@ -804,7 +715,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         return null;
     }
 
-    /** Phân giải màu vòng xung lượng niệm chú theo nguyên tố kỹ năng. */
     private Color resolvePulseColor(Elemental element) {
         if (element == null) {
             return Theme.SAPPHIRE;
@@ -821,14 +731,10 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         };
     }
 
-    /**
-     * Trả về bộ quản lý hoạt ảnh đang điều phối khung vẽ này.
-     */
     public AnimationManager getAnimationManager() {
         return animationManager;
     }
 
-    /** Kích hoạt hoạt ảnh khung hình tấn công của anh hùng. */
     private void triggerHeroAttack() {
         if (hero == null) {
             return;
@@ -844,7 +750,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /** Kích hoạt hoạt ảnh khung hình trúng đòn của anh hùng. */
     private void triggerHeroHurt() {
         if (hero == null) {
             return;
@@ -860,7 +765,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /** Kích hoạt hoạt ảnh khung hình tấn công của quái vật. */
     private void triggerMonsterAttack() {
         if (monster == null) {
             return;
@@ -876,7 +780,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /** Kích hoạt hoạt ảnh khung hình trúng đòn của quái vật. */
     private void triggerMonsterHurt() {
         if (monster == null) {
             return;
@@ -892,9 +795,6 @@ public final class StageCanvas extends JPanel implements AnimationStage {
         }
     }
 
-    /**
-     * Hủy toàn bộ hoạt ảnh đang chạy và đặt lại trạng thái dịch chuyển của sàn đấu.
-     */
     public void clearAnimations() {
         animationManager.cancelAll();
         heroIdleAnimation = null;

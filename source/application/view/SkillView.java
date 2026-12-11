@@ -9,11 +9,6 @@ import source.domain.entity.skill.SkillMods;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Mô hình hiển thị bất biến biểu diễn một ô kỹ năng cho nút hành động chiến đấu,
- * chú giải công cụ (tooltip) và bảng chọn kỹ năng tương tác.
- * Người phụ trách: Thành viên 1 (Data Architect & Project Coordinator)
- */
 public final class SkillView {
     private final int slotIndex;
     private final String name;
@@ -64,9 +59,6 @@ public final class SkillView {
         this.passiveModsText = passiveModsText == null ? "—" : passiveModsText;
     }
 
-    /**
-     * Tạo đối tượng {@link SkillView} bằng cách trích xuất và định dạng toàn bộ thông tin từ {@link Skill}.
-     */
     public static SkillView fromSkill(
             int slotIndex,
             Skill skill,
@@ -189,77 +181,62 @@ public final class SkillView {
                 passiveMods);
     }
 
-    /** Trả về tên kỹ năng. */
     public String getName() {
         return name;
     }
 
-    /** Trả về nguyên tố của kỹ năng. */
     public Elemental getElement() {
         return element;
     }
 
-    /** Trả về chi phí thể lực (STA). */
     public int getStaCost() {
         return staCost;
     }
 
-    /** Kiểm tra xem kỹ năng có giới hạn dùng 1 lần mỗi trận hay không. */
     public boolean isOncePerBattle() {
         return isOncePerBattle;
     }
 
-    /** Kiểm tra xem kỹ năng hiện có thể bấm sử dụng hay không. */
     public boolean canUse() {
         return canUse;
     }
 
-    /** Trả về lý do kỹ năng bị khóa (nếu không thể sử dụng). */
     public String getLockReason() {
         return lockReason;
     }
 
-    /** Kiểm tra xem đây có phải kỹ năng phép thuật hay không. */
     public boolean isMagic() {
         return isMagic;
     }
 
-    /** Kiểm tra xem kỹ năng có tự nhắm vào bản thân hay không. */
     public boolean isSelfTarget() {
         return isSelfTarget;
     }
 
-    /** Trả về nhãn phân loại kỹ năng (Basic Attack, Regular Skill, Ultimate [1x]). */
     public String getCategoryLabel() {
         return categoryLabel;
     }
 
-    /** Trả về chuỗi công thức sức mạnh hiển thị trên bảng kỹ năng. */
     public String getPowerFormulaText() {
         return powerFormulaText;
     }
 
-    /** Trả về lượng sát thương ước tính dựa trên chỉ số hiện tại của anh hùng. */
     public int getEstimatedDamage() {
         return estimatedDamage;
     }
 
-    /** Trả về chuỗi tóm tắt hiệu ứng trạng thái đi kèm. */
     public String getEffectSummaryText() {
         return effectSummaryText;
     }
 
-    /** Trả về chuỗi tóm tắt các hệ số nội tại đặc biệt ({@link SkillMods}). */
     public String getPassiveModsText() {
         return passiveModsText;
     }
 
-    /** Trả về nhãn kiểu tác động (Self / Buff, Magic Attack, Physical Attack). */
     public String getTypeLabel() {
         return isSelfTarget ? "Self / Buff" : (isMagic ? "Magic Attack" : "Physical Attack");
     }
 
-    /** Trả về nhãn bậc kỹ năng viết hoa. */
     public String getTierLabel() {
         return isOncePerBattle ? "[ULTIMATE 1x]" : (slotIndex == 0 ? "[BASIC]" : "[REGULAR]");
     }

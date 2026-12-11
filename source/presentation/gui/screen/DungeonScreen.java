@@ -28,30 +28,24 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 
-/**
- * Màn hình cho phép người chơi chọn một trong 4 hầm ngục phe phái để bắt đầu chuyến thám hiểm.
- * Hỗ trợ nhấp chuột trực tiếp trên thẻ hầm ngục hoặc nhấp đúp để tiến vào nhanh.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class DungeonScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng điều phối trò chơi trung tâm. */
+
     private transient GameFlow gameFlow;
-    /** Nhãn tóm tắt thông tin nhân vật anh hùng ở đầu màn hình. */
+
     private JLabel heroSummaryLabel;
-    /** Nút xác nhận bước vào hầm ngục đã chọn. */
+
     private JButton enterButton;
-    /** Loại hầm ngục đang được chọn hiện tại. */
+
     private FloorCatalog.DungeonType selectedType = FloorCatalog.DungeonType.UNDEAD_CRYPT;
-    /** Mảng 4 thẻ hiển thị hầm ngục phe phái. */
+
     private final JPanel[] dungeonCards = new JPanel[4];
-    /** Mảng 4 nút chọn trên các thẻ hầm ngục. */
+
     private final JButton[] selectButtons = new JButton[4];
-    /** Màu chủ đề đặc trưng cho từng hầm ngục phe phái. */
+
     private final Color[] factionColors = {
             Theme.FACTION_UNDEAD,
             Theme.FACTION_ORC,
@@ -59,12 +53,6 @@ class DungeonScreen extends Screen {
             Theme.FACTION_CITADEL
     };
 
-    /**
-     * Khởi tạo màn hình chọn hầm ngục phe phái.
-     *
-     * @param screenManager bộ quản lý màn hình
-     * @param gameFlow luồng trò chơi
-     */
     DungeonScreen(ScreenManager screenManager, GameFlow gameFlow) {
         this.screenManager = screenManager;
         this.gameFlow = gameFlow;
@@ -138,13 +126,11 @@ class DungeonScreen extends Screen {
         updateCardHighlights();
     }
 
-    /** Đặt hầm ngục đang chọn và cập nhật hiệu ứng nổi bật trên thẻ. */
     private void selectDungeon(FloorCatalog.DungeonType type) {
         this.selectedType = type;
         updateCardHighlights();
     }
 
-    /** Bắt đầu chuyến thám hiểm hầm ngục đã chọn và chuyển tới màn hình chọn kỹ năng. */
     private void enterExpedition() {
         if (!enterButton.isEnabled()) {
             return;
@@ -154,7 +140,6 @@ class DungeonScreen extends Screen {
         this.screenManager.showSkillSelect(dungeonFlow, false);
     }
 
-    /** Ánh xạ loại hầm ngục sang ID ảnh UI tương ứng trong manifest. */
     private static String getDungeonAssetId(FloorCatalog.DungeonType type) {
         return switch (type) {
             case UNDEAD_CRYPT -> "card_dungeon_undead";
@@ -164,7 +149,6 @@ class DungeonScreen extends Screen {
         };
     }
 
-    /** Tạo thẻ hiển thị thông tin, danh sách quái, trùm cuối và phần thưởng EXP của một hầm ngục. */
     private JPanel createDungeonCard(
             int index,
             FloorCatalog.DungeonType type,
@@ -231,7 +215,6 @@ class DungeonScreen extends Screen {
         return card;
     }
 
-    /** Đính kèm bộ lắng nghe nhấp chuột đệ quy cho toàn bộ thành phần con trên thẻ (trừ nút bấm). */
     private void attachCardClickListener(Component comp, MouseAdapter handler) {
         if (comp instanceof JButton) {
             return;
@@ -245,7 +228,6 @@ class DungeonScreen extends Screen {
         }
     }
 
-    /** Cập nhật viền sáng và trạng thái nút bấm theo thẻ hầm ngục đang được chọn. */
     private void updateCardHighlights() {
         FloorCatalog.DungeonType[] types = FloorCatalog.DungeonType.values();
         for (int i = 0; i < types.length; i++) {

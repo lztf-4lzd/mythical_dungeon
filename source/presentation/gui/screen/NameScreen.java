@@ -16,31 +16,20 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 
-/**
- * Màn hình cho phép người chơi nhập và kiểm tra tính hợp lệ của tên nhân vật anh hùng.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class NameScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng điều phối trò chơi trung tâm. */
+
     private transient GameFlow gameFlow;
-    /** Ô văn bản nhập tên nhân vật. */
+
     private JTextField nameField;
-    /** Nhãn hiển thị thông báo lỗi khi tên không hợp lệ. */
+
     private JLabel errorLabel;
-    /** Nút xác nhận chuyển sang bước tiếp theo. */
+
     private JButton nextButton;
 
-    /**
-     * Khởi tạo màn hình nhập tên nhân vật.
-     *
-     * @param screenManager bộ quản lý màn hình
-     * @param gameFlow luồng trò chơi
-     */
     NameScreen(ScreenManager screenManager, GameFlow gameFlow) {
         this.screenManager = screenManager;
         this.gameFlow = gameFlow;
@@ -101,7 +90,6 @@ class NameScreen extends Screen {
         add(Box.createVerticalGlue());
     }
 
-    /** Kiểm tra tên đã nhập và chuyển sang màn hình chọn lớp nhân vật nếu hợp lệ. */
     private void handleSubmit() {
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
@@ -118,7 +106,7 @@ class NameScreen extends Screen {
             errorLabel.setText(e.getMessage() != null ? e.getMessage() : "Invalid hero name.");
             nextButton.setEnabled(true);
         } catch (Exception e) {
-            e.printStackTrace(); // In lỗi thật ra Terminal để kiểm tra
+            e.printStackTrace();
             errorLabel.setText("Error: " + e.getClass().getSimpleName());
             nextButton.setEnabled(true);
         }

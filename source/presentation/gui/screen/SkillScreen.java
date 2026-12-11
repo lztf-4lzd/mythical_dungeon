@@ -35,37 +35,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Màn hình chọn kỹ năng tương tác hiển thị thanh trang bị 5 ô kỹ năng,
- * bảng danh sách kỹ năng 7 cột ({@link JTable}) và khung tra cứu chi tiết cơ chế kỹ năng.
- * Người phụ trách: Thành viên 5 (Hệ thống Hoạt ảnh Animation & Màn hình Game)
- */
 @SuppressWarnings("this-escape")
 class SkillScreen extends Screen {
     private static final long serialVersionUID = 1L;
 
-    /** Bộ quản lý điều hướng màn hình. */
     private transient ScreenManager screenManager;
-    /** Luồng điều phối trò chơi trung tâm. */
+
     private transient GameFlow gameFlow;
-    /** Luồng hầm ngục hiện hành. */
+
     private transient DungeonFlow dungeonFlow;
-    /** Cờ xác định đang chọn kỹ năng tại điểm nghỉ lửa trại hay đầu chuyến thám hiểm. */
+
     private boolean isCampfire;
 
-    // Thành phần phần đầu (Header)
     private JLabel titleLabel;
     private JLabel statusCounterLabel;
     private final JLabel[] loadoutSlotLabels = new JLabel[GameConstants.HERO_BATTLE_SKILLS];
     private final JPanel[] loadoutSlotPanels = new JPanel[GameConstants.HERO_BATTLE_SKILLS];
 
-    // Thành phần bảng kỹ năng ở giữa
     private JTable skillTable;
     private SkillTableModel tableModel;
     private final transient List<Skill> availablePool = new ArrayList<>();
     private final transient List<SkillView> poolViews = new ArrayList<>();
 
-    // Thành phần khung chi tiết và chân trang (Inspector & Footer)
     private JLabel inspectorHeaderLabel;
     private JLabel inspectorDetailsLabel;
     private JLabel errorLabel;
@@ -73,12 +64,6 @@ class SkillScreen extends Screen {
     private JButton keepCurrentButton;
     private JButton equipButton;
 
-    /**
-     * Khởi tạo màn hình chọn bộ kỹ năng cho anh hùng.
-     *
-     * @param screenManager bộ quản lý màn hình
-     * @param gameFlow luồng trò chơi
-     */
     SkillScreen(ScreenManager screenManager, GameFlow gameFlow) {
         this.screenManager = screenManager;
         this.gameFlow = gameFlow;
@@ -87,9 +72,6 @@ class SkillScreen extends Screen {
         setLayout(new BorderLayout(0, 10));
         setBorder(new EmptyBorder(16, 24, 16, 24));
 
-        // =========================================================================
-        // 1. Header: Tiêu đề, bộ đếm và thanh 5 ô trang bị kỹ năng
-        // =========================================================================
         JPanel headerPanel = new JPanel();
         headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
         headerPanel.setOpaque(false);
@@ -129,9 +111,6 @@ class SkillScreen extends Screen {
         headerPanel.add(slotsPanel);
         add(headerPanel, BorderLayout.NORTH);
 
-        // =========================================================================
-        // 2. Center: Bảng kỹ năng 7 cột
-        // =========================================================================
         tableModel = new SkillTableModel();
         skillTable = new JTable(tableModel);
         skillTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -160,9 +139,6 @@ class SkillScreen extends Screen {
         scrollPane.getViewport().setBackground(Theme.BG_CARD_NORMAL);
         add(scrollPane, BorderLayout.CENTER);
 
-        // =========================================================================
-        // 3. Bottom: Khung Inspector & thanh nút bấm Footer
-        // =========================================================================
         JPanel bottomPanel = new JPanel(new BorderLayout(0, 8));
         bottomPanel.setOpaque(false);
 
@@ -219,12 +195,6 @@ class SkillScreen extends Screen {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    /**
-     * Thiết lập luồng hầm ngục và cờ lửa trại trước khi mở màn hình chọn kỹ năng.
-     *
-     * @param dungeonFlow luồng hầm ngục hiện hành
-     * @param isCampfire {@code true} nếu mở tại điểm nghỉ lửa trại sau trận thứ 3
-     */
     void setup(DungeonFlow dungeonFlow, boolean isCampfire) {
         this.dungeonFlow = dungeonFlow;
         this.isCampfire = isCampfire;
@@ -272,7 +242,6 @@ class SkillScreen extends Screen {
         updateInspector(poolViews.isEmpty() ? -1 : 0);
     }
 
-    /** Kiểm tra danh sách kỹ năng có chứa kỹ năng trùng khớp (theo tên chuẩn hóa) hay không. */
     private boolean containsMatchingSkill(List<Skill> skills, Skill target) {
         if (skills == null || target == null) {
             return false;
@@ -285,7 +254,6 @@ class SkillScreen extends Screen {
         return false;
     }
 
-    /** So sánh hai đối tượng Skill theo tham chiếu hoặc tên đã chuẩn hóa (không phân biệt hoa thường). */
     private boolean isSameSkill(Skill a, Skill b) {
         if (a == b) {
             return true;
@@ -297,7 +265,6 @@ class SkillScreen extends Screen {
                 .equals(b.getName().trim().toLowerCase(Locale.ROOT));
     }
 
-    /** Cập nhật khung tra cứu chi tiết khi người chơi chọn một dòng kỹ năng trong bảng. */
     private void updateInspector(int row) {
         if (row < 0 || row >= poolViews.size()) {
             inspectorHeaderLabel.setIcon(null);
@@ -310,7 +277,6 @@ class SkillScreen extends Screen {
         inspectorDetailsLabel.setText("<html>" + sv.getEffectSummaryText() + " " + sv.getPassiveModsText() + "</html>");
     }
 
-    /** Cập nhật thanh 5 ô kỹ năng, bộ đếm số lượng và trạng thái hợp lệ của nút Trang bị theo thời gian thực. */
     private void updateLoadoutState() {
         int regCount = 0;
         int ultCount = 0;
@@ -331,7 +297,6 @@ class SkillScreen extends Screen {
             }
         }
 
-        // Cập nhật 5 ô hiển thị trang bị (Ô 0: Đòn đánh cơ bản, Ô 1..3: Kỹ năng thường, Ô 4: Tuyệt kỹ)
         if (loadoutSlotLabels.length > 0) {
             loadoutSlotLabels[0].setText("Basic Attack");
         }
@@ -369,7 +334,6 @@ class SkillScreen extends Screen {
         }
     }
 
-    /** Giữ nguyên bộ kỹ năng hiện tại và bắt đầu ngay trận đấu tiếp theo. */
     private void handleKeepCurrent() {
         keepCurrentButton.setEnabled(false);
         equipButton.setEnabled(false);
@@ -384,7 +348,6 @@ class SkillScreen extends Screen {
         }
     }
 
-    /** Kiểm tra hợp lệ, trang bị bộ kỹ năng đã đánh dấu và bắt đầu trận đấu tiếp theo. */
     private void handleEquip() {
         int regCount = 0;
         int ultCount = 0;
@@ -422,11 +385,6 @@ class SkillScreen extends Screen {
         }
     }
 
-    // =========================================================================
-    // Mô hình dữ liệu cho bảng kỹ năng 7 cột
-    // =========================================================================
-
-    /** Mô hình bảng quản lý danh sách hiển thị kỹ năng và trạng thái hộp kiểm chọn. */
     private class SkillTableModel extends AbstractTableModel {
         private static final long serialVersionUID = 1L;
 
@@ -443,7 +401,6 @@ class SkillScreen extends Screen {
         private final transient List<SkillView> rows = new ArrayList<>();
         private final transient List<Boolean> selectedState = new ArrayList<>();
 
-        /** Gán danh sách kỹ năng và mảng trạng thái chọn ban đầu vào bảng. */
         private void setData(List<SkillView> views, boolean[] preselect) {
             rows.clear();
             selectedState.clear();
@@ -454,7 +411,6 @@ class SkillScreen extends Screen {
             fireTableDataChanged();
         }
 
-        /** Kiểm tra dòng tại chỉ số {@code row} có đang được tích chọn hay không. */
         private boolean isSelected(int row) {
             return row >= 0 && row < selectedState.size() && selectedState.get(row);
         }

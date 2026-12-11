@@ -22,8 +22,7 @@ public class Attributes {
         this.vitality = vitality;
         this.endurance = endurance;
         }
-    
-    //GETTERS
+
     public int getStrength() {
         return strength;
     }
@@ -42,7 +41,7 @@ public class Attributes {
     public int getEndurance() {
         return endurance;
     }
-    //SETTERS
+
     public void setStrength(int strength) {
         this.strength = strength;
     }
