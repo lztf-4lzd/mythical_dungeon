@@ -4,7 +4,7 @@ import java.util.prefs.Preferences;
 
 public class AudioSettings {
 
-    private static final String PREF_NODE = "epic_turn_based_rpg_audio";
+    private static final String PREF_NODE = "mythical_dungeon_audio";
 
     private static final String KEY_MASTER_VOLUME = "master_volume";
 

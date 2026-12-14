@@ -30,7 +30,7 @@ class MenuScreen extends Screen {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(new EmptyBorder(80, 40, 80, 40));
 
-        JLabel titleLabel = new JLabel("EPIC TURN-BASED RPG");
+        JLabel titleLabel = new JLabel("MYTHICAL DUNGEON");
         titleLabel.setFont(new Font("Serif", Font.BOLD, 36));
         titleLabel.setForeground(new Color(235, 210, 145));
         titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);

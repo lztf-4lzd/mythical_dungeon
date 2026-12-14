@@ -1,4 +1,4 @@
-# Epic Turn-Based RPG (Mythical Dungeon)
+# Mythical Dungeon
 
 Tựa game nhập vai đánh theo lượt (Turn-Based RPG) phong cách pixel, phát triển bằng Java (Swing).
 

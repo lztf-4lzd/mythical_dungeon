@@ -8,7 +8,7 @@ import java.awt.Dimension;
 
 public class GameApp {
 
-    private static final String APP_TITLE = "Epic Turn-Based RPG";
+    private static final String APP_TITLE = "Mythical Dungeon";
 
     private static final int DEFAULT_WIDTH = 960;
 
